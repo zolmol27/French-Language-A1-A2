@@ -1,6 +1,6 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.1 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.1.1 · [What changed in each version](CHANGELOG.md)
 
 A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 20 (A1 and A2) are ready to study; chapters 21 to 50 (B1, B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything except speaking your answers works offline. There is no account and no server.
 

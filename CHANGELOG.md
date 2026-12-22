@@ -4,6 +4,13 @@ The newest version is first. The version you are using is shown at the bottom of
 
 When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
 
+## Version 4.1.1 (22 December 2026)
+
+**Fixed: speaking in Safari (iPad, iPhone, Mac)**
+- Since version 4.0, every spoken answer in Safari caused an error and the message "Something went wrong on this page" at the top. Safari's list of recognised words was read in a way that Safari doesn't support.
+- That message now also shows the exact error, so it can be passed on.
+- The tests now hand over the recognised words the way Safari does.
+
 ## Version 4.1 (22 December 2026)
 
 **New: a fallback when speech recognition stops working**

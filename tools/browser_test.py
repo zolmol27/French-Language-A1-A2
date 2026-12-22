@@ -32,11 +32,11 @@ URL = 'file://' + ROOT.replace(' ', '%20') + '/'
 
 # A recogniser that behaves like iPad Safari: a second one can't start while
 # the first is alive, and stop() never reports an end. SAY holds what is "heard".
-IPAD = '''(()=>{let alive=null;window.SAY=[];window.SRlog=[];
+IPAD = '''(()=>{const LIST=a=>{const o={length:a.length,item:i=>a[i]};a.forEach((x,i)=>{o[i]=x});return o};let alive=null;window.SAY=[];window.SRlog=[];
 class SR{start(){if(alive&&alive!==this)throw new DOMException('busy','InvalidStateError');alive=this;SRlog.push('start');
-  setTimeout(()=>{this.onstart&&this.onstart();const said=SAY.shift()||'';const R=(t,f)=>{const x=[{transcript:t}];x.isFinal=f;return x};
-  const w=said.split(' ');setTimeout(()=>this.onresult&&this.onresult({results:[R(w.slice(0,2).join(' '),false)]}),60);
-  setTimeout(()=>this.onresult&&this.onresult({results:[R(said,false)]}),160)},30)}
+  setTimeout(()=>{this.onstart&&this.onstart();const said=SAY.shift()||'';const R=(t,f)=>{const x=LIST([{transcript:t}]);x.isFinal=f;return x};
+  const w=said.split(' ');setTimeout(()=>this.onresult&&this.onresult({results:LIST([R(w.slice(0,2).join(' '),false)])}),60);
+  setTimeout(()=>this.onresult&&this.onresult({results:LIST([R(said,false)])}),160)},30)}
  stop(){SRlog.push('stop')} abort(){SRlog.push('abort');if(alive===this)alive=null}}
 window.SpeechRecognition=window.webkitSpeechRecognition=SR;
 // Text to speech with two French voices; each utterance "plays" for 15 ms. SPOKEN logs what was said.

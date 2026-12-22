@@ -26,6 +26,7 @@
    5. The browser's speech service sometimes drops out for a moment. A problem
       right after the press is tried once more, unseen; after two answers in a
       row with nothing heard, the recogniser is replaced.
+   6. Safari's list of results can't be looped over with for…of.
    ========================================================================== */
 FR.mic = (function () {
 'use strict';
@@ -104,8 +105,8 @@ function heard(me, results) {
   opened(me);
   let s = '';
   // iPad Safari sometimes repeats earlier words in later results; keep the longest version
-  for (const r of results) {
-    const x = r[0].transcript.trim();
+  for (let j = 0; j < results.length; j++) {   // not for…of: Safari's list doesn't allow it
+    const x = results[j][0].transcript.trim();
     s = !s || x.toLowerCase().startsWith(s.toLowerCase()) ? x : s + ' ' + x;
   }
   me.text = s;

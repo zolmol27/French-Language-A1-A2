@@ -15,7 +15,8 @@ from browser_test import URL, find_chrome
 # PLAN holds what the browser does at each start(): 'ok', 'refuse' (a person
 # closes the question), 'flake' (an instant refusal), 'slow' (a slow Allow),
 # 'network', 'silence', or 'stuck' (never reports an end, even after abort).
-FAKE = '''(()=>{window.PLAN=[];window.SAY=[];window.MADE=0;window.STARTS=0;
+# Results come as in Safari: a list with a length, but not one that for…of accepts.
+FAKE = '''(()=>{const LIST=a=>{const o={length:a.length,item:i=>a[i]};a.forEach((x,i)=>{o[i]=x});return o};window.PLAN=[];window.SAY=[];window.MADE=0;window.STARTS=0;
 navigator.permissions.query=async()=>({state:window.STORED||'prompt'});
 class SR{constructor(){MADE++;this.busy=false}
  end(){if(!this.busy)return;this.busy=false;clearTimeout(this.a);clearTimeout(this.b);if(!this.stuck)setTimeout(()=>this.onend&&this.onend(),10)}
@@ -28,7 +29,7 @@ class SR{constructor(){MADE++;this.busy=false}
   if(how==='network')return this.a=setTimeout(()=>this.fail('network'),50);
   if(how==='stuck')this.stuck=true;
   this.a=setTimeout(()=>{this.onstart&&this.onstart();if(how==='silence')return this.b=setTimeout(()=>this.fail('no-speech'),50);
-   const said=[{transcript:SAY.shift()||''}];this.b=setTimeout(()=>this.onresult&&this.onresult({results:[said]}),50)},how==='slow'?1500:30)}
+   const said=LIST([{transcript:SAY.shift()||''}]);this.b=setTimeout(()=>this.onresult&&this.onresult({results:LIST([said])}),50)},how==='slow'?1500:30)}
  stop(){this.end()} abort(){this.end()}}
 window.SpeechRecognition=window.webkitSpeechRecognition=SR})()'''
 

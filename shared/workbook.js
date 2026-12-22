@@ -1124,7 +1124,7 @@ window.Workbook = {
   _test: { check, expand, norm, bare, sound, used: (w, x) => used(w, x), match: matchWord, state: () => ({ S, P, L, tab, rec: !!talking }), cards: () => memoryCards(), voices: () => voiceFor }
 };
 // Any script error shows a short message instead of a page that silently stops working
-addEventListener('error', () => { if (S) banner(t('Something went wrong on this page. Reload it; your answers are saved.')); });
+addEventListener('error', e => { if (S) banner(t('Something went wrong on this page. Reload it; your answers are saved.'), e.message ? [`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno}, ${FR.VERSION})`] : null); });
 
 /** Shows "Next chapter" if chNN+1.js is in the chapters folder. */
 function findNext() {
