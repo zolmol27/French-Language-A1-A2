@@ -149,7 +149,7 @@ function checkChapter(file) {
   (C.fromStory || []).forEach((q, i) => { if (!T.includes(' ' + norm(q.fr) + ' ')) warn(`fromStory ${i + 1}: "${q.fr}" is not word for word in the story`); });
   if (C.review) (C.translate || []).forEach((q, i) => { if (words(q.fr) < 6) warn(`translate ${i + 1}: challenge sentences need 6 words or more`); });
   // the same French sentence twice across exercises
-  const all = [...drills.map(q => q.fr.replace('___', q.a)), ...(C.gaps || []).map(q => q.fr.replace('___', q.a)), ...(C.build || []).map(q => q.fr), ...(C.translate || []).map(q => q.fr), ...(C.fromStory || []).map(q => q.fr)];
+  const all = [...drills.map(q => q.fr.replace('___', q.a)), ...(C.gaps || []).map(q => q.fr.replace('___', q.a)), ...(C.build || []).map(q => q.fr), ...(C.translate || []).map(q => q.fr), ...(C.fromStory || []).map(q => q.fr), ...(C.dictation || []).map(q => q.fr)];
   const dup = all.map(norm).filter((x, i, a) => a.indexOf(x) !== i);
   [...new Set(dup)].forEach(d => warn(`the sentence "${d}" is used twice in the exercises`));
   // Hungarian has no he/she: mark it where the French depends on it
@@ -180,6 +180,37 @@ function checkChapter(file) {
   const D = C.dialogues || [];
   if (D.length < 1 || D.length > 2) warn('dialogues: needs 1 or 2 dialogues');
   D.forEach((d, i) => { both(d.title, `dialogue ${i + 1} title`); if (d.lines.length < 5 || d.lines.length > 8) warn(`dialogue ${i + 1}: ${d.lines.length} lines (use 5 to 8)`); d.lines.forEach((l, j) => pair(l, `dialogue ${i + 1} line ${j + 1}`)); });
+
+  /* 8b. Listening (A2): exam-style documents and a dictation */
+  const LD = C.listening || [], DT = C.dictation || [];
+  if (C.level === 'A2') {
+    if (LD.length < 3 || LD.length > 4) warn(`listening: ${LD.length} documents (A2 chapters need 3 or 4)`);
+    if (new Set(LD.map(d => d.kind && d.kind.en)).size < Math.min(3, LD.length)) warn('listening: use different kinds of document (announcement, voicemail, conversation, radio …)');
+    if (DT.length !== 5) warn(`dictation: ${DT.length} sentences (should be 5)`);
+  }
+  let nq = 0; const at = [0, 0, 0];
+  LD.forEach((d, i) => {
+    const name = `listening ${i + 1}`;
+    both(d.kind, `${name} kind`); both(d.setting, `${name} setting`);
+    if (!(d.lines || []).length) return warn(`${name}: no lines`);
+    d.lines.forEach((l, j) => pair(l, `${name} line ${j + 1}`));
+    const text = d.lines.map(l => l.fr).join(' '), n = words(text);
+    if (n < 35 || n > 170) warn(`${name}: ${n} words (exam documents at A2 are about 35 to 170 words)`);
+    if (!V.some(w => used(V, w.fr, text))) warn(`${name}: uses none of this chapter's 40 words`);
+    if ((d.questions || []).length < 3 || d.questions.length > 4) warn(`${name}: ${(d.questions || []).length} questions (use 3 or 4)`);
+    (d.questions || []).forEach((q, j) => {
+      nq++;
+      if (!q.q || !/\?$/.test(q.q.trim())) warn(`${name} question ${j + 1}: "q" must be a question in French ending with ?`);
+      if (!q.en || !q.hu) warn(`${name} question ${j + 1}: needs the question's meaning in "en" and "hu"`);
+      if (!Array.isArray(q.options) || q.options.length !== 3) warn(`${name} question ${j + 1}: needs 3 options`);
+      else if (new Set(q.options.map(norm)).size !== 3) warn(`${name} question ${j + 1}: two options are the same`);
+      if (!(q.a >= 0 && q.a < (q.options || []).length)) warn(`${name} question ${j + 1}: "a" must be the index (0, 1 or 2) of the right option`);
+      else at[q.a]++;
+    });
+  });
+  if (nq && nq < 10) warn(`listening: only ${nq} questions (want 10 or more)`);
+  if (nq && Math.max(...at) > nq * .5) warn(`listening: the right answer is in the same place too often (${at.join(' / ')}); mix the positions`);
+  DT.forEach((q, i) => { pair(q, `dictation ${i + 1}`); const n = words(q.fr); if (n < 5 || n > 14) warn(`dictation ${i + 1}: ${n} words (use 5 to 14)`); });
 
   /* 8. Writing tasks */
   (C.write || []).forEach((w, i) => {

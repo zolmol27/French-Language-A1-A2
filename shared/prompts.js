@@ -43,7 +43,13 @@ Exercises
 - The learner always goes from English or Hungarian into French, never the reverse.
 - Hungarian has no "he" or "she": in translate and fromStory, add (nő) or (férfi) to the Hungarian when the French depends on it, and (magázva) or Ön where French uses vous to one person. Mark the English the same way: (a woman), (polite), (to a friend).
 - Accept every common correct variant in "ok": [a/b] means either, (a) means optional. Think of what a learner might rightly write (on / nous, tu / vous, word order).
-- Straight apostrophes (') in the data.`;
+- Straight apostrophes (') in the data.
+
+Listening (A2 chapters only: exam practice like the DELF A2 listening paper)
+- 3 or 4 short documents of different kinds: an announcement (station, shop, museum), a voicemail, a radio item (news, advert, interview) and an everyday conversation. 35 to 170 words each, natural spoken French, with one speaker name per line ("who"); each speaker keeps one voice.
+- Each document: "kind" and "setting" in English and Hungarian (where you are, who speaks), lines with their meaning, and 3 or 4 multiple-choice questions in French (q, with en and hu), 3 options each and "a", the index of the right one. Ask about times, places, numbers, reasons and opinions, as the exam does; at least 10 questions in all, with the right answer in different positions.
+- Use this chapter's grammar and some of its 40 words in the documents, but not the story's sentences.
+- 5 dictation sentences of 5 to 14 words that use the chapter's grammar.`;
 
 const REVIEW = `THIS IS A CHALLENGE-AND-REVIEW CHAPTER
 - The story brings back characters and places from the whole level, and uses the grammar of every chapter of the level.
@@ -67,7 +73,10 @@ Workbook.chapter({
   truefalse:[{fr, ok:true or false, en, hu, why:{en,hu}}],
   pairs:[{en,hu, fr:'___ le bus', a:'attendre', tip:{en,hu}}], gaps:[{en,hu,fr,a,ok,tip}],
   build:[{en,hu,fr}], translate:[{en,hu,fr,ok,tip}], fromStory:[{en,hu,fr}],
-  write:[{task:{en,hu}, words:[six words from vocab, exactly as written there], model:'French example'}]
+  write:[{task:{en,hu}, words:[six words from vocab, exactly as written there], model:'French example'}],
+  // A2 only:
+  listening:[{kind:{en,hu}, setting:{en,hu}, lines:[{who:'Annonce', fr, en, hu}], questions:[{q:'Quand … ?', en, hu, options:['…','…','…'], a:0}]}],
+  dictation:[{fr, en, hu}]
 });`;
 
 // The quality-assurance workflow. Every chapter goes through all of it.

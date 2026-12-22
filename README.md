@@ -6,12 +6,20 @@ A roadmap of 20 French chapters, from A1 to A2. Each chapter has a two-page stor
 
 Open `index.html`. The roadmap shows two métro lines:
 
-- **A1, beginner:** chapters 1 to 10 (all ten are built)
-- **A2, elementary:** chapters 11 to 20 (planned; build them with the prompt generator)
+- **A1, beginner:** chapters 1 to 10
+- **A2, elementary:** chapters 11 to 20
+
+All 20 chapters are built.
 
 Chapters 10 and 20 are **challenge and review** chapters. They bring back characters, words and grammar from the whole level, with longer sentences, longer writing tasks and a first look at the next level.
 
 A station with a solid ring is a ready chapter. Its ring turns green as you work through it. A dashed station is planned but not built yet. Under each line, **What you can do after A1/A2** ticks off each can-do goal once every chapter that teaches it is 80% done.
+
+Under the title, three buttons switch the view:
+
+- **Roadmap:** the two métro lines.
+- **Grammar A1–C1:** what each level adds, from beginner to advanced. A1 and A2 point to the chapter that teaches each point; B1, B2 and C1 show what comes next.
+- **Vocabulary:** every word of every chapter, grouped by chapter, with a counter of words to learn and words you got right in a test, and a search box (accents optional). Tap a French word to hear it.
 
 Use the **English / Magyar** switch at the top. Each language keeps its own progress, so two people can share one device.
 
@@ -25,6 +33,7 @@ chapters/
 shared/
   syllabus.js         the A1 and A2 checklist: grammar, word topics, can-do goals
   roadmap.js          the plan of all 20 chapters, and which syllabus items each covers
+  grammar_levels.js   grammar by level, A1 to C1, for the Grammar view
   workbook.js         the engine that draws a chapter page and runs the exercises
   workbook.css        the look of all pages
   roadmap.css         the look of the roadmap
@@ -36,6 +45,10 @@ tools/
   browser_test.py     plays every chapter in a real browser
   coverage.js         checks that the roadmap covers the whole syllabus
 ```
+
+## Listening on an iPad or computer
+
+The recordings are read by the device's own French voice, so they work offline. With two French voices installed, each speaker in a conversation gets a different voice; with one, the second speaker sounds higher. The **Slower speech** box slows everything down. To add voices on an iPad: Settings, Accessibility, Spoken Content, Voices, French. On a device with no French voice, the transcripts are shown instead.
 
 ## Using it on an iPad
 
@@ -80,6 +93,7 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 | Gaps | Word partners with a word bank, then new everyday sentences |
 | Build | Tap the words of a sentence into the right order |
 | Translate | Translate sentences by typing or speaking |
+| Listening (A2) | Exam practice like the DELF A2: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
 | Crossword | French words, English or Hungarian clues |
 | Write | Short writing tasks with six words to use, which turn green as you use them, and an example answer |
 
@@ -94,5 +108,6 @@ Answer checking ignores capitals, punctuation and apostrophe style. Missing acce
 - `grammar`: rule cards as `{title, targets, text, table, examples, drill}`. `targets` are forms that must appear in the story. In a table, `*word*` shows the word in red.
 - `dialogues`, `sort`, `spot` and `truefalse`: the games. The memory game uses the chapter's words by itself.
 - `pairs`, `gaps`, `build`, `translate`, `fromStory` and `write`: the exercises. A gap is `___` with its answer in `a`. In `ok`, `[a/b]` means either and `(a)` means optional.
+- `listening` and `dictation` (A2 chapters): documents with speaker lines and multiple-choice questions, and sentences to write from dictation.
 - `review:true` marks a challenge and review chapter (10 and 20).
 - Everything the learner reads is `{en, hu}`, or has an `en` and a `hu` field.

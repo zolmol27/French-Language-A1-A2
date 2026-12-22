@@ -37,7 +37,13 @@ class SR{start(){if(alive&&alive!==this)throw new DOMException('busy','InvalidSt
   const w=said.split(' ');setTimeout(()=>this.onresult&&this.onresult({results:[R(w.slice(0,2).join(' '),false)]}),60);
   setTimeout(()=>this.onresult&&this.onresult({results:[R(said,false)]}),160)},30)}
  stop(){SRlog.push('stop')} abort(){SRlog.push('abort');if(alive===this)alive=null}}
-window.SpeechRecognition=window.webkitSpeechRecognition=SR})()'''
+window.SpeechRecognition=window.webkitSpeechRecognition=SR;
+// Text to speech with two French voices; each utterance "plays" for 15 ms. SPOKEN logs what was said.
+window.SPOKEN=[];const V=[{name:'Amélie',lang:'fr-FR'},{name:'Thomas',lang:'fr-FR'}];let q=[],busy=false;
+const next=()=>{const u=q.shift();if(!u){busy=false;return}busy=true;SPOKEN.push({text:u.text,voice:u.voice&&u.voice.name,pitch:u.pitch});
+  u.onstart&&u.onstart();setTimeout(()=>{u.onend&&u.onend();next()},15)};
+window.SpeechSynthesisUtterance=class{constructor(t){this.text=t;this.pitch=1;this.rate=1}};
+Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>V,speak:u=>{q.push(u);if(!busy)next()},cancel:()=>{q=[]},onvoiceschanged:null}})})()'''
 
 
 class Report:
@@ -68,7 +74,7 @@ async def score(pg, tab):
     return a, b
 
 
-async def play(pg, S, r):
+async def play(pg, S, r, cid=''):
     """Answers every exercise correctly and checks each tab reaches full marks."""
     async def full(tab):
         a, b = await score(pg, tab)
@@ -117,7 +123,7 @@ async def play(pg, S, r):
             await pg.click(f'.dlg[data-d="{i}"] [data-line="{j}"]')
     for i, q in enumerate(S['spot']):
         ws = re.sub(r' ([?!:;»])', '\u00a0\\1', q['fr']).split(' ')
-        bad = [j for j, x in enumerate(ws) if re.sub(r"[.,!?;:«»]", '', x).strip().lower() == q['bad'].lower()][0]
+        bad = [j for j, x in enumerate(ws) if re.sub(r"[.,!?;:«»]", '', x).strip().lower() == re.sub(r"[.,!?;:«»]", '', q['bad']).strip().lower()][0]
         await pg.click(f'[data-sp="{i}"][data-j="{bad}"]')
     for i, q in enumerate(S['truefalse']):
         await pg.click(f'[data-tf="{i}"][data-v="{str(q["ok"]).lower()}"]')
@@ -155,6 +161,34 @@ async def play(pg, S, r):
         cls = await pg.get_attribute(f'[data-row="{k}-{i}"]', 'class')
         r.ok(cls == 'ok', f'speaking {k} {i + 1}: not accepted (heard "{await pg.input_value(f"#{k}-{i}")}")')
     await full('translate')
+
+    # listening: locked until heard; each speaker keeps a voice; one wrong pick, redo, then all right
+    if S.get('listening'):
+        await pg.click('#t-listen')
+        r.ok(await pg.locator('[data-lq="0-0"][disabled]').count() == 3, 'listening: the answers are open before the document is played')
+        for i, d in enumerate(S['listening']):
+            await pg.evaluate('SPOKEN.length=0')
+            await pg.click(f'[data-play="{i}"]')
+            await pg.wait_for_timeout(40 * len(d['lines']) + 300)
+            said = await pg.evaluate('SPOKEN')
+            r.ok(len(said) == len(d['lines']), f'listening {i + 1}: {len(said)} of {len(d["lines"])} lines were spoken')
+            who = {}
+            for l, x in zip(d['lines'], said):
+                who.setdefault(l.get('who', ''), set()).add(x['voice'])
+            r.ok(all(len(v) == 1 for v in who.values()), f'listening {i + 1}: a speaker changes voice')
+            if len(who) > 1: r.ok(len(set().union(*who.values())) > 1, f'listening {i + 1}: two speakers share one voice')
+        q0 = S['listening'][0]['questions'][0]
+        await pg.click(f'[data-lq="0-0"][data-o="{(q0["a"] + 1) % 3}"]')
+        r.ok('Not quite' in await pg.inner_text('[data-row="listen-0-0"] .msg'), 'listening: a wrong pick shows the right answer')
+        await pg.click('#p-listen [data-act=redo]')
+        for i, d in enumerate(S['listening']):
+            for j, q in enumerate(d['questions']):
+                await pg.click(f'[data-lq="{i}-{j}"][data-o="{q["a"]}"]')
+            r.ok(await pg.locator(f'.doc[data-doc="{i}"] details:not([hidden])').count() == 1, f'listening {i + 1}: the transcript does not open after answering')
+        for i, q in enumerate(S.get('dictation', [])):
+            await pg.fill(f'#dictation-{i}', q['fr']); await pg.press(f'#dictation-{i}', 'Enter')
+        await pg.screenshot(path=os.path.join(OUT, f'{cid}-listen.png'), full_page=True)
+        await full('listen')
 
     # crossword: reveal every word
     await pg.click('#t-crossword')
@@ -225,7 +259,7 @@ async def test_chapter(p, chrome, cid):
     r.ok(all(words), f'write-tab word matching: {words}')
 
     # 4–5. play every tab
-    await play(pg, S, r)
+    await play(pg, S, r, cid)
     await pg.click('#t-games'); await pg.screenshot(path=os.path.join(OUT, f'{cid}-games.png'), full_page=True)
 
     # 6. Hungarian prompts and labels
@@ -248,7 +282,7 @@ async def test_chapter(p, chrome, cid):
     await pg.goto(URL + f'chapters/{cid}.html'); await pg.wait_for_timeout(500)
     await pg.tap('.w.k >> nth=2'); await pg.wait_for_timeout(80)
     r.ok(await pg.is_visible('#tip'), 'tapping a word on a phone shows its translation')
-    for k in ['story', 'grammar', 'words', 'games', 'gaps', 'build', 'translate', 'crossword', 'write']:
+    for k in ['story', 'grammar', 'words', 'games', 'gaps', 'build', 'translate'] + (['listen'] if S.get('listening') else []) + ['crossword', 'write']:
         await pg.evaluate(f"location.hash='{k}'"); await pg.wait_for_timeout(80)
         over = await pg.evaluate('document.documentElement.scrollWidth-innerWidth')
         r.ok(over <= 0, f'phone: the {k} tab is {over}px wider than the screen')
@@ -260,6 +294,20 @@ async def test_chapter(p, chrome, cid):
     pg = await ctx.new_page()
     await pg.goto(URL + 'index.html'); await pg.wait_for_timeout(900)
     r.ok(await pg.locator(f'.st:not(.todo) [data-st="{cid}"]').count() == 1, 'the roadmap does not show the chapter as built')
+    if cid == 'ch01':   # the roadmap's other two views, checked once
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.click('[data-view=grammar]'); await pg.wait_for_timeout(200)
+        r.ok(await pg.locator('.lvCard').count() == 5, 'grammar view: not five levels (A1 to C1)')
+        r.ok(await pg.locator('.lvCard a.chch').count() > 10, 'grammar view: chapter links missing')
+        await pg.click('[data-view=words]'); await pg.wait_for_timeout(200)
+        n = int(await pg.inner_text('.wc p:first-child b'))
+        r.ok(n >= 400, f'vocabulary view: only {n} words counted')
+        await pg.fill('#wq', 'gateau'); await pg.wait_for_timeout(100)
+        shown = await pg.locator('.wl li:not([hidden])').count()
+        r.ok(1 <= shown <= 3, f'vocabulary search "gateau" shows {shown} words')
+        await pg.screenshot(path=os.path.join(OUT, 'roadmap-words.png'))
+        r.ok(not errs, f'roadmap views: script errors {errs[:2]}')
     await ctx.close()
     await browser.close()
     return r

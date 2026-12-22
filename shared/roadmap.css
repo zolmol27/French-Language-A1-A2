@@ -57,3 +57,43 @@ a.btn.big{min-height:52px;font-size:19px;padding-inline:24px}
 .cando li span{width:20px;height:20px;border:2px solid var(--line);border-radius:4px;display:grid;place-items:center;font-size:14px;line-height:1}
 .cando li.yes span{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
 .cando small{color:var(--mute);grid-column:2}
+
+/* ---------- The three views: roadmap, grammar by level, vocabulary ---------- */
+.views{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.views button{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:6px 18px;min-height:44px}
+.views button[aria-selected=true]{background:var(--ink);color:var(--ground)}
+
+/* Grammar by level: one card per level, each with its colour */
+.gl,.vw{padding-top:20px;padding-bottom:40px}
+.lv-a1{--lc:var(--a1)}.lv-a2{--lc:var(--a2)}.lv-b1{--lc:#2f8f6b}.lv-b2{--lc:#6a4fc2}.lv-c1{--lc:#b0475e}
+.jump{display:flex;gap:8px;flex-wrap:wrap}.jump .pill{text-decoration:none;min-width:48px;height:34px;font-size:17px}
+.lvCard{background:var(--sheet);border-radius:3px;padding:clamp(18px,3vw,34px);box-shadow:0 2px 0 var(--shadow);margin-top:22px;border-top:8px solid var(--lc)}
+.lvCard h3{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:24px;margin:0}
+.lvCard h3 small{font-size:14px;font-weight:400;color:var(--mute);margin-left:auto}
+.lvCard .can{margin:10px 0 4px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 30px}
+.ggrid h4{margin:16px 0 6px}
+.ggrid ul{list-style:none;margin:0;padding:0}
+.ggrid li{padding:8px 0;border-bottom:1px solid var(--line)}
+.ggrid li>span:first-child{display:block}
+.ggrid li i{display:block;color:var(--mute)}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chch{font-size:13px;padding:2px 10px;border-radius:12px;background:var(--lc);color:var(--sheet);text-decoration:none}
+.chch.off{background:var(--soft);color:var(--mute)}
+
+/* Vocabulary: a counter, a search box, then each chapter's words */
+.wc{margin:8px 0 12px}
+.search{display:block;margin:14px 0}
+.search input{width:100%;max-width:520px;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.vch{background:var(--sheet);border-radius:3px;margin-top:10px;box-shadow:0 2px 0 var(--shadow)}
+.vch summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;cursor:pointer}
+.vch summary .pill{min-width:40px;height:32px;font-size:16px}.vch .a1{--lc:var(--a1)}.vch .a2{--lc:var(--a2)}
+.vch summary span:not(.pill){color:var(--mute)}.vch summary em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mute)}
+.vch h4{margin:8px 16px 4px}
+.wl{list-style:none;margin:0 0 10px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
+.wl li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wl .wfr{background:none;color:var(--ink);padding:0;min-height:0;font-weight:700;text-align:left}
+.wl .wfr:hover{text-decoration:underline}
+.wl small{color:var(--mute);font-size:13px}
+.wl li b{color:var(--ok);margin-left:auto}

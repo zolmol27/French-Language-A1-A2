@@ -205,3 +205,22 @@ textarea.ruled{min-height:262px;padding:0 14px 0 62px;font-size:18px;line-height
 .page p.chat{border-left:3px solid var(--rule);padding-left:.7em;margin-left:.1em}
 .page p.chat .who{font-weight:700}
 .page p.chat .time{font-size:.8em;opacity:.65}
+
+/* Listening (A2): documents with a play button, answer options and a transcript */
+.doc{border-top:2px dashed var(--line);padding-top:18px;margin-top:26px}
+.doc:first-of-type{border-top:0}
+.play{display:inline-flex;align-items:center;gap:8px}.play svg{width:20px;height:20px}
+.play.on{background:var(--red);color:var(--onred)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{text-align:left}.opts button.pick{outline:3px solid var(--red);outline-offset:2px}
+.opts button.right{background:var(--ok);color:#10301f}
+.trq{color:var(--mute);font-size:.88em;display:block}
+.btns .trq{display:inline}
+.script{margin-top:14px;background:var(--soft);border-radius:8px;padding:10px 14px}
+.script summary{cursor:pointer;font-weight:700}
+.script p{margin:.5em 0}
+.script p.now{background:var(--hl)}
+.script button.txt svg{width:16px;height:16px;vertical-align:-3px}
+.note{background:var(--soft);padding:8px 12px;border-radius:8px}
+.opts button:disabled{opacity:1;color:var(--mute)}
+.opts button.right:disabled{color:#10301f}.opts button.pick:disabled{color:var(--ink)}

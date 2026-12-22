@@ -174,7 +174,12 @@ const HU = {
   'Your text': 'A szöveged', 'Show an example': 'Mutass egy példát', 'Hide the example': 'Példa elrejtése',
   'This chapter file has problems, so it can’t be shown:': 'Ebben a fejezetfájlban hibák vannak, ezért nem jeleníthető meg:',
   'Something went wrong on this page. Reload it; your answers are saved.': 'Hiba történt ezen az oldalon. Töltsd újra; a válaszaid el vannak mentve.',
-  'Progress can’t be saved in this browser (private mode or full storage).': 'Ebben a böngészőben nem menthető a haladás (privát mód vagy megtelt tárhely).'
+  'Progress can’t be saved in this browser (private mode or full storage).': 'Ebben a böngészőben nem menthető a haladás (privát mód vagy megtelt tárhely).',
+  'Listening': 'Hallás', 'Exam practice: listen to each document twice, then answer the questions in French. The transcript opens when you have answered.': 'Vizsgagyakorlás: minden hanganyagot kétszer hallgass meg, aztán válaszolj a francia kérdésekre. A leirat a válaszok után nyílik meg.',
+  'This device has no French voice, so you can read the transcripts instead. On an iPad, add one in Settings, Accessibility, Spoken Content, Voices.': 'Ezen az eszközön nincs francia hang, ezért a leiratokat olvashatod. iPaden itt adhatsz hozzá: Beállítások, Kisegítő lehetőségek, Felolvasott tartalom, Hangok.',
+  'Slower speech': 'Lassabb beszéd', 'Dictation': 'Diktálás', 'Listen to each sentence and write it in French. You can listen as often as you like.': 'Hallgasd meg a mondatokat, és írd le őket franciául. Akárhányszor meghallgathatod.',
+  'Document {n}': '{n}. hanganyag', 'Listen ({n} of {m})': 'Meghallgatom ({n}/{m})', 'Listen again': 'Újra meghallgatom', 'Listen first, then answer.': 'Előbb hallgasd meg, aztán válaszolj.',
+  'Not quite. The answer is:': 'Nem egészen. A helyes válasz:', 'Transcript': 'Leirat'
 };
 
 /** Interface wording in the chosen language, with {placeholders}. */
@@ -191,14 +196,15 @@ const E = q => L === 'hu' && q.hu || q.en;
 /* ---------- 3. Saving progress ---------- */
 
 const VERSION = 2;                 // shape of the saved answers; bump and migrate if it changes
-const TABS = [['story', 'Story'], ['grammar', 'Grammar'], ['words', 'Words'], ['games', 'Games'], ['gaps', 'Gaps'], ['build', 'Build'], ['translate', 'Translate'], ['crossword', 'Crossword'], ['write', 'Write']];
+const BASE_TABS = [['story', 'Story'], ['grammar', 'Grammar'], ['words', 'Words'], ['games', 'Games'], ['gaps', 'Gaps'], ['build', 'Build'], ['translate', 'Translate'], ['crossword', 'Crossword'], ['write', 'Write']];
+let TABS = BASE_TABS;              // A2 chapters add a Listening tab after Translate (see start-up)
 let S, P, V, tab = 'story', mode = 'study', saveFailed = false;
 
 const pkey = () => 'p:' + S.id + ':' + L;          // this chapter's answers, per language
 
 /** Fills in anything missing from saved progress, and upgrades older saves. */
 function blank(p) {
-  const base = { v: VERSION, story: {}, drill: {}, words: {}, sort: {}, spot: {}, tf: {}, dlg: {}, match: { seed: 1, found: [], turns: 0 }, pairs: {}, gaps: {}, build: {}, translate: {}, fromStory: {}, cw: { seed: 1, l: {}, ok: [] }, write: {} };
+  const base = { v: VERSION, story: {}, drill: {}, words: {}, sort: {}, spot: {}, tf: {}, dlg: {}, listen: {}, heard: {}, dictation: {}, match: { seed: 1, found: [], turns: 0 }, pairs: {}, gaps: {}, build: {}, translate: {}, fromStory: {}, cw: { seed: 1, l: {}, ok: [] }, write: {} };
   if (!p || typeof p !== 'object') return base;
   for (const k in base) if (p[k] == null || typeof p[k] !== typeof base[k]) p[k] = base[k];
   p.v = VERSION;
@@ -230,6 +236,7 @@ function score(k) {
     case 'gaps': return [okCount(P.pairs) + okCount(P.gaps), S.pairs.length + S.gaps.length];
     case 'build': return [okCount(P.build), S.build.length];
     case 'translate': return [okCount(P.translate) + okCount(P.fromStory), S.translate.length + S.fromStory.length];
+    case 'listen': return [okCount(P.listen) + okCount(P.dictation), S.listening.reduce((n, d) => n + d.questions.length, 0) + S.dictation.length];
     case 'crossword': return [P.cw.ok.length, CW ? CW.words.length : 0];
     case 'write': return [
       S.write.reduce((n, w, i) => n + w.words.filter(x => used(x, (P.write[i] || {}).v || '')).length, 0),
@@ -256,6 +263,9 @@ function validate(c) {
   for (const k of lists) need(c[k] == null || Array.isArray(c[k]), `${k} must be a list.`);
   (c.pairs || []).concat(c.gaps || []).forEach((q, i) => need(q.fr && q.fr.split('___').length === 2 && q.a, `gap item ${i + 1} needs one ___ and an answer "a".`));
   (c.write || []).forEach((w, i) => need(Array.isArray(w.words), `write ${i + 1} needs a word list.`));
+  (c.listening || []).forEach((d, i) => need(Array.isArray(d.lines) && d.lines.length && Array.isArray(d.questions) &&
+    d.questions.every(q => Array.isArray(q.options) && q.options[q.a] != null), `listening document ${i + 1} needs lines, and questions with options and the index "a" of the right one.`));
+  need(c.dictation == null || Array.isArray(c.dictation), 'dictation must be a list.');
   return errs;
 }
 function banner(msg, list) {
@@ -334,7 +344,7 @@ function render() {
   $('#sub').textContent = `${t('Chapter {n}, level {l}', { n: S.n, l: S.level })}. ${label}${X(S.titles)}${/[.!?]$/.test(X(S.titles)) ? '' : '.'} ${X(S.blurb)}`;
   $('#keysLabel').textContent = t('Underline the {n} words to learn', { n: V.length });
   document.title = `${S.n}. ${S.title}`;
-  story(); grammar(); words(); games(); gaps(); build(); translate(); crossword(); write();
+  story(); grammar(); words(); games(); gaps(); build(); translate(); if (S.listening.length) listen(); crossword(); write();
   progress(); summary();
 }
 
@@ -404,6 +414,7 @@ function say(lines) {
     const u = new SpeechSynthesisUtterance(l.text);
     u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = .85;
     u.onstart = () => { if (speaking === me) mark(l.id); };
+    if (l.voice) u.voice = l.voice; if (l.pitch) u.pitch = l.pitch; if (l.rate) u.rate = l.rate;
     if (j === lines.length - 1) u.onend = u.onerror = () => { if (speaking === me) { speaking = null; mark(); btns(); } resolve(); };
     speechSynthesis.speak(u);
   }));
@@ -425,14 +436,14 @@ function inputHTML(k, i, q, cls) {
 }
 const acts = (k, i) => `<div class="acts"><button type="button" class="txt" data-act="hint" data-k="${k}" data-i="${i}">${t('Give me a letter')}</button><button type="button" class="txt" data-act="show" data-k="${k}" data-i="${i}">${t('Show the answer')}</button></div>`;
 
-function row(k, i, q) {
+function row(k, i, q, prompt) {
   const s = P[k][i] || {};
   let body;
   if (q.a) { const [x, y] = q.fr.split('___'); body = `<div class="f" lang="fr"><span>${fr(x)}</span>${inputHTML(k, i, q, 'gap')}<span>${fr(y || '')}</span></div>`; }
   else body = `<div class="f">${inputHTML(k, i, q, '')}</div>`;
-  return `<li class="${s.ok ? 'ok' : ''}" data-row="${k}-${i}"><b>${i + 1}</b><div><div class="en" lang="${L}">${esc(E(q))}</div><div class="ans">${body}<button type="button" class="alt" data-act="check" data-k="${k}" data-i="${i}" ${s.ok ? 'hidden' : ''}>${t('Check')}</button>${speakable(k) ? `<button type="button" class="mic" data-mic="${k}-${i}" hidden>${icon.mic}<span>${t('Speak')}</span></button>` : ''}</div>${acts(k, i)}<p class="msg" role="status">${s.ok ? okMsg(q, s) : ''}</p></div></li>`;
+  return `<li class="${s.ok ? 'ok' : ''}" data-row="${k}-${i}"><b>${i + 1}</b><div><div class="en" lang="${L}">${prompt || esc(E(q))}</div><div class="ans">${body}<button type="button" class="alt" data-act="check" data-k="${k}" data-i="${i}" ${s.ok ? 'hidden' : ''}>${t('Check')}</button>${speakable(k) ? `<button type="button" class="mic" data-mic="${k}-${i}" hidden>${icon.mic}<span>${t('Speak')}</span></button>` : ''}</div>${acts(k, i)}<p class="msg" role="status">${s.ok ? okMsg(q, s) : ''}</p></div></li>`;
 }
-const hear = q => S.translate.includes(q) || S.fromStory.includes(q) ? `<button type="button" class="txt say" data-say="${fr(q.fr)}" ${canSay() ? '' : 'hidden'}>${t('Listen')}</button>` : '';
+const hear = q => S.translate.includes(q) || S.fromStory.includes(q) || S.dictation.includes(q) ? `<button type="button" class="txt say" data-say="${fr(q.fr)}" ${canSay() ? '' : 'hidden'}>${t('Listen')}</button>` : '';
 const okMsg = (q, s) => `${t(s.near ? 'Right. Watch the accents: ' : 'Right. ')}${s.near ? `<span lang="fr">${fr(s.near)}</span>` : ''}${X(q.tip) ? `<span class="tip">${esc(X(q.tip))}</span>` : X(q.note) ? `<span class="tip">${esc(X(q.note))}</span>` : ''}${hear(q)}`;
 
 function setRow(k, i, html, cls) {
@@ -696,6 +707,81 @@ function write() {
   $('#p-write').innerHTML = `<div class="sheet">${head(t('Write your own'), t('Use all the words under each task. They turn green when you have used them. Five or six short sentences are enough.'))}${S.write.map((w, i) => `<div class="task"><p class="en" lang="${L}">${esc(X(w.task))}</p><div class="chips" id="chips-${i}">${chips(w, (P.write[i] || {}).v || '')}</div><textarea class="ruled" id="write-${i}" data-n="${i}" lang="fr" spellcheck="false" aria-label="${t('Your text')}">${esc((P.write[i] || {}).v || '')}</textarea><div class="btns" style="margin-top:12px"><button type="button" class="alt" data-model="${i}">${t('Show an example')}</button></div><div class="out" id="model-${i}" lang="fr" hidden>${fr(w.model)}</div></div>`).join('')}</div>`;
 }
 
+
+/* ---------- 8b. Listening (A2 chapters): exam-style audio and dictation ---------- */
+// Like the listening part of the DELF A2: short documents (an announcement, a voicemail,
+// a conversation), each heard twice, then multiple-choice questions in French.
+// The browser's French voices read them; a second speaker gets a second voice if the
+// device has one, otherwise a higher or lower pitch. The transcript opens after you
+// have answered every question, or after the two listenings.
+
+const PLAYS = 2;   // listenings per document, as in the exam (you can always listen again for practice)
+let voiceFor = []; // the speakers' voices of the last document played, for the test
+
+/** French voices on this device, the best-sounding first where we can tell. */
+function frVoices() {
+  try { return speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => (/fr-FR/i.test(b.lang) - /fr-FR/i.test(a.lang))); } catch (e) { return []; }
+}
+/** What a document's lines sound like: each speaker keeps one voice through the document. */
+function docLines(d, i, only) {
+  const vs = frVoices(), who = [...new Set(d.lines.map(l => l.who || ''))];
+  voiceFor = who.map((w, j) => vs.length ? vs[j % vs.length].name : '');
+  return d.lines.map((l, j) => {
+    const n = who.indexOf(l.who || ''), many = vs.length > 1;
+    return { text: l.fr, id: `ls${i}-${j}`, voice: vs.length ? vs[n % vs.length] : null, pitch: !many && n % 2 ? 1.25 : 1, rate: P.slow ? .7 : .9 };
+  }).filter((l, j) => only == null || j === only);
+}
+const qDone = (i, d) => d.questions.every((q, j) => 'p' in (P.listen[i + '-' + j] || {}));
+const openScript = (i, d) => qDone(i, d) || (P.heard[i] || 0) >= PLAYS || !canSay();
+
+function listen() {
+  $('#p-listen').innerHTML = `<div class="sheet">${head(t('Listening'), t('Exam practice: listen to each document twice, then answer the questions in French. The transcript opens when you have answered.'))}
+  ${canSay() ? '' : `<p class="note">${t('This device has no French voice, so you can read the transcripts instead. On an iPad, add one in Settings, Accessibility, Spoken Content, Voices.')}</p>`}
+  <label class="chk"><input type="checkbox" id="slow" ${P.slow ? 'checked' : ''}>${t('Slower speech')}</label>
+  ${S.listening.map(docHTML).join('')}
+  ${S.dictation.length ? `<h3>${t('Dictation')}</h3><p class="lead">${t('Listen to each sentence and write it in French. You can listen as often as you like.')}</p>
+  <ol class="q">${S.dictation.map((q, i) => row('dictation', i, q, `<button type="button" class="txt say" data-say="${fr(q.fr)}" ${canSay() ? '' : 'hidden'}>${icon.speaker} ${t('Listen')}</button>${canSay() ? '' : `<span lang="fr">${fr(q.fr)}</span>`}`)).join('')}</ol>` : ''}
+  ${foot('listen,heard,dictation')}</div>`;
+}
+function docHTML(d, i) {
+  const n = P.heard[i] || 0, locked = canSay() && !n;
+  return `<div class="doc" data-doc="${i}"><h3>${t('Document {n}', { n: i + 1 })}: ${esc(X(d.kind))}</h3><p class="lead">${esc(X(d.setting))}</p>
+  <div class="btns"><button type="button" class="play" data-play="${i}" ${canSay() ? '' : 'hidden'}>${icon.speaker}<span>${t(n >= PLAYS ? 'Listen again' : 'Listen ({n} of {m})', { n: Math.min(n + 1, PLAYS), m: PLAYS })}</span></button>${locked ? `<span class="trq">${t('Listen first, then answer.')}</span>` : ''}</div>
+  <ol class="q">${d.questions.map((q, j) => {
+    const s = P.listen[i + '-' + j] || {}, done = 'p' in s;
+    return `<li class="${s.ok ? 'ok' : done ? 'no' : ''}" data-row="listen-${i}-${j}"><b>${j + 1}</b><div><div class="fr" lang="fr">${fr(q.q)}</div><div class="trq" lang="${L}">${esc(E(q))}</div>
+    <div class="opts" lang="fr">${q.options.map((o, k) => `<button type="button" class="alt${done && s.p === k ? ' pick' : ''}${done && k === q.a ? ' right' : ''}" data-lq="${i}-${j}" data-o="${k}" ${done || locked ? 'disabled' : ''}>${fr(o)}</button>`).join('')}</div>
+    <p class="msg" role="status">${done ? (s.ok ? t('Right.') : `${t('Not quite. The answer is:')} <span lang="fr">${fr(q.options[q.a])}</span>`) : ''}</p></div></li>`;
+  }).join('')}</ol>
+  <details class="script"${openScript(i, d) ? '' : ' hidden'}><summary>${t('Transcript')}</summary>
+  ${d.lines.map((l, j) => `<p id="ls${i}-${j}"><button type="button" class="txt" data-line-say="${i}-${j}" ${canSay() ? '' : 'hidden'} aria-label="${t('Listen')}">${icon.speaker}</button> ${l.who ? `<b lang="fr">${fr(l.who)}</b> ` : ''}<span lang="fr">${fr(l.fr)}</span><span class="trq" lang="${L}">${esc(E(l))}</span></p>`).join('')}</details></div>`;
+}
+/** Plays a whole document, counting the listening; a second press stops it. */
+function playDoc(i) {
+  const b = $(`[data-play="${i}"]`);
+  if (speaking && b.classList.contains('on')) { stopSay(); b.classList.remove('on'); return; }
+  $$('.play.on').forEach(x => x.classList.remove('on'));
+  P.heard[i] = (P.heard[i] || 0) + 1; save();
+  b.classList.add('on'); $('span', b).textContent = t('Stop');
+  say(docLines(S.listening[i], i)).then(() => { b.classList.remove('on'); redrawDoc(i); });
+  redrawDoc(i, true);
+}
+/** Redraws one document; while it plays, only the questions and transcript change. */
+function redrawDoc(i, playing) {
+  const box = $(`.doc[data-doc="${i}"]`), open = $('details', box) && $('details', box).open;
+  const tmp = document.createElement('div'); tmp.innerHTML = docHTML(S.listening[i], i);
+  const fresh = tmp.firstElementChild;
+  if (playing) { $('.q', box).replaceWith($('.q', fresh)); $('.trq', $('.btns', box)) && $('.trq', $('.btns', box)).remove(); }
+  else box.replaceWith(fresh);
+  const det = $(`.doc[data-doc="${i}"] details`); if (det && open) det.open = true;
+}
+/** One answer per question, as in the exam; "Redo the ones I missed" gives another try. */
+function pickOption(key, k) {
+  const [i, j] = key.split('-').map(Number), q = S.listening[i].questions[j], s = P.listen[key] = { p: k, ok: +(k === q.a) };
+  if (!s.ok) s.m = 1;
+  save(); redrawDoc(i, !!speaking);
+}
+
 /* ---------- 9. Speaking answers ---------- */
 // The browser's own speech recogniser (Chrome, Edge, Safari on iPad and iPhone).
 // Why an earlier version stopped after one sentence on the iPad: it waited for the
@@ -808,6 +894,15 @@ function events() {
       b.textContent = t('Stop');
     } else say([{ text: b.dataset.say }]);
   });
+
+  // Listening: play a document or one line, pick an answer, slower speech
+  $('#main').addEventListener('click', e => {
+    const p = e.target.closest('[data-play]'); if (p) return playDoc(+p.dataset.play);
+    const l = e.target.closest('[data-line-say]');
+    if (l) { const [i, j] = l.dataset.lineSay.split('-').map(Number); return say(docLines(S.listening[i], i, j)); }
+    const o = e.target.closest('[data-lq]'); if (o) pickOption(o.dataset.lq, +o.dataset.o);
+  });
+  $('#main').addEventListener('change', e => { if (e.target.id === 'slow') { P.slow = e.target.checked; save(); } });
 
   // Typed answers in every tab
   const main = $('#main');
@@ -1018,7 +1113,9 @@ window.Workbook = {
     };
     if (!errs.length) {
       S = c;
-      ['sort', 'spot', 'truefalse', 'dialogues', 'pairs', 'gaps', 'build', 'translate', 'fromStory', 'write', 'grammar', 'names'].forEach(k => S[k] = S[k] || []);
+      ['sort', 'spot', 'truefalse', 'dialogues', 'pairs', 'gaps', 'build', 'translate', 'fromStory', 'write', 'grammar', 'names', 'listening', 'dictation'].forEach(k => S[k] = S[k] || []);
+      S.dictation.forEach(q => { q.tip = q.tip || { en: q.en, hu: q.hu }; });   // the meaning shows once the sentence is right
+      if (S.listening.length) { const i = BASE_TABS.findIndex(x => x[0] === 'translate') + 1; TABS = [...BASE_TABS.slice(0, i), ['listen', 'Listening'], ...BASE_TABS.slice(i)]; }
       S.drills = S.grammar.flatMap(g => g.drill || []);
       V = S.vocab.flatMap(g => g.words);
       P = blank(LS.get(pkey()));
@@ -1028,7 +1125,7 @@ window.Workbook = {
   },
   version: 2,
   // For tools/browser_test.py: the pure functions, and the current state
-  _test: { check, expand, norm, bare, sound, used: (w, x) => used(w, x), match: matchWord, state: () => ({ S, P, L, tab, rec: !!rec }), cards: () => memoryCards() }
+  _test: { check, expand, norm, bare, sound, used: (w, x) => used(w, x), match: matchWord, state: () => ({ S, P, L, tab, rec: !!rec }), cards: () => memoryCards(), voices: () => voiceFor }
 };
 // Any script error shows a short message instead of a page that silently stops working
 addEventListener('error', () => { if (S) banner(t('Something went wrong on this page. Reload it; your answers are saved.')); });
