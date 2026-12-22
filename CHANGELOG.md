@@ -4,6 +4,15 @@ The newest version is first. The version you are using is shown at the bottom of
 
 When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
 
+## Version 4.3 (22 December 2026)
+
+**Changed: time to think when speaking**
+- After you press Speak, the page keeps listening until you press the button again. It no longer ends your answer because you are quiet. Before, it stopped 1.8 seconds after the last word, or after 15 seconds.
+- When the browser itself stops listening during a silence, the page starts it again and keeps the words so far.
+- When you have said the right sentence, it is accepted at once, without another press.
+- Recording yourself allows two minutes instead of 15 seconds.
+- The advice to check the microphone now only appears after a silent recording, not when you simply said nothing.
+
 ## Version 4.2 (22 December 2026)
 
 **Fixed**

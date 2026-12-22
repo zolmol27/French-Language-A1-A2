@@ -1,6 +1,6 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.2 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.3 · [What changed in each version](CHANGELOG.md)
 
 A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 20 (A1 and A2) are ready to study; chapters 21 to 50 (B1, B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything except speaking your answers works offline. There is no account and no server.
 
@@ -80,7 +80,7 @@ To speak your answers on an iPad, turn on **Dictation** in Settings, General, Ke
 
 ## The microphone
 
-Press **Speak**, answer the browser's question with **Allow**, and say the sentence in French. It stops by itself after a short silence, or press the button again.
+Press **Speak**, answer the browser's question with **Allow**, and say the sentence in French. **Take your time:** it keeps listening while you think, and pauses in the middle of a sentence are fine. It ends when you have said the right sentence, or when you press the button again. After two minutes without a word the microphone turns off.
 
 ### When it doesn't work
 
@@ -118,7 +118,7 @@ Then open http://localhost:8000. Each problem is printed in that window and adde
 | Event | Meaning |
 |---|---|
 | `mic-error` | The browser reported a problem: `error` is its code, `ms` how long after the press, `permission` what it has stored, `again` whether the page tried once more by itself |
-| `mic-no-answer` | A press on Speak ended without an answer: `sound` is how far the sound got (`audio`, `sound`, `speech`, or missing), `stopped` whether the button was pressed again |
+| `mic-no-answer` | A press on Speak ended without an answer: `sound` is how far the sound got (`audio`, `sound`, `speech`, or missing), `stopped` whether the page ended it (the button, or two minutes without a word), `resumed` how often the browser stopped by itself and was started again |
 | `mic-replaced` | The recogniser got stuck and was replaced by a new one |
 | `mic-start-failed` | The recogniser refused to start |
 | `recorder-error` | Recording yourself or playing it back failed: `silent` means no sound arrived, `peak` is the loudest sound (0 to 128) |

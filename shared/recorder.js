@@ -17,7 +17,7 @@
    ========================================================================== */
 FR.recorder = (function () {
 'use strict';
-const LIMITS = { talk: 15000, close: 4000, silent: 1000 };   // milliseconds: the longest recording; the wait for its end; too short to judge silence
+const LIMITS = { talk: 120000, close: 4000, silent: 1000 };   // milliseconds: the longest recording; the wait for its end; too short to judge silence
 let cur = null, last = null;                   // the recording in progress; the last one's url
 const player = new Audio();
 

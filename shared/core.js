@@ -12,7 +12,7 @@
    ========================================================================== */
 window.FR = {
   /** Shown on the roadmap and written into every log. Bump it with CHANGELOG.md. */
-  VERSION: '4.2',
+  VERSION: '4.3',
 
   $: (sel, root = document) => root.querySelector(sel),
   $$: (sel, root = document) => [...root.querySelectorAll(sel)],

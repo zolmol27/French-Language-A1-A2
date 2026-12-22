@@ -14,11 +14,12 @@ from browser_test import ROOT, URL, find_chrome
 
 # PLAN holds what the browser does at each start(): 'ok', 'refuse' (a person
 # closes the question), 'flake' (an instant refusal), 'slow' (a slow Allow),
-# 'network', 'silence', or 'stuck' (never reports an end, even after abort).
+# 'network', 'silence', 'think' (stops by itself after a while), 'flop' (stops at
+# once), 'empty' (a result without words), or 'stuck' (never reports an end, even after abort).
 # Results come as the strictest browser may give them: a list with a length that for…of refuses.
 FAKE = '''(()=>{const LIST=a=>{const o={length:a.length,item:i=>a[i]};a.forEach((x,i)=>{o[i]=x});return o};window.PLAN=[];window.SAY=[];window.MADE=0;window.STARTS=0;
 navigator.permissions.query=async()=>({state:window.STORED||'prompt'});
-class SR{constructor(){MADE++;this.busy=false}
+class SR{constructor(){MADE++;SR.last=this;this.busy=false}
  end(){if(!this.busy)return;this.busy=false;clearTimeout(this.a);clearTimeout(this.b);if(!this.stuck)setTimeout(()=>this.onend&&this.onend(),10)}
  fail(code){this.onerror&&this.onerror({error:code});this.end()}
  start(){if(this.busy||this.stuck)throw new DOMException('already started','InvalidStateError');
@@ -26,6 +27,9 @@ class SR{constructor(){MADE++;this.busy=false}
   if(how==='refuse')return this.a=setTimeout(()=>this.fail('not-allowed'),600);
   if(how==='flake')return this.a=setTimeout(()=>this.fail('not-allowed'),20);
   if(how==='mute')return this.a=setTimeout(()=>{this.mute=true;this.onstart&&this.onstart()},30);
+  if(how==='think')return this.a=setTimeout(()=>{this.onstart&&this.onstart();this.b=setTimeout(()=>this.end(),1600)},30);
+  if(how==='flop')return this.a=setTimeout(()=>{this.onstart&&this.onstart();this.end()},10);
+  if(how==='empty')return this.a=setTimeout(()=>{this.onstart&&this.onstart();this.onresult({results:LIST([LIST([{transcript:''}])])})},30);
   if(how==='abort')return this.a=setTimeout(()=>this.fail('aborted'),50);
   if(how==='network')return this.a=setTimeout(()=>this.fail('network'),50);
   if(how==='stuck')this.stuck=true;
@@ -56,7 +60,7 @@ async def main():
             await pg.goto(URL + 'chapters/ch01.html#translate')
             await pg.wait_for_timeout(300)
             said = await pg.evaluate("Workbook._test.state().S.translate.map(q=>q.fr)")
-            await pg.evaluate(f"PLAN={json.dumps(plan)};STORED='{stored}';Object.assign(FR.mic.LIMITS,{{quiet:300,close:200,talk:1000}})")
+            await pg.evaluate(f"PLAN={json.dumps(plan)};STORED='{stored}';Object.assign(FR.mic.LIMITS,{{close:200}})")
             bad = []
             for i, w in enumerate(want):
                 await pg.evaluate(f'SAY=[{json.dumps(said[i])}]')
@@ -132,11 +136,37 @@ async def main():
         async def stopped(pg):
             await pg.evaluate("PLAN=['mute','mute']")
             bad = []
-            for want in ['did not hear', 'System Settings']:   # the second time in a row: what to check
+            for want in ['did not hear', 'did not hear']:
                 await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(400)
                 await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(700)
                 msg = await pg.inner_text('[data-row="translate-0"] .msg')
                 if want not in msg or 'interrupted' in msg: bad.append(f'wanted "{want}", got "{msg}"')
+            if 'nothing heard twice' not in await pg.evaluate('FR.log.text()'): bad.append('the recogniser was not replaced')
+            return bad
+
+        async def thinking(pg):
+            # Two silences in which the browser stops, half the sentence, another silence, the other half
+            said = await pg.evaluate("Workbook._test.state().S.translate[1].fr.replace(/[.!?]/g,'').trim().split(' ')")
+            await pg.evaluate(f"PLAN=['think','think','think'];SAY={json.dumps([' '.join(said[:2]), ' '.join(said[2:])])}")
+            await pg.click('[data-mic="translate-1"]'); await pg.wait_for_timeout(4300)
+            row, bad = pg.locator('[data-row="translate-1"]'), []
+            if await pg.evaluate('!Workbook._test.state().rec') or await row.locator('.msg').inner_text(): bad.append('it did not wait')
+            await pg.wait_for_timeout(1300)      # the first half is heard; now the browser stops again
+            if await pg.input_value('#translate-1') != ' '.join(said[:2]): bad.append('the first half is not shown')
+            await pg.evaluate("window.SpeechRecognition.last.end()"); await pg.wait_for_timeout(2500)
+            if await row.get_attribute('class') != 'ok': bad.append(f"not accepted: {await pg.input_value('#translate-1')}")
+            if await pg.evaluate('MADE') != 1: bad.append('more than one recogniser was made')
+            return bad
+
+        async def waits(pg):
+            row, bad = pg.locator('[data-row="translate-0"]'), []
+            for plan, says, want in [('empty', '', 'did not hear'), ('ok', 'je ne sais pas', 'I heard')]:
+                await pg.evaluate(f"PLAN=['{plan}'];SAY=['{says}']")
+                before = await row.locator('.msg').inner_text()
+                await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(4000)
+                if await pg.evaluate('!Workbook._test.state().rec') or await row.locator('.msg').inner_text() != before: bad.append(f'{plan}: ended by itself')
+                await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(1500)
+                if want not in await row.locator('.msg').inner_text(): bad.append(f'{plan}: wanted "{want}"')
             return bad
 
         async def silent(pg):
@@ -169,10 +199,12 @@ async def main():
             case('an instant refusal after it worked is tried again', ['ok', 'flake', 'ok', 'ok'], ['ok', 'ok', 'ok'], logged='"again":true'),
             case('a slow Allow does not use up the speaking time', ['slow', 'ok'], ['ok', 'ok']),
             case('a recogniser that never ends is replaced', ['stuck', 'stuck', 'ok'], ['ok', 'ok', 'ok'], made=3, logged='mic-replaced'),
-            case('silence', ['silence', 'ok'], ['did not hear', 'ok'], logged='nothing heard'),
+            case('silence does not end the answer', ['silence', 'silence', 'ok'], ['ok'], made=1),
             case('no internet', ['network', 'network', 'ok'], ['internet', 'ok'], logged='"error":"network"'),
             case('a short drop-out is tried again unseen', ['ok', 'network', 'ok', 'abort', 'ok'], ['ok', 'ok', 'ok'], logged='"again":true'),
-            case('nothing heard twice: a new recogniser', ['silence', 'silence', 'ok'], ['did not hear', 'did not hear', 'ok'], made=2, logged='nothing heard twice'),
+            case('a browser that keeps stopping at once', ['flop'] * 4 + ['ok'], ['interrupted', 'ok'], logged='"resumed":4'),
+            record('time to think, with pauses in the sentence', '', thinking),
+            record('a wrong answer waits for the button', '', waits),
             record('fallback offered when recognition fails', '', offered),
             record('fallback chosen with the checkbox', '', chosen),
             record('fallback in a browser without recognition', NO_SR, missing),

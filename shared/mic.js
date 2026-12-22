@@ -15,13 +15,18 @@
    (the permission question was closed or refused this time), 'dictation'
    (Dictation is off, iPad), 'network', 'interrupted' or 'failed'.
 
+   It never ends an answer because the learner is quiet: thinking takes time.
+   Browsers do stop by themselves after some silence; then listening is started
+   again, unseen, and the words so far are kept. An answer ends with stop(), or
+   after two minutes without a new word.
+
    Lessons built into this file, so they are not lost again:
    1. ONE recogniser is kept and used for every answer. A new one for each
       press can make the browser ask for the microphone again each time.
    2. iPad Safari may never report that a recogniser has ended. So nothing
       waits for that for long, and a recogniser that doesn't end is replaced.
-   3. The time limit for speaking starts when the microphone is really on,
-      not while the browser is still asking for permission.
+   3. The two minutes start when the microphone is really on, not while the
+      browser is still asking for permission.
    4. A refusal is never final here: the next press simply tries again.
    5. The browser's speech service sometimes drops out for a moment. A problem
       right after the press is tried once more, unseen; after two answers in a
@@ -34,8 +39,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 /** In milliseconds. The tests shorten some of them. */
 const LIMITS = {
   ask: 60000,     // to answer the browser's permission question
-  talk: 15000,    // one answer, from the moment the microphone is on
-  quiet: 1800,    // silence that ends the answer
+  patience: 120000,   // without a new word, before the microphone is turned off
   close: 1200,    // for the last words after stop()
   settle: 400,    // for the recogniser to report its end after being cut off
   soon: 1500,     // a problem this soon after the press is tried again
@@ -66,7 +70,7 @@ function drop(why) {
 function recogniser() {
   if (sr) return sr;
   sr = new SR();
-  sr.lang = 'fr-FR'; sr.interimResults = true; sr.continuous = false; sr.maxAlternatives = 1;
+  sr.lang = 'fr-FR'; sr.interimResults = true; sr.continuous = true; sr.maxAlternatives = 1;
   sr.onstart = () => { if (owner && !owner.done) opened(owner); };
   sr.onresult = e => { if (owner && !owner.done) heard(owner, e.results); };
   sr.onerror = e => { if (owner && !owner.done) failed(owner, e.error); };
@@ -74,7 +78,7 @@ function recogniser() {
   sr.onend = () => {
     idle = true;
     const me = owner; owner = null;
-    if (me && !me.done && !me.failing) settle(me);
+    if (me && !me.done && !me.failing) me.state === 'closing' ? settle(me) : resume(me);
     if (cur && cur.state === 'waiting') launch(cur);
   };
   return sr;
@@ -86,8 +90,9 @@ function timer(me, ms, f) { clearTimeout(me.timer); me.timer = setTimeout(f, ms)
 function launch(me) {
   if (me.done) return;
   if (!idle) drop('did not end');
-  me.state = 'asking'; me.failing = false; me.asked = Date.now(); owner = me; idle = false;
-  timer(me, LIMITS.ask, () => settle(me, 'refused'));
+  if (!me.on) me.state = 'asking';
+  me.failing = false; me.asked = Date.now(); owner = me; idle = false;
+  timer(me, LIMITS.ask, () => settle(me, me.on ? 'interrupted' : 'refused'));
   try { recogniser().start(); }
   catch (e) {
     FR.log('mic-start-failed', { error: e.name });
@@ -96,11 +101,22 @@ function launch(me) {
   }
 }
 function opened(me) {
-  if (me.on) return;
-  me.on = worked = true;
   if (me.state === 'closing') return;
+  clearTimeout(me.timer);
+  if (me.on) return;               // listening again after the browser stopped by itself
+  me.on = worked = true;
   state(me, 'listening');
-  timer(me, LIMITS.talk, () => close(me));
+  wait(me);
+}
+/** Starts the two minutes again. */
+function wait(me) { clearTimeout(me.patience); me.patience = setTimeout(() => close(me), LIMITS.patience); }
+/** The browser stopped listening by itself, usually because of silence: carry on. */
+function resume(me) {
+  if (me.done || me.state === 'closing') return;
+  me.before = me.text; me.resumed++;
+  me.quick = Date.now() - me.asked < LIMITS.soon ? me.quick + 1 : 0;
+  if (me.quick > 3) return settle(me, me.text ? '' : 'interrupted');   // it keeps stopping at once
+  timer(me, me.quick ? LIMITS.pause : 0, () => launch(me));
 }
 /** How far the sound got: '' (nothing), 'audio' (microphone on), 'sound' (some noise), 'speech'. */
 function hears(what) { if (owner && !owner.done) owner.sound = what; }
@@ -112,15 +128,19 @@ function heard(me, results) {
     const x = results[j][0].transcript.trim();
     s = !s || x.toLowerCase().startsWith(s.toLowerCase()) ? x : s + ' ' + x;
   }
-  me.text = s;
+  s = (me.before + ' ' + s).trim();
+  if (!s || s === me.text) return;                        // some browsers send empty results
+  me.text = s; me.quick = 0;
+  if (me.state !== 'closing') wait(me);
   if (me.onText) me.onText(s);
-  if (me.state === 'closing') return;
-  clearTimeout(me.quiet); me.quiet = setTimeout(() => close(me), LIMITS.quiet);
 }
 async function failed(me, code) {
   const ms = Date.now() - me.asked;
   // Silence is an empty answer, not a problem. After stop(), Safari calls it "aborted".
-  if (code === 'no-speech' || code === 'aborted' && me.state === 'closing') return settle(me);
+  if (code === 'no-speech' || code === 'aborted' && me.on) {
+    if (me.state === 'closing') return settle(me);
+    return timer(me, LIMITS.settle, () => resume(me));      // normally its end comes first and resumes
+  }
   const refusal = code === 'not-allowed' || code === 'service-not-allowed';
   // It worked before and nobody can have pressed "Don't allow" this fast: try once more
   // Any other problem right after the press: the service dropped out for a moment
@@ -135,22 +155,24 @@ async function failed(me, code) {
     return timer(me, LIMITS.pause, () => launch(me));
   }
   if (me.text) return settle(me);                         // keep what was already heard
+  if (refusal && me.resumed && stored !== 'denied') return settle(me, 'interrupted');
   settle(me, refusal ? (stored === 'denied' ? 'blocked' : code === 'service-not-allowed' ? 'dictation' : 'refused')
     : code === 'network' ? 'network' : code === 'aborted' ? 'interrupted' : 'failed');
 }
 /** Asks for the last words, but doesn't wait for an end the iPad may never report. */
 function close(me) {
   if (me.done || me.state === 'closing') return;
-  clearTimeout(me.quiet); state(me, 'closing');
+  clearTimeout(me.patience); state(me, 'closing');
+  if (idle) return settle(me);
   try { sr.stop(); } catch (e) { /* already stopped */ }
   timer(me, LIMITS.close, () => settle(me));
 }
 function settle(me, error = '', cancelled = false) {
   if (me.done) return;
-  me.done = true; clearTimeout(me.timer); clearTimeout(me.quiet);
+  me.done = true; clearTimeout(me.timer); clearTimeout(me.patience);
   if (cur === me) cur = null;
   if (owner === me && !idle && sr) { cutOff = Date.now(); try { sr.abort(); } catch (e) { /* already closed */ } }
-  if (error || (!me.text && !cancelled)) FR.log('mic-no-answer', { error: error || 'nothing heard', on: !!me.on, sound: me.sound, ms: Date.now() - me.asked, stopped: me.state === 'closing' });
+  if (error || (!me.text && !cancelled)) FR.log('mic-no-answer', { error: error || 'nothing heard', on: !!me.on, sound: me.sound, ms: Date.now() - me.asked, stopped: me.state === 'closing', resumed: me.resumed });
   if (!cancelled) empty = me.text || error ? 0 : empty + 1;
   if (empty >= 2) { empty = 0; drop('nothing heard twice'); }
   else if (error && !/refused|blocked/.test(error)) drop(error);   // start the next answer afresh
@@ -159,7 +181,7 @@ function settle(me, error = '', cancelled = false) {
 
 function start(handlers) {
   if (cur) cur.state === 'closing' ? settle(cur) : settle(cur, '', true);
-  const me = cur = Object.assign({ text: '' }, handlers);
+  const me = cur = Object.assign({ text: '', before: '', quick: 0, resumed: 0 }, handlers);
   state(me, 'waiting');
   if (me.onState) me.onState('asking');
   if (idle) launch(me); else timer(me, Math.max(0, cutOff + LIMITS.settle - Date.now()), () => launch(me));
