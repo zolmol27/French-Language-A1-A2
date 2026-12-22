@@ -6,6 +6,7 @@
      ../shared/log.js       FR.log: the problem log
      ../shared/voice.js     FR.voice: text to speech
      ../shared/mic.js       FR.mic: speech to text
+     ../shared/recorder.js  FR.recorder: record and listen back, the fallback
      ../shared/workbook.js  this file: draws the page and runs every exercise
      chNN.js                the chapter's content: Workbook.chapter({...})
 
@@ -158,10 +159,13 @@ const HU = {
   'Listening… stop talking or press again': 'Hallgatlak… ha kész, hallgass el vagy nyomd meg újra', 'Starting…': 'Indul…',
   'The microphone is blocked for this page. Allow it in the browser settings, then press Speak again. You can also type.': 'A mikrofon le van tiltva ezen az oldalon. Engedélyezd a böngésző beállításaiban, aztán nyomd meg újra a Kimondom gombot. Gépelni is lehet.',
   'The microphone was not allowed this time. Press Speak again and choose Allow. You can also type.': 'A mikrofon most nem kapott engedélyt. Nyomd meg újra a Kimondom gombot, és válaszd az Engedélyezést. Gépelni is lehet.',
+  'Record': 'Felvétel', 'Recording… press again to stop': 'Felvétel… nyomd meg újra, ha kész', 'Record myself instead': 'Inkább felveszem a hangom', 'My recording': 'Az én felvételem', 'I said it right': 'Jól mondtam',
+  'Compare your recording with the French sentence.': 'Hasonlítsd össze a felvételedet a francia mondattal.',
+  'Record myself and compare (use this when speech recognition does not work)': 'Felveszem a hangom, és összehasonlítom (ha a beszédfelismerés nem működik)',
   'The microphone was interrupted. Press Speak and try again.': 'A mikrofon megszakadt. Nyomd meg a Kimondom gombot, és próbáld újra.',
   'This page was opened as a file, so the browser may ask for the microphone every time. Open the web address instead and it can remember your answer.': 'Ezt az oldalt fájlként nyitottad meg, ezért a böngésző minden alkalommal kérheti a mikrofont. Nyisd meg inkább a webcímet, ott meg tudja jegyezni a válaszod.',
   'Speaking needs Dictation. On an iPad, turn it on in Settings, General, Keyboard. You can still type.': 'A kimondáshoz diktálás kell. iPaden kapcsold be: Beállítások, Általános, Billentyűzet. Gépelni továbbra is lehet.',
-  'Speech recognition needs an internet connection. You can still type.': 'A beszédfelismeréshez internet kell. Gépelni továbbra is lehet.',
+  'The speech recognition service did not answer. Check your internet connection, or try again later. You can still type.': 'A beszédfelismerő szolgáltatás nem válaszolt. Ellenőrizd az internetet, vagy próbáld újra később. Gépelni továbbra is lehet.',
   'The microphone did not start. Try again, or type your answer.': 'A mikrofon nem indult el. Próbáld újra, vagy gépeld be a választ.', 'I did not hear anything. Press Speak and try again.': 'Nem hallottam semmit. Nyomd meg a Kimondom gombot, és próbáld újra.',
   'Right, I understood every word.': 'Helyes, minden szót értettem.', 'I heard:': 'Ezt hallottam:', 'Say it again, or correct it by typing.': 'Mondd el újra, vagy javítsd ki gépeléssel.',
   'This chapter has too few single words for a crossword.': 'Ebben a fejezetben túl kevés az egyszavas kifejezés egy rejtvényhez.', 'Row {r}, column {c}': '{r}. sor, {c}. oszlop',
@@ -314,7 +318,7 @@ function progress() {
 }
 
 function go(k) {
-  FR.mic.cancel();
+  hush();
   if (!TABS.some(x => x[0] === k)) k = 'story';
   tab = k;
   for (const [x] of TABS) {
@@ -474,7 +478,7 @@ function hint(k, i) {
 }
 function show(k, i) {
   const q = bankOf(k)[i], s = st(k, i); s.m = 1;
-  setRow(k, i, `<span lang="fr">${fr(q.a || q.fr)}</span>${hear(q)}<span class="tip">${t(speakable(k) && FR.mic.supported ? 'Now say it or type it yourself.' : 'Now type it yourself.')}</span>`, 'no');
+  setRow(k, i, `<span lang="fr">${fr(q.a || q.fr)}</span>${hear(q)}<span class="tip">${t(speakable(k) && canSpeak ? 'Now say it or type it yourself.' : 'Now type it yourself.')}</span>`, 'no');
   save(); $(`#${k}-${i}`).focus();
 }
 const foot = k => `<div class="end"><button type="button" data-act="redo" data-k="${k}" data-redo="${k}" hidden></button><button type="button" class="alt" data-act="reset" data-k="${k}">${t('Start again')}</button></div>`;
@@ -594,7 +598,7 @@ function brow(i) {
 
 /** Translate: whole sentences from English or Hungarian into French, typed or spoken. */
 function translate() {
-  $('#p-translate').innerHTML = `<div class="sheet">${head(t('Say it in French'), t(FR.mic.supported ? 'Translate each sentence. Type it, or press Speak and say it in French. Capital letters and full stops do not matter.' : 'Translate each sentence. Capital letters and full stops do not matter.'))}<p class="lead" id="micNote" role="status" hidden></p><h3>${t('Everyday sentences')}</h3><ol class="q">${S.translate.map((q, i) => row('translate', i, q)).join('')}</ol><h3>${t('From the story')}</h3><p class="lead">${t('You have read these sentences. Can you write them without looking?')}</p><ol class="q">${S.fromStory.map((q, i) => row('fromStory', i, q)).join('')}</ol>${foot('translate,fromStory')}</div>`;
+  $('#p-translate').innerHTML = `<div class="sheet">${head(t('Say it in French'), t(canSpeak ? 'Translate each sentence. Type it, or press Speak and say it in French. Capital letters and full stops do not matter.' : 'Translate each sentence. Capital letters and full stops do not matter.'))}<p class="lead" id="micNote" role="status" hidden></p>${FR.mic.supported && FR.recorder.supported ? `<label class="chk"><input type="checkbox" id="record" ${recording() ? 'checked' : ''}>${t('Record myself and compare (use this when speech recognition does not work)')}</label>` : ''}<h3>${t('Everyday sentences')}</h3><ol class="q">${S.translate.map((q, i) => row('translate', i, q)).join('')}</ol><h3>${t('From the story')}</h3><p class="lead">${t('You have read these sentences. Can you write them without looking?')}</p><ol class="q">${S.fromStory.map((q, i) => row('fromStory', i, q)).join('')}</ol>${foot('translate,fromStory')}</div>`;
   mics();
 }
 
@@ -769,16 +773,22 @@ function pickOption(key, k) {
 }
 
 /* ---------- 9. Speaking answers ---------- */
-// FR.mic (shared/mic.js) does the listening; this part shows it on the Speak
-// buttons and judges the words. A problem never hides the buttons: the next
-// press always tries again.
+// Two ways to speak, on the same button:
+//   FR.mic       the browser writes down the words and judge() checks them
+//   FR.recorder  the fallback: the learner records the sentence, compares it with
+//                the French voice and decides. For browsers without speech
+//                recognition, when it fails, or when the learner prefers it.
+// A problem never hides the buttons: the next press always tries again.
 
-let talking = null;      // {k, i, state}: the sentence being spoken
+let talking = null;      // {k, i, by, state}: the sentence being spoken; by is FR.mic or FR.recorder
+const canSpeak = FR.mic.supported || FR.recorder.supported;
+/** The learner's choice, kept for every chapter on this device. */
+const recording = () => !FR.mic.supported || FR.recorder.supported && !!LS.get('record');
 const MIC_ERRORS = {
   blocked: 'The microphone is blocked for this page. Allow it in the browser settings, then press Speak again. You can also type.',
   refused: 'The microphone was not allowed this time. Press Speak again and choose Allow. You can also type.',
   dictation: 'Speaking needs Dictation. On an iPad, turn it on in Settings, General, Keyboard. You can still type.',
-  network: 'Speech recognition needs an internet connection. You can still type.',
+  network: 'The speech recognition service did not answer. Check your internet connection, or try again later. You can still type.',
   interrupted: 'The microphone was interrupted. Press Speak and try again.',
   failed: 'The microphone did not start. Try again, or type your answer.'
 };
@@ -786,9 +796,9 @@ const MIC_ERRORS = {
 function mics() {
   $$('[data-mic]').forEach(b => {
     const me = talking && talking.state !== 'closing' && b.dataset.mic === talking.k + '-' + talking.i;
-    b.hidden = !FR.mic.supported;
+    b.hidden = !canSpeak;
     b.classList.toggle('live', !!me);
-    $('span', b).textContent = t(me ? (talking.state === 'listening' ? 'Listening… stop talking or press again' : 'Starting…') : 'Speak');
+    $('span', b).textContent = t(!me ? (recording() ? 'Record' : 'Speak') : talking.state !== 'listening' ? 'Starting…' : talking.by === FR.recorder ? 'Recording… press again to stop' : 'Listening… stop talking or press again');
   });
   // Opened straight from a folder, a browser can't remember that the microphone is allowed
   const n = $('#micNote');
@@ -801,20 +811,37 @@ function talkMsg(k, i, html) {
   const li = $(`[data-row="${k}-${i}"]`); if (!li) return;
   if (li.classList.contains('ok')) $('.msg', li).innerHTML = html; else setRow(k, i, html, 'no');
 }
-function talk(k, i) {
-  if (talking && talking.state !== 'closing' && talking.k === k && talking.i === i) return FR.mic.stop();   // a second press on the same button means "I'm done"
-  stopSay();
-  const me = { k, i };
-  FR.mic.start({
+/** Turns off whatever is listening or playing. */
+function hush() { FR.mic.cancel(); FR.recorder.cancel(); FR.recorder.quiet(); stopSay(); }
+function talk(k, i, by = recording() ? FR.recorder : FR.mic) {
+  if (talking && talking.state !== 'closing' && talking.k === k && talking.i === i) return talking.by.stop();   // a second press on the same button means "I'm done"
+  hush();
+  const me = { k, i, by };
+  by.start({
     onState(state) { me.state = state; talking = me; mics(); },
     onText(text) { const el = $(`#${k}-${i}`); if (el && !el.readOnly) el.value = text; },
-    onDone({ text, error, cancelled }) {
+    onDone({ text, url, error, cancelled }) {
       if (talking === me) talking = null;
       mics();
       if (cancelled) return;
-      if (error) talkMsg(k, i, t(MIC_ERRORS[error])); else judge(k, i, text);
+      if (error) talkMsg(k, i, t(MIC_ERRORS[error]) + (/blocked|refused/.test(error) ? '' : instead(k, i)));
+      else if (by === FR.recorder) compare(k, i, url);
+      else judge(k, i, text);
     }
   });
+}
+/** Offers the recorder when speech recognition didn't work. */
+const instead = (k, i) => FR.recorder.supported && !recording() ? ` <button type="button" class="txt" data-rec="${k}-${i}">${t('Record myself instead')}</button>` : '';
+/** After a recording: listen to yourself and to the French, then decide. */
+function compare(k, i, url) {
+  const q = bankOf(k)[i];
+  talkMsg(k, i, `<span lang="fr">${fr(q.fr)}</span><span class="tip">${t('Compare your recording with the French sentence.')}</span>
+    <button type="button" class="txt" data-mine="${esc(url)}">${t('My recording')}</button>${hear(q)}${st(k, i).ok ? '' : `<button type="button" class="alt" data-right="${k}-${i}">${t('I said it right')}</button>`}`);
+}
+/** The learner's own verdict on a recording. */
+function selfRight(k, i) {
+  const q = bankOf(k)[i], s = st(k, i);
+  FR.recorder.quiet(); $(`#${k}-${i}`).value = s.v = typo(q.fr); win(k, i, { near: '', self: 1 });
 }
 // Words that sound the same count as the same: fatigué, fatiguée, fatigués
 const NUM = { 1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix', 11: 'onze', 12: 'douze', 15: 'quinze', 20: 'vingt', 26: 'vingt six', 30: 'trente', 50: 'cinquante', 80: 'quatre vingts', 100: 'cent' };
@@ -824,7 +851,7 @@ const sound = s => toks(String(s).replace(/(\d+)\s*h\b/gi, '$1 heures').replace(
 function judge(k, i, text) {
   const q = bankOf(k)[i], v = text.trim(), el = $(`#${k}-${i}`);
   if (!el) return;
-  if (!v) return talkMsg(k, i, t('I did not hear anything. Press Speak and try again.'));
+  if (!v) return talkMsg(k, i, t('I did not hear anything. Press Speak and try again.') + instead(k, i));
   const hit = answers(q).find(a => sound(a) === sound(v)), s = st(k, i);
   if (s.ok) return talkMsg(k, i, hit ? `${t('Right, I understood every word.')}${hear(q)}` : `${t('I heard:')} <span lang="fr">${fr(v)}</span>${hear(q)}`);
   if (hit) { const x = typo(hit); el.value = s.v = x[0].toUpperCase() + x.slice(1); return win(k, i, { near: '' }); }
@@ -852,6 +879,7 @@ function events() {
   FR.voice.onchange(voice);
   document.addEventListener('click', e => {
     const b = e.target.closest('.say'); if (!b) return;
+    FR.recorder.quiet();
     if (b.dataset.page != null) {
       if (speaking && b.textContent === t('Stop')) return stopSay();
       const i = +b.dataset.page;
@@ -867,7 +895,7 @@ function events() {
     if (l) { const [i, j] = l.dataset.lineSay.split('-').map(Number); return say(docLines(S.listening[i], i, j)); }
     const o = e.target.closest('[data-lq]'); if (o) pickOption(o.dataset.lq, +o.dataset.o);
   });
-  $('#main').addEventListener('change', e => { if (e.target.id === 'slow') { P.slow = e.target.checked; save(); } });
+  $('#main').addEventListener('change', e => { if (e.target.id === 'slow') { P.slow = e.target.checked; save(); } if (e.target.id === 'record') { hush(); LS.set('record', e.target.checked); mics(); } });
 
   // Typed answers in every tab
   const main = $('#main');
@@ -998,7 +1026,10 @@ function events() {
     save();
   });
 
-  $('#p-translate').addEventListener('click', e => { const b = e.target.closest('[data-mic]'); if (b) { const [k, i] = b.dataset.mic.split('-'); talk(k, +i); } });
+  $('#p-translate').addEventListener('click', e => { const b = e.target.closest('[data-mic]'); if (b) { const [k, i] = b.dataset.mic.split('-'); return talk(k, +i); }
+    const r = e.target.closest('[data-rec]'); if (r) { const [k, i] = r.dataset.rec.split('-'); return talk(k, +i, FR.recorder); }
+    const m = e.target.closest('[data-mine]'); if (m) { stopSay(); return FR.recorder.play(m.dataset.mine); }
+    const y = e.target.closest('[data-right]'); if (y) { const [k, i] = y.dataset.right.split('-'); selfRight(k, +i); } });
 
   const pc = $('#p-crossword');
   pc.addEventListener('pointerdown', e => {
@@ -1056,7 +1087,7 @@ function events() {
   addEventListener('hashchange', () => go(location.hash.slice(1) || 'story'));
   $('#langs').addEventListener('click', e => {
     const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === L) return;
-    stopSay(); FR.mic.cancel();
+    hush();
     L = b.dataset.lang; LS.set('lang', L);
     P = blank(LS.get(pkey())); mode = 'study'; flipped = [];
     statics(); render(); go(tab);

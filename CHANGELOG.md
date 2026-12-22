@@ -4,6 +4,17 @@ The newest version is first. The version you are using is shown at the bottom of
 
 When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
 
+## Version 4.1 (22 December 2026)
+
+**New: a fallback when speech recognition stops working**
+- **Record myself instead** appears under a sentence when recognition fails. You record the sentence, compare it with the French voice and decide yourself whether it was right.
+- A checkbox at the top of the Translate tab uses recording every time.
+- Speaking practice now also works in browsers without speech recognition.
+
+**Fixed**
+- When recognition drops out right after you press Speak, the page tries again once by itself.
+- After two answers in a row with nothing heard, a fresh recogniser is used.
+
 ## Version 4.0 (22 December 2026)
 
 **Fixed: the microphone worked once, then asked again and stopped working**

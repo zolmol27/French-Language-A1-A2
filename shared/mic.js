@@ -23,6 +23,9 @@
    3. The time limit for speaking starts when the microphone is really on,
       not while the browser is still asking for permission.
    4. A refusal is never final here: the next press simply tries again.
+   5. The browser's speech service sometimes drops out for a moment. A problem
+      right after the press is tried once more, unseen; after two answers in a
+      row with nothing heard, the recogniser is replaced.
    ========================================================================== */
 FR.mic = (function () {
 'use strict';
@@ -34,6 +37,8 @@ const LIMITS = {
   quiet: 1800,    // silence that ends the answer
   close: 1200,    // for the last words after stop()
   settle: 400,    // for the recogniser to report its end after being cut off
+  soon: 1500,     // a problem this soon after the press is tried again
+  pause: 300,     // before trying again
   instant: 400    // a refusal faster than this was not made by a person
 };
 
@@ -41,6 +46,7 @@ let sr = null, idle = true;   // the recogniser, and whether it has reported its
 let owner = null;             // the answer the recogniser is working for
 let cur = null;               // the answer in progress (may still wait for the recogniser)
 let cutOff = 0;               // when the recogniser was last told to stop at once
+let empty = 0;                // answers in a row with nothing heard
 let worked = false;           // the microphone has been on since the page was opened
 
 /** Asks the browser what it has stored; not every browser can tell. */
@@ -112,13 +118,17 @@ async function failed(me, code) {
   if (code === 'no-speech') return settle(me);            // silence is an empty answer, not a problem
   const refusal = code === 'not-allowed' || code === 'service-not-allowed';
   // It worked before and nobody can have pressed "Don't allow" this fast: try once more
-  const again = refusal && worked && !me.retried && ms < LIMITS.instant;
+  // Any other problem right after the press: the service dropped out for a moment
+  const again = !me.retried && !me.text && (refusal ? worked && ms < LIMITS.instant : ms < LIMITS.soon);
   me.failing = true;                                      // the end that follows is not an answer
   if (again) me.retried = true;
   const stored = refusal ? await permission() : undefined;
   FR.log('mic-error', { error: code, ms, on: !!me.on, again, permission: stored });
   if (me.done) return;
-  if (again && stored !== 'denied') { drop('refused after it had worked'); return launch(me); }
+  if (again && stored !== 'denied') {
+    drop('trying again'); me.on = false; state(me, 'asking');
+    return timer(me, LIMITS.pause, () => launch(me));
+  }
   if (me.text) return settle(me);                         // keep what was already heard
   settle(me, refusal ? (stored === 'denied' ? 'blocked' : code === 'service-not-allowed' ? 'dictation' : 'refused')
     : code === 'network' ? 'network' : code === 'aborted' ? 'interrupted' : 'failed');
@@ -136,6 +146,8 @@ function settle(me, error = '', cancelled = false) {
   if (cur === me) cur = null;
   if (owner === me && !idle && sr) { cutOff = Date.now(); try { sr.abort(); } catch (e) { /* already closed */ } }
   if (error || (!me.text && !cancelled)) FR.log('mic-no-answer', { error: error || 'nothing heard', on: !!me.on });
+  if (!cancelled) empty = me.text || error ? 0 : empty + 1;
+  if (empty >= 2) { empty = 0; drop('nothing heard twice'); }
   me.onDone({ text: me.text, error, cancelled });
 }
 

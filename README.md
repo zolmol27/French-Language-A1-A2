@@ -1,6 +1,6 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.0 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.1 · [What changed in each version](CHANGELOG.md)
 
 A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 20 (A1 and A2) are ready to study; chapters 21 to 50 (B1, B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything except speaking your answers works offline. There is no account and no server.
 
@@ -42,6 +42,7 @@ shared/
   log.js              the problem log
   voice.js            French text to speech
   mic.js              French speech to text (the microphone)
+  recorder.js         records your voice to listen back, when speech to text fails
   levels.js           the five levels: chapters, exam, listening length
   syllabus.js         the A1 and A2 checklist: grammar, word topics, can-do goals
   roadmap.js          the plan of chapters 1 to 20, and which syllabus items each covers
@@ -65,7 +66,7 @@ tools/
 CHANGELOG.md          what changed in each version
 ```
 
-The files in `shared/` are small modules with one job each. `core.js` makes one global, `FR`, and the others add to it: `FR.log`, `FR.voice`, `FR.mic`. The roadmap page and the chapter pages use the same ones.
+The files in `shared/` are small modules with one job each. `core.js` makes one global, `FR`, and the others add to it: `FR.log`, `FR.voice`, `FR.mic`, `FR.recorder`. The roadmap page and the chapter pages use the same ones.
 
 ## Listening on an iPad or computer
 
@@ -80,6 +81,15 @@ To speak your answers on an iPad, turn on **Dictation** in Settings, General, Ke
 ## The microphone
 
 Press **Speak**, answer the browser's question with **Allow**, and say the sentence in French. It stops by itself after a short silence, or press the button again.
+
+### When it doesn't work
+
+Speech recognition is a service of the browser's maker (Google for Chrome, Apple for Safari), and it can drop out at any time. The page tries once more by itself. If that fails too, there are two ways that don't need it:
+
+1. **Record yourself.** Press **Record myself instead** under the sentence. Press the button again when you have finished, play **My recording** and **Listen** one after the other, and press **I said it right** if they match. To always work this way, tick **Record myself and compare** at the top of the Translate tab. It works offline, and the recording is never saved or sent.
+2. **Dictate with the keyboard (iPad and iPhone).** Add a French keyboard in Settings, General, Keyboard, Keyboards. Tap the answer box, switch to the French keyboard, tap its microphone key and speak. The page checks the text like a typed answer.
+
+### Permission
 
 - **It asks every time.** On a computer, use the web address or `node tools/serve.js` rather than opening `index.html` as a file: browsers often can't remember the permission for a file. On an iPad or iPhone, Safari may ask again when you open another chapter; that is Safari's own rule. In Safari, tap the page menu next to the address, then Website Settings, and set Microphone to Allow.
 - **"The microphone was not allowed this time."** The question was closed or refused. Press Speak again.
@@ -103,6 +113,7 @@ Then open http://localhost:8000. Each problem is printed in that window and adde
 | `mic-no-answer` | A press on Speak ended without an answer |
 | `mic-replaced` | The recogniser got stuck and was replaced by a new one |
 | `mic-start-failed` | The recogniser refused to start |
+| `recorder-error` | Recording yourself or playing it back failed |
 | `voice-error` | Reading aloud failed |
 | `script-error` | An error in the page's code, with its file and line |
 
@@ -130,7 +141,7 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 |---|---|
 | `node tools/check.js all` | Each chapter matches its plan; two story pages of 240 to 400 words; every word has a translation; 40 new words, all used in the story and not taught before; at least 10 earlier words come back (60 in a review chapter); every grammar point appears in the story; exercise counts and formats; no sentence used twice; gender and polite marks in Hungarian; games and writing tasks are complete |
 | `python3 tools/browser_test.py all` | No script errors; both languages; each printed story page fills one A4 sheet without spilling over; the answer checker and word matching rules; every tab played to full marks; iPad speech (a recogniser that never fires its end event); a phone screen with no overflow; the roadmap shows the chapter. Screenshots and PDFs go to `tools/out/` |
-| `python3 tools/mic_test.py` | Speaking still works after a closed or refused permission question, a slow answer, a stuck recogniser, silence or no internet; one recogniser serves every answer; the log never contains what was said |
+| `python3 tools/mic_test.py` | Speaking still works after a closed or refused permission question, a slow answer, a stuck recogniser, silence, a short drop-out or no internet; recording yourself works; one recogniser serves every answer; the log never contains what was said |
 | `node tools/coverage.js` | The plan has 50 complete chapters in both languages; every grammar point, word topic and can-do goal of A1 to C1 is covered by at least one chapter |
 
 ## The tabs in each chapter
@@ -143,7 +154,7 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 | Games | Sort words into boxes, a memory game, put a dialogue in order, spot the mistake, true or false about the story |
 | Gaps | Word partners with a word bank, then new everyday sentences |
 | Build | Tap the words of a sentence into the right order |
-| Translate | Translate sentences by typing or speaking |
+| Translate | Translate sentences by typing, speaking, or recording yourself |
 | Listening (from A2) | Exam practice like the DELF A2: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
 | Crossword | French words, English or Hungarian clues |
 | Write | Short writing tasks with six words to use, which turn green as you use them, and an example answer |

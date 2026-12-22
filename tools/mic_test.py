@@ -1,6 +1,7 @@
 """
 Microphone test: presses Speak in chapter 1 with fake recognisers that behave
-like real browsers on a bad day (shared/mic.js, shared/log.js).
+like real browsers on a bad day (shared/mic.js, shared/log.js), and tests the fallback
+(shared/recorder.js) with Chrome's own fake microphone.
 
     python3 tools/mic_test.py           add --chrome /path/to/chrome if needed
 
@@ -23,6 +24,7 @@ class SR{constructor(){MADE++;this.busy=false}
   this.busy=true;STARTS++;const how=PLAN.shift()||'ok';
   if(how==='refuse')return this.a=setTimeout(()=>this.fail('not-allowed'),600);
   if(how==='flake')return this.a=setTimeout(()=>this.fail('not-allowed'),20);
+  if(how==='abort')return this.a=setTimeout(()=>this.fail('aborted'),50);
   if(how==='network')return this.a=setTimeout(()=>this.fail('network'),50);
   if(how==='stuck')this.stuck=true;
   this.a=setTimeout(()=>{this.onstart&&this.onstart();if(how==='silence')return this.b=setTimeout(()=>this.fail('no-speech'),50);
@@ -31,13 +33,16 @@ class SR{constructor(){MADE++;this.busy=false}
 window.SpeechRecognition=window.webkitSpeechRecognition=SR})()'''
 
 
+SOUND = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']   # a microphone that beeps
+
+
 async def main():
     from playwright.async_api import async_playwright
     fails = []
 
     async with async_playwright() as p:
         chrome = find_chrome(sys.argv)
-        browser = await (p.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if chrome else p.chromium.launch())
+        browser = await (p.chromium.launch(executable_path=chrome, args=['--no-sandbox'] + SOUND) if chrome else p.chromium.launch(args=SOUND))
 
         async def case(name, plan, want, made=None, stored='prompt', logged=None):
             """Presses Speak once per item of want: 'ok', or part of the message expected instead."""
@@ -71,15 +76,81 @@ async def main():
             fails.extend(bad)
             await ctx.close()
 
-        await case('one recogniser serves every answer', ['ok'] * 4, ['ok'] * 4, made=1)
-        await case('a closed question does not end speaking', ['ok', 'refuse', 'ok'], ['ok', 'choose Allow', 'ok'], made=1, logged='"error":"not-allowed"')
-        await case('refused first, allowed later', ['refuse', 'ok'], ['choose Allow', 'ok'])
-        await case('blocked in the settings', ['refuse', 'refuse'], ['is blocked', 'is blocked'], stored='denied', logged='"permission":"denied"')
-        await case('an instant refusal after it worked is tried again', ['ok', 'flake', 'ok', 'ok'], ['ok', 'ok', 'ok'], logged='"again":true')
-        await case('a slow Allow does not use up the speaking time', ['slow', 'ok'], ['ok', 'ok'])
-        await case('a recogniser that never ends is replaced', ['stuck', 'stuck', 'ok'], ['ok', 'ok', 'ok'], made=3, logged='mic-replaced')
-        await case('silence', ['silence', 'ok'], ['did not hear', 'ok'], logged='nothing heard')
-        await case('no internet', ['network', 'ok'], ['internet', 'ok'], logged='"error":"network"')
+        async def record(name, setup, steps):
+            """The fallback: record, listen back, decide. steps get the page and return a list of problems."""
+            ctx = await browser.new_context()
+            await ctx.add_init_script(FAKE + setup)
+            pg = await ctx.new_page()
+            errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            await pg.goto(URL + 'chapters/ch01.html#translate')
+            await pg.wait_for_timeout(300)
+            bad = await steps(pg) + [f'script error: {e}' for e in errors]
+            print(f'{name}: ' + ('OK' if not bad else '; '.join(bad)))
+            fails.extend(bad)
+            await ctx.close()
+
+        async def take(pg, i):
+            """Records sentence i for a second, listens back and says it was right."""
+            bad, row, mic = [], pg.locator(f'[data-row="translate-{i}"]'), pg.locator(f'[data-mic="translate-{i}"]')
+            await pg.wait_for_timeout(1000)
+            if 'Recording' not in await mic.inner_text(): bad.append('the button does not show it is recording')
+            await mic.click()
+            await row.locator('[data-mine]').click(timeout=5000)
+            await pg.wait_for_timeout(500)
+            if not await pg.evaluate('FR.recorder.player.currentTime>0&&!FR.recorder.player.error'): bad.append('the recording does not play')
+            if await row.get_attribute('class') == 'ok': bad.append('right before the learner said so')
+            await row.locator('[data-right]').click()
+            if await row.get_attribute('class') != 'ok': bad.append('"I said it right" does not count')
+            return bad
+
+        async def offered(pg):
+            await pg.evaluate("PLAN=['network','network']")
+            await pg.click('[data-mic="translate-0"]')
+            await pg.click('[data-rec="translate-0"]', timeout=5000)
+            return await take(pg, 0)
+
+        async def chosen(pg):
+            await pg.check('#record')
+            await pg.reload(); await pg.wait_for_timeout(300)
+            await pg.click('[data-mic="translate-1"]')
+            bad = await take(pg, 1)
+            if await pg.evaluate('STARTS'): bad.append('speech recognition was started')
+            return bad
+
+        async def missing(pg):
+            await pg.click('[data-mic="translate-0"]')
+            return await take(pg, 0)
+
+        async def refused(pg):
+            await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(300)
+            msg = await pg.inner_text('[data-row="translate-0"] .msg')
+            return [] if 'choose Allow' in msg and await pg.is_visible('[data-mic="translate-0"]') else [f'message: "{msg}"']
+
+        NO_SR = ';window.SpeechRecognition=window.webkitSpeechRecognition=undefined;'
+        tasks = [
+            case('one recogniser serves every answer', ['ok'] * 4, ['ok'] * 4, made=1),
+            case('a closed question does not end speaking', ['ok', 'refuse', 'ok'], ['ok', 'choose Allow', 'ok'], made=1, logged='"error":"not-allowed"'),
+            case('refused first, allowed later', ['refuse', 'ok'], ['choose Allow', 'ok']),
+            case('blocked in the settings', ['refuse', 'refuse'], ['is blocked', 'is blocked'], stored='denied', logged='"permission":"denied"'),
+            case('an instant refusal after it worked is tried again', ['ok', 'flake', 'ok', 'ok'], ['ok', 'ok', 'ok'], logged='"again":true'),
+            case('a slow Allow does not use up the speaking time', ['slow', 'ok'], ['ok', 'ok']),
+            case('a recogniser that never ends is replaced', ['stuck', 'stuck', 'ok'], ['ok', 'ok', 'ok'], made=3, logged='mic-replaced'),
+            case('silence', ['silence', 'ok'], ['did not hear', 'ok'], logged='nothing heard'),
+            case('no internet', ['network', 'network', 'ok'], ['internet', 'ok'], logged='"error":"network"'),
+            case('a short drop-out is tried again unseen', ['ok', 'network', 'ok', 'abort', 'ok'], ['ok', 'ok', 'ok'], logged='"again":true'),
+            case('nothing heard twice: a new recogniser', ['silence', 'silence', 'ok'], ['did not hear', 'did not hear', 'ok'], made=2, logged='nothing heard twice'),
+            record('fallback offered when recognition fails', '', offered),
+            record('fallback chosen with the checkbox', '', chosen),
+            record('fallback in a browser without recognition', NO_SR, missing),
+            record('fallback: microphone refused', NO_SR + "navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')};", refused),
+        ]
+        gate = asyncio.Semaphore(4)   # four at a time
+
+        async def one(task):
+            async with gate:
+                await task
+        await asyncio.gather(*map(one, tasks))
         await browser.close()
     sys.exit(1 if fails else 0)
 
