@@ -12,25 +12,42 @@
      FR.recorder.cancel()    forget it
      FR.recorder.play(url)   play a recording; FR.recorder.quiet() stops it
 
-   url is the sound to play; error is '', 'refused' (no permission) or 'failed'.
+   url is the sound to play; error is '', 'refused' (no permission), 'silent' (the
+   microphone is on but no sound arrives) or 'failed'.
    ========================================================================== */
 FR.recorder = (function () {
 'use strict';
-const LIMITS = { talk: 15000, close: 1500 };   // milliseconds: the longest recording; the wait for its end
+const LIMITS = { talk: 15000, close: 4000, silent: 1000 };   // milliseconds: the longest recording; the wait for its end; too short to judge silence
 let cur = null, last = null;                   // the recording in progress; the last one's url
 const player = new Audio();
 
+/** Measures the loudest sound of a recording, to tell a silent microphone from a quiet voice. */
+function meter(me) {
+  try {
+    const ctx = me.ctx = new (window.AudioContext || window.webkitAudioContext)(), ear = ctx.createAnalyser(), wave = new Uint8Array(ear.fftSize);
+    ctx.createMediaStreamSource(me.stream).connect(ear);
+    me.meter = setInterval(() => {
+      if (ctx.state !== 'running') return;
+      ear.getByteTimeDomainData(wave);
+      me.peak = Math.max(me.peak || 0, ...wave.map(x => Math.abs(x - 128)));   // 0 is silence, 128 the loudest
+    }, 100);
+  } catch (e) { /* no meter: me.peak stays undefined and nothing is concluded from it */ }
+}
+
 function finish(me, error = '', cancelled = false) {
   if (me.done) return;
-  me.done = true; clearTimeout(me.timer);
+  me.done = true; clearTimeout(me.timer); clearInterval(me.meter);
+  if (me.ctx) me.ctx.close().catch(() => {});
   if (cur === me) cur = null;
   if (me.stream) me.stream.getTracks().forEach(track => track.stop());   // turns the microphone off
+  const ms = me.began ? Date.now() - me.began : 0, muted = !!me.stream && me.stream.getAudioTracks().some(track => track.muted);
   let url = '';
   if (!error && !cancelled) {
-    if (me.parts.length) { if (last) URL.revokeObjectURL(last); url = last = URL.createObjectURL(new Blob(me.parts, { type: me.rec.mimeType })); }
+    if (ms >= LIMITS.silent && (!me.parts.length || muted || me.peak === 0)) error = 'silent';
+    else if (me.parts.length) { if (last) URL.revokeObjectURL(last); url = last = URL.createObjectURL(new Blob(me.parts, { type: me.rec.mimeType })); }
     else error = 'failed';
   }
-  if (error) FR.log('recorder-error', { error, detail: me.detail });
+  if (error) FR.log('recorder-error', { error, detail: me.detail, ms, muted, peak: me.peak, parts: me.parts.length });
   me.onDone({ url, error, cancelled });
 }
 async function start(handlers) {
@@ -45,7 +62,7 @@ async function start(handlers) {
     me.rec.ondataavailable = e => { if (e.data.size) me.parts.push(e.data); };
     me.rec.onstop = () => finish(me);
     me.rec.onerror = e => { me.detail = e.error && e.error.name; finish(me, 'failed'); };
-    me.rec.start();
+    me.rec.start(); me.began = Date.now(); meter(me);
   } catch (e) {
     me.detail = e.name;
     return finish(me, e.name === 'NotAllowedError' ? 'refused' : 'failed');

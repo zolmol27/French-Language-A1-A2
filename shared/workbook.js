@@ -162,6 +162,8 @@ const HU = {
   'Record': 'Felvétel', 'Recording… press again to stop': 'Felvétel… nyomd meg újra, ha kész', 'Record myself instead': 'Inkább felveszem a hangom', 'My recording': 'Az én felvételem', 'I said it right': 'Jól mondtam',
   'Compare your recording with the French sentence.': 'Hasonlítsd össze a felvételedet a francia mondattal.',
   'Record myself and compare (use this when speech recognition does not work)': 'Felveszem a hangom, és összehasonlítom (ha a beszédfelismerés nem működik)',
+  'The microphone is on, but no sound reaches the page.': 'A mikrofon be van kapcsolva, de nem érkezik hang az oldalra.',
+  'Check the microphone: 1. On a Mac, open System Settings, Sound, Input, choose your microphone and see if the level moves when you speak. 2. Disconnect Bluetooth headphones and close other apps or tabs that use the microphone. 3. Quit the browser completely and open it again.': 'Ellenőrizd a mikrofont: 1. Macen nyisd meg: Rendszerbeállítások, Hang, Bemenet, válaszd ki a mikrofonodat, és nézd meg, mozog-e a jelszint, amikor beszélsz. 2. Válaszd le a Bluetooth-fejhallgatót, és zárd be a mikrofont használó többi alkalmazást vagy lapot. 3. Lépj ki teljesen a böngészőből, és nyisd meg újra.',
   'The microphone was interrupted. Press Speak and try again.': 'A mikrofon megszakadt. Nyomd meg a Kimondom gombot, és próbáld újra.',
   'This page was opened as a file, so the browser may ask for the microphone every time. Open the web address instead and it can remember your answer.': 'Ezt az oldalt fájlként nyitottad meg, ezért a böngésző minden alkalommal kérheti a mikrofont. Nyisd meg inkább a webcímet, ott meg tudja jegyezni a válaszod.',
   'Speaking needs Dictation. On an iPad, turn it on in Settings, General, Keyboard. You can still type.': 'A kimondáshoz diktálás kell. iPaden kapcsold be: Beállítások, Általános, Billentyűzet. Gépelni továbbra is lehet.',
@@ -790,8 +792,12 @@ const MIC_ERRORS = {
   dictation: 'Speaking needs Dictation. On an iPad, turn it on in Settings, General, Keyboard. You can still type.',
   network: 'The speech recognition service did not answer. Check your internet connection, or try again later. You can still type.',
   interrupted: 'The microphone was interrupted. Press Speak and try again.',
-  failed: 'The microphone did not start. Try again, or type your answer.'
+  failed: 'The microphone did not start. Try again, or type your answer.',
+  silent: 'The microphone is on, but no sound reaches the page.'
 };
+let misses = 0;          // answers in a row in which no words or no sound arrived
+/** After a silent recording, or two answers without words: what to check on the device. */
+const checkMic = error => error === 'silent' || misses >= 2 ? `<span class="tip">${t('Check the microphone: 1. On a Mac, open System Settings, Sound, Input, choose your microphone and see if the level moves when you speak. 2. Disconnect Bluetooth headphones and close other apps or tabs that use the microphone. 3. Quit the browser completely and open it again.')}</span>` : '';
 
 function mics() {
   $$('[data-mic]').forEach(b => {
@@ -824,7 +830,8 @@ function talk(k, i, by = recording() ? FR.recorder : FR.mic) {
       if (talking === me) talking = null;
       mics();
       if (cancelled) return;
-      if (error) talkMsg(k, i, t(MIC_ERRORS[error]) + (/blocked|refused/.test(error) ? '' : instead(k, i)));
+      misses = text || url || /blocked|refused|network|dictation/.test(error) ? 0 : misses + 1;
+      if (error) talkMsg(k, i, t(MIC_ERRORS[error]) + (/blocked|refused/.test(error) ? '' : instead(k, i)) + checkMic(error));
       else if (by === FR.recorder) compare(k, i, url);
       else judge(k, i, text);
     }
@@ -851,7 +858,7 @@ const sound = s => toks(String(s).replace(/(\d+)\s*h\b/gi, '$1 heures').replace(
 function judge(k, i, text) {
   const q = bankOf(k)[i], v = text.trim(), el = $(`#${k}-${i}`);
   if (!el) return;
-  if (!v) return talkMsg(k, i, t('I did not hear anything. Press Speak and try again.') + instead(k, i));
+  if (!v) return talkMsg(k, i, t('I did not hear anything. Press Speak and try again.') + instead(k, i) + checkMic());
   const hit = answers(q).find(a => sound(a) === sound(v)), s = st(k, i);
   if (s.ok) return talkMsg(k, i, hit ? `${t('Right, I understood every word.')}${hear(q)}` : `${t('I heard:')} <span lang="fr">${fr(v)}</span>${hear(q)}`);
   if (hit) { const x = typo(hit); el.value = s.v = x[0].toUpperCase() + x.slice(1); return win(k, i, { near: '' }); }
@@ -1123,8 +1130,8 @@ window.Workbook = {
   // For tools/browser_test.py: the pure functions, and the current state
   _test: { check, expand, norm, bare, sound, used: (w, x) => used(w, x), match: matchWord, state: () => ({ S, P, L, tab, rec: !!talking }), cards: () => memoryCards(), voices: () => voiceFor }
 };
-// Any script error shows a short message instead of a page that silently stops working
-addEventListener('error', e => { if (S) banner(t('Something went wrong on this page. Reload it; your answers are saved.'), e.message ? [`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno}, ${FR.VERSION})`] : null); });
+// Any script error of the site (not of a browser extension) shows a short message instead of a page that silently stops working
+addEventListener('error', e => { if (S && FR.ownError(e)) banner(t('Something went wrong on this page. Reload it; your answers are saved.'), e.message ? [`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno}, ${FR.VERSION})`] : null); });
 
 /** Shows "Next chapter" if chNN+1.js is in the chapters folder. */
 function findNext() {

@@ -9,13 +9,13 @@ Each case is one browser behaviour. Exit code 0 means every case passed.
 A fake can't prove a real device works: also try Speak three times in a row on
 the iPad and look at the problem log at the bottom of the roadmap.
 """
-import asyncio, json, sys
-from browser_test import URL, find_chrome
+import asyncio, json, os, sys
+from browser_test import ROOT, URL, find_chrome
 
 # PLAN holds what the browser does at each start(): 'ok', 'refuse' (a person
 # closes the question), 'flake' (an instant refusal), 'slow' (a slow Allow),
 # 'network', 'silence', or 'stuck' (never reports an end, even after abort).
-# Results come as in Safari: a list with a length, but not one that for…of accepts.
+# Results come as the strictest browser may give them: a list with a length that for…of refuses.
 FAKE = '''(()=>{const LIST=a=>{const o={length:a.length,item:i=>a[i]};a.forEach((x,i)=>{o[i]=x});return o};window.PLAN=[];window.SAY=[];window.MADE=0;window.STARTS=0;
 navigator.permissions.query=async()=>({state:window.STORED||'prompt'});
 class SR{constructor(){MADE++;this.busy=false}
@@ -25,12 +25,13 @@ class SR{constructor(){MADE++;this.busy=false}
   this.busy=true;STARTS++;const how=PLAN.shift()||'ok';
   if(how==='refuse')return this.a=setTimeout(()=>this.fail('not-allowed'),600);
   if(how==='flake')return this.a=setTimeout(()=>this.fail('not-allowed'),20);
+  if(how==='mute')return this.a=setTimeout(()=>{this.mute=true;this.onstart&&this.onstart()},30);
   if(how==='abort')return this.a=setTimeout(()=>this.fail('aborted'),50);
   if(how==='network')return this.a=setTimeout(()=>this.fail('network'),50);
   if(how==='stuck')this.stuck=true;
   this.a=setTimeout(()=>{this.onstart&&this.onstart();if(how==='silence')return this.b=setTimeout(()=>this.fail('no-speech'),50);
    const said=LIST([{transcript:SAY.shift()||''}]);this.b=setTimeout(()=>this.onresult&&this.onresult({results:LIST([said])}),50)},how==='slow'?1500:30)}
- stop(){this.end()} abort(){this.end()}}
+ stop(){if(this.mute){this.mute=false;return this.fail('aborted')}this.end()}/* Safari: stopped before any words */ abort(){this.end()}}
 window.SpeechRecognition=window.webkitSpeechRecognition=SR})()'''
 
 
@@ -128,6 +129,37 @@ async def main():
             msg = await pg.inner_text('[data-row="translate-0"] .msg')
             return [] if 'choose Allow' in msg and await pg.is_visible('[data-mic="translate-0"]') else [f'message: "{msg}"']
 
+        async def stopped(pg):
+            await pg.evaluate("PLAN=['mute','mute']")
+            bad = []
+            for want in ['did not hear', 'System Settings']:   # the second time in a row: what to check
+                await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(400)
+                await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(700)
+                msg = await pg.inner_text('[data-row="translate-0"] .msg')
+                if want not in msg or 'interrupted' in msg: bad.append(f'wanted "{want}", got "{msg}"')
+            return bad
+
+        async def silent(pg):
+            await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(1500)
+            await pg.click('[data-mic="translate-0"]'); await pg.wait_for_timeout(700)
+            msg, log = await pg.inner_text('[data-row="translate-0"] .msg'), await pg.evaluate('FR.log.text()')
+            return [] if 'no sound reaches' in msg and 'System Settings' in msg and '"peak":0' in log else [f'message "{msg}", log {log}']
+
+        async def outside(pg):
+            # On a web address: an extension's error stays quiet, the site's own error shows the banner
+            async def serve(route):
+                await route.fulfill(path=os.path.join(ROOT, *route.request.url.split('?')[0].split('#')[0].split('/')[3:]))
+            await pg.context.route('https://workbook.test/**', serve)
+            await pg.goto('https://workbook.test/chapters/ch01.html'); await pg.wait_for_timeout(500)
+            throw = "for(const f of %s)dispatchEvent(new ErrorEvent('error',{message:'Script error.',filename:f}))"
+            await pg.evaluate(throw % "['','','safari-web-extension://abc/x.js']")
+            bad = ['the banner shows for an outside error'] if await pg.locator('#banner').count() else []
+            if (await pg.evaluate('FR.log.text()')).count('outside-error') != 1: bad.append('outside errors are not logged exactly once')
+            await pg.evaluate(throw % "['https://workbook.test/shared/workbook.js']")
+            if not await pg.locator('#banner').count(): bad.append("the banner does not show for the site's own error")
+            return bad
+
+        SILENT = ";navigator.mediaDevices.getUserMedia=async()=>{const c=new AudioContext(),d=c.createMediaStreamDestination(),g=c.createGain();g.gain.value=0;const o=c.createOscillator();o.connect(g).connect(d);o.start();return d.stream};"
         NO_SR = ';window.SpeechRecognition=window.webkitSpeechRecognition=undefined;'
         tasks = [
             case('one recogniser serves every answer', ['ok'] * 4, ['ok'] * 4, made=1),
@@ -144,6 +176,9 @@ async def main():
             record('fallback offered when recognition fails', '', offered),
             record('fallback chosen with the checkbox', '', chosen),
             record('fallback in a browser without recognition', NO_SR, missing),
+            record('stopped before any words, twice', '', stopped),
+            record('a silent microphone is noticed', NO_SR + SILENT, silent),
+            record('errors from outside the site are ignored', '', outside),
             record('fallback: microphone refused', NO_SR + "navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('no','NotAllowedError')};", refused),
         ]
         gate = asyncio.Semaphore(4)   # four at a time

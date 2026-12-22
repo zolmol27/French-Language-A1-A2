@@ -12,13 +12,22 @@
    ========================================================================== */
 window.FR = {
   /** Shown on the roadmap and written into every log. Bump it with CHANGELOG.md. */
-  VERSION: '4.1.1',
+  VERSION: '4.2',
 
   $: (sel, root = document) => root.querySelector(sel),
   $$: (sel, root = document) => [...root.querySelectorAll(sel)],
 
   /** Escapes text for use inside HTML. Every value from data goes through this. */
   esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+
+  /**
+   * Did this script error come from the site itself? Browser extensions run in the
+   * page too; the browser reports their errors without a file, or with another address.
+   */
+  ownError(e) {
+    if (location.protocol === 'file:') return true;   // here browsers hide the file of every error
+    try { return new URL(e.filename).origin === location.origin; } catch (x) { return false; }
+  },
 
   /** localStorage that never throws (private browsing, full storage, corrupt data). */
   store: {

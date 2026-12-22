@@ -33,6 +33,12 @@ log.download = () => {
 FR.log = log;
 
 const where = (file, line) => (file || '').split('/').pop() + ':' + (line || 0);
-addEventListener('error', e => { if (e.message) log('script-error', { message: e.message, where: where(e.filename, e.lineno) }); });
+let outside = false;   // errors of extensions are logged once per page, or they would fill the log
+addEventListener('error', e => {
+  if (!e.message) return;
+  const own = FR.ownError(e);
+  if (own || !outside) log(own ? 'script-error' : 'outside-error', { message: e.message, where: where(e.filename, e.lineno) });
+  if (!own) outside = true;
+});
 addEventListener('unhandledrejection', e => log('script-error', { message: String(e.reason && e.reason.message || e.reason) }));
 })();

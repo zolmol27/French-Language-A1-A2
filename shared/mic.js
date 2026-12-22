@@ -26,7 +26,7 @@
    5. The browser's speech service sometimes drops out for a moment. A problem
       right after the press is tried once more, unseen; after two answers in a
       row with nothing heard, the recogniser is replaced.
-   6. Safari's list of results can't be looped over with for…of.
+   6. Don't loop over the list of results with for…of: not every browser allows it.
    ========================================================================== */
 FR.mic = (function () {
 'use strict';
@@ -70,6 +70,7 @@ function recogniser() {
   sr.onstart = () => { if (owner && !owner.done) opened(owner); };
   sr.onresult = e => { if (owner && !owner.done) heard(owner, e.results); };
   sr.onerror = e => { if (owner && !owner.done) failed(owner, e.error); };
+  sr.onaudiostart = () => hears('audio'); sr.onsoundstart = () => hears('sound'); sr.onspeechstart = () => hears('speech');
   sr.onend = () => {
     idle = true;
     const me = owner; owner = null;
@@ -101,11 +102,13 @@ function opened(me) {
   state(me, 'listening');
   timer(me, LIMITS.talk, () => close(me));
 }
+/** How far the sound got: '' (nothing), 'audio' (microphone on), 'sound' (some noise), 'speech'. */
+function hears(what) { if (owner && !owner.done) owner.sound = what; }
 function heard(me, results) {
   opened(me);
   let s = '';
   // iPad Safari sometimes repeats earlier words in later results; keep the longest version
-  for (let j = 0; j < results.length; j++) {   // not for…of: Safari's list doesn't allow it
+  for (let j = 0; j < results.length; j++) {   // not for…of, see 6
     const x = results[j][0].transcript.trim();
     s = !s || x.toLowerCase().startsWith(s.toLowerCase()) ? x : s + ' ' + x;
   }
@@ -116,7 +119,8 @@ function heard(me, results) {
 }
 async function failed(me, code) {
   const ms = Date.now() - me.asked;
-  if (code === 'no-speech') return settle(me);            // silence is an empty answer, not a problem
+  // Silence is an empty answer, not a problem. After stop(), Safari calls it "aborted".
+  if (code === 'no-speech' || code === 'aborted' && me.state === 'closing') return settle(me);
   const refusal = code === 'not-allowed' || code === 'service-not-allowed';
   // It worked before and nobody can have pressed "Don't allow" this fast: try once more
   // Any other problem right after the press: the service dropped out for a moment
@@ -124,7 +128,7 @@ async function failed(me, code) {
   me.failing = true;                                      // the end that follows is not an answer
   if (again) me.retried = true;
   const stored = refusal ? await permission() : undefined;
-  FR.log('mic-error', { error: code, ms, on: !!me.on, again, permission: stored });
+  FR.log('mic-error', { error: code, ms, on: !!me.on, sound: me.sound, again, permission: stored });
   if (me.done) return;
   if (again && stored !== 'denied') {
     drop('trying again'); me.on = false; state(me, 'asking');
@@ -146,9 +150,10 @@ function settle(me, error = '', cancelled = false) {
   me.done = true; clearTimeout(me.timer); clearTimeout(me.quiet);
   if (cur === me) cur = null;
   if (owner === me && !idle && sr) { cutOff = Date.now(); try { sr.abort(); } catch (e) { /* already closed */ } }
-  if (error || (!me.text && !cancelled)) FR.log('mic-no-answer', { error: error || 'nothing heard', on: !!me.on });
+  if (error || (!me.text && !cancelled)) FR.log('mic-no-answer', { error: error || 'nothing heard', on: !!me.on, sound: me.sound, ms: Date.now() - me.asked, stopped: me.state === 'closing' });
   if (!cancelled) empty = me.text || error ? 0 : empty + 1;
   if (empty >= 2) { empty = 0; drop('nothing heard twice'); }
+  else if (error && !/refused|blocked/.test(error)) drop(error);   // start the next answer afresh
   me.onDone({ text: me.text, error, cancelled });
 }
 

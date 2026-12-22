@@ -1,6 +1,6 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.1.1 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.2 · [What changed in each version](CHANGELOG.md)
 
 A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 20 (A1 and A2) are ready to study; chapters 21 to 50 (B1, B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything except speaking your answers works offline. There is no account and no server.
 
@@ -89,6 +89,14 @@ Speech recognition is a service of the browser's maker (Google for Chrome, Apple
 1. **Record yourself.** Press **Record myself instead** under the sentence. Press the button again when you have finished, play **My recording** and **Listen** one after the other, and press **I said it right** if they match. To always work this way, tick **Record myself and compare** at the top of the Translate tab. It works offline, and the recording is never saved or sent.
 2. **Dictate with the keyboard (iPad and iPhone).** Add a French keyboard in Settings, General, Keyboard, Keyboards. Tap the answer box, switch to the French keyboard, tap its microphone key and speak. The page checks the text like a typed answer.
 
+### When the microphone hears nothing
+
+If both **Speak** and **Record** get nothing, no sound is reaching the browser, and reloading the page doesn't help. On a Mac:
+
+1. Open System Settings, Sound, Input. Choose your microphone and speak: the level should move.
+2. Disconnect Bluetooth headphones, and close other apps or tabs that use the microphone.
+3. Quit the browser completely (Cmd+Q) and open it again.
+
 ### Permission
 
 - **It asks every time.** On a computer, use the web address or `node tools/serve.js` rather than opening `index.html` as a file: browsers often can't remember the permission for a file. On an iPad or iPhone, Safari may ask again when you open another chapter; that is Safari's own rule. In Safari, tap the page menu next to the address, then Website Settings, and set Microphone to Allow.
@@ -110,12 +118,13 @@ Then open http://localhost:8000. Each problem is printed in that window and adde
 | Event | Meaning |
 |---|---|
 | `mic-error` | The browser reported a problem: `error` is its code, `ms` how long after the press, `permission` what it has stored, `again` whether the page tried once more by itself |
-| `mic-no-answer` | A press on Speak ended without an answer |
+| `mic-no-answer` | A press on Speak ended without an answer: `sound` is how far the sound got (`audio`, `sound`, `speech`, or missing), `stopped` whether the button was pressed again |
 | `mic-replaced` | The recogniser got stuck and was replaced by a new one |
 | `mic-start-failed` | The recogniser refused to start |
-| `recorder-error` | Recording yourself or playing it back failed |
+| `recorder-error` | Recording yourself or playing it back failed: `silent` means no sound arrived, `peak` is the loudest sound (0 to 128) |
 | `voice-error` | Reading aloud failed |
 | `script-error` | An error in the page's code, with its file and line |
+| `outside-error` | An error from outside the site, usually a browser extension; the page ignores it |
 
 ## Progress
 

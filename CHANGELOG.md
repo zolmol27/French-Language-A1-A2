@@ -4,12 +4,21 @@ The newest version is first. The version you are using is shown at the bottom of
 
 When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
 
+## Version 4.2 (22 December 2026)
+
+**Fixed**
+- "Something went wrong on this page" no longer appears for errors from outside the site, such as a browser extension. They are still noted once per page in the problem log, as `outside-error`.
+- Stopping an answer before any words were recognised is no longer reported as an interruption in Safari.
+- After a problem, the next press on Speak starts with a fresh recogniser.
+
+**New**
+- The page notices when the microphone is on but silent, and says what to check on the device.
+- The problem log shows how far the sound got.
+
 ## Version 4.1.1 (22 December 2026)
 
-**Fixed: speaking in Safari (iPad, iPhone, Mac)**
-- Since version 4.0, every spoken answer in Safari caused an error and the message "Something went wrong on this page" at the top. Safari's list of recognised words was read in a way that Safari doesn't support.
-- That message now also shows the exact error, so it can be passed on.
-- The tests now hand over the recognised words the way Safari does.
+- Changed how recognised words are read, as a precaution for Safari. This was first described here as the cause of the Safari problem; the problem log later showed that it wasn't.
+- The "Something went wrong" message also shows the exact error.
 
 ## Version 4.1 (22 December 2026)
 
