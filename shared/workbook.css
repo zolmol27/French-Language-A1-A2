@@ -23,12 +23,12 @@
   --hl:#ffeeb0;       /* highlight: word tiles, selected cells */
   --btn:#1a2350;--btnink:#fff;
   --shadow:#d9a400;--onred:#fff;--rule:#8d90d6;
-  --a1:#1a2350;--a2:#d01f2d;   /* the two métro lines on the roadmap */
+  --a1:#1a2350;--a2:#d01f2d;--b1:#1f7a58;--b2:#6a4fc2;--c1:#a8456a;   /* the five métro lines on the roadmap */
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
-  color-scheme:dark;--ground:#1a2144;--sheet:#262f58;--ink:#f4f1e6;--mute:#b4bbdb;--red:#ff7176;--fill:#e2404a;--soft:#323c6b;--line:#4a5588;--ok:#7be0ae;--hl:#414d88;--btn:#ffcd2e;--btnink:#1a2144;--shadow:#0e1330;--onred:#1a2144;--rule:#6d78b8;--a1:#ffcd2e;--a2:#ff7176}}
+  color-scheme:dark;--ground:#1a2144;--sheet:#262f58;--ink:#f4f1e6;--mute:#b4bbdb;--red:#ff7176;--fill:#e2404a;--soft:#323c6b;--line:#4a5588;--ok:#7be0ae;--hl:#414d88;--btn:#ffcd2e;--btnink:#1a2144;--shadow:#0e1330;--onred:#1a2144;--rule:#6d78b8;--a1:#ffcd2e;--a2:#ff7176;--b1:#7be0ae;--b2:#b9a5ff;--c1:#ff9ec4}}
 :root[data-theme=dark]{
-  color-scheme:dark;--ground:#1a2144;--sheet:#262f58;--ink:#f4f1e6;--mute:#b4bbdb;--red:#ff7176;--fill:#e2404a;--soft:#323c6b;--line:#4a5588;--ok:#7be0ae;--hl:#414d88;--btn:#ffcd2e;--btnink:#1a2144;--shadow:#0e1330;--onred:#1a2144;--rule:#6d78b8;--a1:#ffcd2e;--a2:#ff7176}
+  color-scheme:dark;--ground:#1a2144;--sheet:#262f58;--ink:#f4f1e6;--mute:#b4bbdb;--red:#ff7176;--fill:#e2404a;--soft:#323c6b;--line:#4a5588;--ok:#7be0ae;--hl:#414d88;--btn:#ffcd2e;--btnink:#1a2144;--shadow:#0e1330;--onred:#1a2144;--rule:#6d78b8;--a1:#ffcd2e;--a2:#ff7176;--b1:#7be0ae;--b2:#b9a5ff;--c1:#ff9ec4}
 
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}

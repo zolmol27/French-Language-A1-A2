@@ -6,7 +6,8 @@ Browser test: plays a chapter page for real, the way a learner would.
 
 Needs Python with Playwright (pip install playwright) and Chrome or Chromium.
 Pass --chrome /path/to/chrome if it isn't found on its own. Screenshots go to
-tools/out/. Exit code 0 means every check passed.
+tools/out/. Exit code 0 means every check passed. tools/mic_test.py tests the
+microphone's bad days (refusals, slow answers, no internet).
 
 What it checks, for each chapter:
   1. The page loads without script errors.
@@ -297,6 +298,13 @@ async def test_chapter(p, chrome, cid):
     if cid == 'ch01':   # the roadmap's other two views, checked once
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
+        r.ok(await pg.locator('.lineCard').count() == 5 and await pg.locator('.st').count() == 50, 'roadmap: not five lines with 50 chapters')
+        r.ok(await pg.evaluate("Prompts.chapter(47,{},{}).includes('DALF C1')"), 'roadmap: the prompt for a C1 chapter does not name its exam')
+        await pg.evaluate("FR.log('test',{note:'<b>'})"); await pg.reload(); await pg.wait_for_timeout(900)
+        await pg.click('.logbox summary')
+        r.ok('"note":"<b>"' in await pg.inner_text('.logbox pre'), 'problem log: the event is not shown')
+        await pg.click('[data-log=clear]')
+        r.ok(await pg.locator('.logbox pre').count() == 0, 'problem log: not cleared')
         await pg.click('[data-view=grammar]'); await pg.wait_for_timeout(200)
         r.ok(await pg.locator('.lvCard').count() == 5, 'grammar view: not five levels (A1 to C1)')
         r.ok(await pg.locator('.lvCard a.chch').count() > 10, 'grammar view: chapter links missing')
@@ -323,8 +331,15 @@ async def main():
     chrome = find_chrome(sys.argv)
     failed = 0
     async with async_playwright() as p:
-        for cid in ids:
-            r = await test_chapter(p, chrome, cid)
+        gate = asyncio.Semaphore(min(4, os.cpu_count() or 1))   # up to four chapters at a time
+
+        async def one(cid):
+            async with gate:
+                return await test_chapter(p, chrome, cid)
+
+        for task in [asyncio.create_task(one(cid)) for cid in ids]:
+            r = await task
+            cid = r.name
             if r.fails:
                 failed += 1
                 print(f'{cid}: {len(r.fails)} problem(s), {r.passes} checks passed')

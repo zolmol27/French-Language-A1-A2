@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- Français A1–A2: the roadmap. Open this file to start.
+<!-- Français A1–C1: the roadmap. Open this file to start.
      Folder layout:
        index.html            this page: the plan, your progress, the prompts
        chapters/chNN.html    one page per chapter (open from here)
        chapters/chNN.js      the chapter's content
-       shared/               look, engine, plan, level checklist, grammar by level, prompt generator
-       tools/                quality checks for building new chapters (see README.md)
-       README.md             how it all fits together -->
+       shared/               small modules: look, engine, voice, microphone, log, plan (see README.md)
+       tools/                quality checks and a local web server
+       README.md             how it all fits together; CHANGELOG.md lists the versions -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mon voyage en français</title>
@@ -15,8 +15,15 @@
 <link rel="stylesheet" href="shared/roadmap.css">
 </head><body>
 <div id="app"><p style="padding:24px">Loading the roadmap…</p></div>
+<script src="shared/core.js"></script>
+<script src="shared/log.js"></script>
+<script src="shared/voice.js"></script>
+<script src="shared/levels.js"></script>
 <script src="shared/syllabus.js"></script>
 <script src="shared/roadmap.js"></script>
+<script src="shared/plan_b1.js"></script>
+<script src="shared/plan_b2.js"></script>
+<script src="shared/plan_c1.js"></script>
 <script src="shared/grammar_levels.js"></script>
 <script src="shared/prompts.js"></script>
 <script src="shared/menu.js"></script>

@@ -1,0 +1,40 @@
+# What changed
+
+The newest version is first. The version you are using is shown at the bottom of the roadmap page. Your saved progress stays when a new version arrives.
+
+When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
+
+## Version 4.0 (22 December 2026)
+
+**Fixed: the microphone worked once, then asked again and stopped working**
+- One speech recogniser is now kept for all answers. Before, every press made a new one, which can make a browser ask for permission again.
+- Closing or refusing the question no longer removes the Speak buttons until the page is reloaded. Press Speak again and it tries again.
+- The 15 seconds for speaking now start when the microphone is on, not while the browser is still asking.
+- If the browser refuses at once after it had worked, the page tries again by itself.
+- The messages now say whether the microphone was refused once or is blocked in the settings.
+
+**New**
+- The roadmap goes up to C1: lines B1, B2 and C1 with 30 planned chapters (21 to 50), each with a title, theme, grammar, story idea and checklist. The chapters themselves are not built yet.
+- The Grammar view links every B1, B2 and C1 point to its planned chapter.
+- The prompt generator works for every level (DELF B1, DELF B2 and DALF C1 listening).
+- A problem log at the bottom of the roadmap: read, download, copy or clear it.
+- `node tools/serve.js` runs the site on a computer and writes the log to `logs/`, which never goes to git.
+
+**Inside**
+- Shared code split into small modules: `core.js`, `log.js`, `voice.js`, `mic.js`, `levels.js`, and one plan file per new level.
+- New `tools/mic_test.py`; `tools/coverage.js` also checks the plan; `tools/browser_test.py all` tests four chapters at a time.
+- The website is published from the `main` branch.
+
+## Version 3 (21 December 2026)
+
+- Level A2 is complete: chapters 11 to 20.
+- A Listening tab in A2 chapters: exam-style recordings with questions, and a dictation.
+- Two new views on the roadmap: Grammar A1–C1, and Vocabulary with search and a word counter.
+
+## Version 2 (21 December 2026)
+
+- The first version on GitHub: the roadmap for A1 and A2, and chapters 1 to 10 in English and Hungarian.
+- Story, Grammar, Words, Games, Gaps, Build, Translate, Crossword and Write tabs.
+- The prompt generator and the quality checks.
+
+Version 1 was never uploaded here, so its changes are not listed.

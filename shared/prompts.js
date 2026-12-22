@@ -11,7 +11,7 @@
    ========================================================================== */
 window.Prompts = (function () {
 'use strict';
-const R = () => window.ROADMAP, SYL = () => window.SYLLABUS || {};
+const R = () => window.ROADMAP, LV = id => window.LEVELS.find(x => x.id === id), SYL = () => window.SYLLABUS || {};
 
 // Rules every chapter follows. tools/check.js enforces the measurable ones.
 const RULES = `CONTENT RULES
@@ -21,7 +21,7 @@ Story
 - Use this chapter's grammar many times, naturally. For each grammar card, list in "targets" at least 3 forms of that rule that appear in the story.
 - Reuse at least 10 words from earlier chapters (60 in a review chapter), so learners meet them again.
 - Every word shows its meaning on hover: write [French|English|Hungarian] around phrases that only make sense together (il y a, à côté de, est-ce que), and put every other word in "dict" as "word":["English","Hungarian"], lower case, split at apostrophes ("l'", "j'", "n'").
-- Level: A1 stays in the present tense, plus what earlier chapters taught (the near future from chapter 8, first past forms from chapter 9). A2 may use every tense taught up to this chapter. New grammar beyond the chapter goes in a [French|English|Hungarian] phrase.
+- Level: keep to the story language given under THIS CHAPTER. New grammar beyond the chapter goes in a [French|English|Hungarian] phrase.
 
 Words
 - 40 new words in 5 groups of 8, all in the story and none taught in an earlier chapter: nouns with their article, verbs in the infinitive (English starts with "to "), adjectives in the masculine. "forms": the other forms in the story; "ok": other accepted answers; "note" {en,hu} optional; quiet:true for a word on almost every line (être, avoir), so it isn't underlined everywhere.
@@ -45,8 +45,8 @@ Exercises
 - Accept every common correct variant in "ok": [a/b] means either, (a) means optional. Think of what a learner might rightly write (on / nous, tu / vous, word order).
 - Straight apostrophes (') in the data.
 
-Listening (A2 chapters only: exam practice like the DELF A2 listening paper)
-- 3 or 4 short documents of different kinds: an announcement (station, shop, museum), a voicemail, a radio item (news, advert, interview) and an everyday conversation. 35 to 170 words each, natural spoken French, with one speaker name per line ("who"); each speaker keeps one voice.
+Listening (A2 chapters and up: practice for the exam named under THIS CHAPTER)
+- 3 or 4 short documents of different kinds: an announcement (station, shop, museum), a voicemail, a radio item (news, advert, interview) and an everyday conversation. each of the length given under THIS CHAPTER, natural spoken French, with one speaker name per line ("who"); each speaker keeps one voice.
 - Each document: "kind" and "setting" in English and Hungarian (where you are, who speaks), lines with their meaning, and 3 or 4 multiple-choice questions in French (q, with en and hu), 3 options each and "a", the index of the right one. Ask about times, places, numbers, reasons and opinions, as the exam does; at least 10 questions in all, with the right answer in different positions.
 - Use this chapter's grammar and some of its 40 words in the documents, but not the story's sentences.
 - 5 dictation sentences of 5 to 14 words that use the chapter's grammar.`;
@@ -61,7 +61,7 @@ const REVIEW = `THIS IS A CHALLENGE-AND-REVIEW CHAPTER
 // Compact description of the file, in case the example chapter isn't attached
 const FORMAT = `FILE FORMAT (follow chapters/ch01.js exactly; this is a summary)
 Workbook.chapter({
-  id:'chNN', n:NN, level:'A1' or 'A2', review:true only for chapters 10 and 20, title:'French title',
+  id:'chNN', n:NN, level:'A1' (or A2, B1, B2, C1), review:true only for the last chapter of a level (10, 20, 30, 40, 50), title:'French title',
   titles:{en,hu}, blurb:{en,hu}, names:['Names that keep their capital letter in Build'],
   pages:[[paragraphs of page 1],[paragraphs of page 2]],
   dict:{'word':['English','Hungarian']},
@@ -74,7 +74,7 @@ Workbook.chapter({
   pairs:[{en,hu, fr:'___ le bus', a:'attendre', tip:{en,hu}}], gaps:[{en,hu,fr,a,ok,tip}],
   build:[{en,hu,fr}], translate:[{en,hu,fr,ok,tip}], fromStory:[{en,hu,fr}],
   write:[{task:{en,hu}, words:[six words from vocab, exactly as written there], model:'French example'}],
-  // A2 only:
+  // A2 and up:
   listening:[{kind:{en,hu}, setting:{en,hu}, lines:[{who:'Annonce', fr, en, hu}], questions:[{q:'Quand … ?', en, hu, options:['…','…','…'], a:0}]}],
   dictation:[{fr, en, hu}]
 });`;
@@ -95,6 +95,9 @@ const QA = n => `QUALITY ASSURANCE (do all of it, in this order, and fix everyth
 7. Look at the screenshots in tools/out/ (story, games, grammar in Hungarian, phone).
 8. Report what you checked and anything you are unsure about.`;
 
+// Where a level's plan and checklist are, when not in roadmap.js and syllabus.js
+const PLAN = { B1: 'shared/plan_b1.js', B2: 'shared/plan_b2.js', C1: 'shared/plan_c1.js' };
+
 const list = a => a.map(x => '- ' + x).join('\n');
 
 /** n: chapter number; w: {idea, words, wishes, review}; built: {id: chapter data} found in the folder */
@@ -102,23 +105,25 @@ function chapter(n, w, built) {
   const c = R().find(x => x.n === n), before = R().filter(x => x.n < n && (x.level === c.level || x.n < n)), pad = String(n).padStart(2, '0');
   const learned = before.flatMap(b => built[b.id] ? built[b.id].vocab.flatMap(g => g.words.map(v => v.fr)) : []);
   const missing = before.filter(b => !built[b.id]).map(b => b.n);
-  const items = Object.values(SYL()).flat().filter(x => (c.covers || []).includes(x.id));
-  return `Build chapter ${n} of my French workbook "Mon voyage en français": offline HTML pages for levels A1 and A2, 10 chapters per level.
+  const lv = LV(c.level), items = Object.values(SYL()).flat().filter(x => (c.covers || []).includes(x.id));
+  return `Build chapter ${n} of my French workbook "Mon voyage en français": offline HTML pages for levels A1 to C1, 10 chapters per level.
 
 WHO IT IS FOR
 - I learn French from English; my fiancée learns from Hungarian. Everything the learner reads is in English and Hungarian ({en, hu}); the French is the same for both.
 - We study by translating from English or Hungarian into French.
 
 WHAT I'M ATTACHING
-- The folder "Francais A1-A2" as a zip. Read README.md, shared/roadmap.js, shared/syllabus.js, chapters/ch01.js (the reference for the format and the quality), tools/check.js and tools/browser_test.py first. If the zip is missing, ask me for it before you start.
+- The project folder as a zip. Read README.md, shared/levels.js, ${PLAN[c.level] || 'shared/roadmap.js and shared/syllabus.js'}, chapters/ch01.js (the reference for the format and the quality)${c.level === 'A1' ? '' : ', chapters/ch11.js (the reference for the Listening tab)'}, tools/check.js and tools/browser_test.py first. If the zip is missing, ask me for it before you start.
 
 THIS CHAPTER
 - Files to make: chapters/ch${pad}.js (the content) and chapters/ch${pad}.html (a copy of ch01.html with the title and the last script line changed).
 - Chapter ${n}, level ${c.level}${c.review ? ', challenge and review' : ''}: "${c.title}" (${c.titles.en}; ${c.titles.hu})
+- Story language: ${lv.story}${lv.exam ? `
+- Listening: like the listening paper of the ${lv.exam}, ${lv.words[0]} to ${lv.words[1]} words per document` : ''}
 - Theme and word field: ${c.theme.en}
 - Grammar to teach, one rule card each:
 ${list(c.grammar.map(g => g.en))}
-- Level checklist items this chapter must cover (shared/syllabus.js):
+- Level checklist items this chapter must cover (${PLAN[c.level] || 'shared/syllabus.js'}):
 ${list(items.map(x => `${x.id}: ${x.en}`))}
 - Story idea: ${w.idea && w.idea.trim() || c.idea.en}
 - Ideas for the sort games: ${c.sort}${w.words && w.words.trim() ? `\n- Words I want among the 40: ${w.words.trim()}` : ''}${w.wishes && w.wishes.trim() ? `\n- My extra wishes: ${w.wishes.trim()}` : ''}

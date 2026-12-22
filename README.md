@@ -1,24 +1,31 @@
-# Mon voyage en français: French A1–A2
+# Mon voyage en français: French A1–C1
 
-A roadmap of 20 French chapters, from A1 to A2. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything works offline. There is no account and no server.
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.0 · [What changed in each version](CHANGELOG.md)
+
+A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 20 (A1 and A2) are ready to study; chapters 21 to 50 (B1, B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything except speaking your answers works offline. There is no account and no server.
 
 ## Start
 
-Open `index.html`. The roadmap shows two métro lines:
+Open the web address above, or `index.html` in this folder. The roadmap shows five métro lines:
 
-- **A1, beginner:** chapters 1 to 10
-- **A2, elementary:** chapters 11 to 20
+| Line | Chapters | Status |
+|---|---|---|
+| **A1**, beginner | 1 to 10 | ready |
+| **A2**, elementary | 11 to 20 | ready |
+| **B1**, intermediate | 21 to 30 | planned |
+| **B2**, upper intermediate | 31 to 40 | planned |
+| **C1**, advanced | 41 to 50 | planned |
 
-All 20 chapters are built.
+A planned station already has its title, theme, grammar and story idea, and a button that writes the prompt to build it.
 
-Chapters 10 and 20 are **challenge and review** chapters. They bring back characters, words and grammar from the whole level, with longer sentences, longer writing tasks and a first look at the next level.
+The last chapter of each level (10, 20, 30, 40, 50) is a **challenge and review** chapter. It brings back characters, words and grammar from the whole level, with longer sentences, longer writing tasks and a first look at the next level.
 
-A station with a solid ring is a ready chapter. Its ring turns green as you work through it. A dashed station is planned but not built yet. Under each line, **What you can do after A1/A2** ticks off each can-do goal once every chapter that teaches it is 80% done.
+A station with a solid ring is a ready chapter. Its ring turns green as you work through it. A dashed station is planned but not built yet. Under each line, **What you can do after A1** (or A2, B1 …) ticks off each can-do goal once every chapter that teaches it is 80% done.
 
 Under the title, three buttons switch the view:
 
-- **Roadmap:** the two métro lines.
-- **Grammar A1–C1:** what each level adds, from beginner to advanced. A1 and A2 point to the chapter that teaches each point; B1, B2 and C1 show what comes next.
+- **Roadmap:** the five métro lines.
+- **Grammar A1–C1:** what each level adds, from beginner to advanced. Each point names the chapter that teaches it; grey ones are planned.
 - **Vocabulary:** every word of every chapter, grouped by chapter, with a counter of words to learn and words you got right in a test, and a search box (accents optional). Tap a French word to hear it.
 
 Use the **English / Magyar** switch at the top. Each language keeps its own progress, so two people can share one device.
@@ -31,8 +38,16 @@ chapters/
   ch01.html           the chapter page (the same small file for every chapter)
   ch01.js             the chapter's content: story, words, grammar, exercises
 shared/
+  core.js             small helpers, saved data and the version number
+  log.js              the problem log
+  voice.js            French text to speech
+  mic.js              French speech to text (the microphone)
+  levels.js           the five levels: chapters, exam, listening length
   syllabus.js         the A1 and A2 checklist: grammar, word topics, can-do goals
-  roadmap.js          the plan of all 20 chapters, and which syllabus items each covers
+  roadmap.js          the plan of chapters 1 to 20, and which syllabus items each covers
+  plan_b1.js          checklist and plan of chapters 21 to 30
+  plan_b2.js          checklist and plan of chapters 31 to 40
+  plan_c1.js          checklist and plan of chapters 41 to 50
   grammar_levels.js   grammar by level, A1 to C1, for the Grammar view
   workbook.js         the engine that draws a chapter page and runs the exercises
   workbook.css        the look of all pages
@@ -43,8 +58,14 @@ shared/
 tools/
   check.js            content checks for one chapter or all of them
   browser_test.py     plays every chapter in a real browser
-  coverage.js         checks that the roadmap covers the whole syllabus
+  mic_test.py         tests the microphone with badly behaving browsers
+  coverage.js         checks that the plan is complete and covers the whole syllabus
+  plan.js             loads the plan for check.js and coverage.js
+  serve.js            a local web server that also writes the problem log to a file
+CHANGELOG.md          what changed in each version
 ```
+
+The files in `shared/` are small modules with one job each. `core.js` makes one global, `FR`, and the others add to it: `FR.log`, `FR.voice`, `FR.mic`. The roadmap page and the chapter pages use the same ones.
 
 ## Listening on an iPad or computer
 
@@ -52,9 +73,38 @@ The recordings are read by the device's own French voice, so they work offline. 
 
 ## Using it on an iPad
 
-An iPad can't run web pages straight from the Files app. Put the whole folder on a free static host, for example by dragging it onto Netlify Drop or by using GitHub Pages. Then open the address in Safari and tap **Share**, then **Add to Home Screen**. Opening it from the Home Screen also stops Safari from clearing your progress after a few weeks.
+An iPad can't run web pages straight from the Files app. Open https://zolmol27.github.io/French-Language-A1-A2/ in Safari and tap **Share**, then **Add to Home Screen**. Opening it from the Home Screen also stops Safari from clearing your progress after a few weeks.
 
 To speak your answers on an iPad, turn on **Dictation** in Settings, General, Keyboard. To hear the story read aloud, install a French voice in Settings, Accessibility, Spoken Content, Voices.
+
+## The microphone
+
+Press **Speak**, answer the browser's question with **Allow**, and say the sentence in French. It stops by itself after a short silence, or press the button again.
+
+- **It asks every time.** On a computer, use the web address or `node tools/serve.js` rather than opening `index.html` as a file: browsers often can't remember the permission for a file. On an iPad or iPhone, Safari may ask again when you open another chapter; that is Safari's own rule. In Safari, tap the page menu next to the address, then Website Settings, and set Microphone to Allow.
+- **"The microphone was not allowed this time."** The question was closed or refused. Press Speak again.
+- **"The microphone is blocked for this page."** The browser has stored a "no". Change it in the browser's settings for this site.
+
+## The problem log
+
+If something goes wrong, open **Problem log** at the bottom of the roadmap to read, download, copy or clear the details. It keeps the last 200 events on that device. It never contains what you say or write, and nothing is sent over the internet.
+
+To collect the log in a file on a computer (needs [Node.js](https://nodejs.org)):
+
+```
+node tools/serve.js
+```
+
+Then open http://localhost:8000. Each problem is printed in that window and added to `logs/YYYY-MM-DD.log`. The `logs/` folder is in `.gitignore`, so it never goes to git.
+
+| Event | Meaning |
+|---|---|
+| `mic-error` | The browser reported a problem: `error` is its code, `ms` how long after the press, `permission` what it has stored, `again` whether the page tried once more by itself |
+| `mic-no-answer` | A press on Speak ended without an answer |
+| `mic-replaced` | The recogniser got stuck and was replaced by a new one |
+| `mic-start-failed` | The recogniser refused to start |
+| `voice-error` | Reading aloud failed |
+| `script-error` | An error in the page's code, with its file and line |
 
 ## Progress
 
@@ -66,11 +116,11 @@ Progress does not move between devices or browsers. Clearing the browser's data 
 
 1. On the roadmap, open the chapter's station and press **Make the prompt to build it**. You can add a story idea, words you want, or other wishes.
 2. Start a new Claude chat. Paste the prompt and attach this whole folder as a zip.
-3. You get back `chNN.js` and `chNN.html`. Put them in `chapters/`. The roadmap finds them by itself, and the previous chapter shows a **Next chapter** button.
+3. You get back `chNN.js` and `chNN.html`. Put them in `chapters/` and upload them to GitHub on the `main` branch; the website updates by itself. The roadmap finds them by itself, and the previous chapter shows a **Next chapter** button.
 
-The prompt asks Claude to run the three QA tools below and report the results before handing the chapter over.
+The prompt asks Claude to run the QA tools below and report the results before handing the chapter over.
 
-To change what every future chapter contains, edit `RULES` in `shared/prompts.js`. To change a chapter's plan, edit `shared/roadmap.js`. To change the level checklist, edit `shared/syllabus.js` and run `node tools/coverage.js`.
+To change what every future chapter contains, edit `RULES` in `shared/prompts.js`. To change a chapter's plan or a level's checklist, edit `shared/roadmap.js` and `shared/syllabus.js` (A1, A2) or `shared/plan_b1.js`, `plan_b2.js`, `plan_c1.js`, and run `node tools/coverage.js`.
 
 ## Quality checks
 
@@ -80,7 +130,8 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 |---|---|
 | `node tools/check.js all` | Each chapter matches its plan; two story pages of 240 to 400 words; every word has a translation; 40 new words, all used in the story and not taught before; at least 10 earlier words come back (60 in a review chapter); every grammar point appears in the story; exercise counts and formats; no sentence used twice; gender and polite marks in Hungarian; games and writing tasks are complete |
 | `python3 tools/browser_test.py all` | No script errors; both languages; each printed story page fills one A4 sheet without spilling over; the answer checker and word matching rules; every tab played to full marks; iPad speech (a recogniser that never fires its end event); a phone screen with no overflow; the roadmap shows the chapter. Screenshots and PDFs go to `tools/out/` |
-| `node tools/coverage.js` | Every grammar point, word topic and can-do goal of A1 and A2 is covered by at least one chapter |
+| `python3 tools/mic_test.py` | Speaking still works after a closed or refused permission question, a slow answer, a stuck recogniser, silence or no internet; one recogniser serves every answer; the log never contains what was said |
+| `node tools/coverage.js` | The plan has 50 complete chapters in both languages; every grammar point, word topic and can-do goal of A1 to C1 is covered by at least one chapter |
 
 ## The tabs in each chapter
 
@@ -93,7 +144,7 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 | Gaps | Word partners with a word bank, then new everyday sentences |
 | Build | Tap the words of a sentence into the right order |
 | Translate | Translate sentences by typing or speaking |
-| Listening (A2) | Exam practice like the DELF A2: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
+| Listening (from A2) | Exam practice like the DELF A2: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
 | Crossword | French words, English or Hungarian clues |
 | Write | Short writing tasks with six words to use, which turn green as you use them, and an example answer |
 
@@ -108,6 +159,6 @@ Answer checking ignores capitals, punctuation and apostrophe style. Missing acce
 - `grammar`: rule cards as `{title, targets, text, table, examples, drill}`. `targets` are forms that must appear in the story. In a table, `*word*` shows the word in red.
 - `dialogues`, `sort`, `spot` and `truefalse`: the games. The memory game uses the chapter's words by itself.
 - `pairs`, `gaps`, `build`, `translate`, `fromStory` and `write`: the exercises. A gap is `___` with its answer in `a`. In `ok`, `[a/b]` means either and `(a)` means optional.
-- `listening` and `dictation` (A2 chapters): documents with speaker lines and multiple-choice questions, and sentences to write from dictation.
-- `review:true` marks a challenge and review chapter (10 and 20).
+- `listening` and `dictation` (A2 chapters and up): documents with speaker lines and multiple-choice questions, and sentences to write from dictation.
+- `review:true` marks a challenge and review chapter (10, 20, 30, 40, 50).
 - Everything the learner reads is `{en, hu}`, or has an `en` and a `hu` field.

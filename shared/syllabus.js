@@ -1,5 +1,6 @@
 /* ==========================================================================
    Level checklist: everything A1 and A2 should cover.
+   (B1, B2 and C1 are in plan_b1.js, plan_b2.js and plan_c1.js.)
 
    Based on the Council of Europe's level descriptions (CEFR) and the usual
    French A1/A2 programmes (DELF A1/A2). Three kinds of item:

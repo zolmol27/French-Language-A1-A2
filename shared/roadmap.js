@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Français A1–A2: the plan of all 20 chapters (10 per level).
+   Français A1–C1: the plan of chapters 1 to 20 (levels A1 and A2, 10 per level).
+   Chapters 21 to 50 follow in plan_b1.js, plan_b2.js and plan_c1.js.
 
    The single source of truth for the roadmap page and for the prompt that
    builds each chapter. Chapters 10 and 20 are challenge-and-review chapters:

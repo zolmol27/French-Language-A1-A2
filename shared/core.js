@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Core helpers, shared by the roadmap page and every chapter page.
+
+   Everything shared lives on one global, FR. The other modules add to it:
+     core.js    FR.VERSION, FR.$, FR.$$, FR.esc, FR.store     (this file, first)
+     log.js     FR.log      a small error log, kept in this browser
+     voice.js   FR.voice    French text to speech
+     mic.js     FR.mic      French speech to text
+   They are plain scripts, not ES modules, because browsers refuse to load
+   modules when index.html is opened straight from a folder (file://).
+   ========================================================================== */
+window.FR = {
+  /** Shown on the roadmap and written into every log. Bump it with CHANGELOG.md. */
+  VERSION: '4.0',
+
+  $: (sel, root = document) => root.querySelector(sel),
+  $$: (sel, root = document) => [...root.querySelectorAll(sel)],
+
+  /** Escapes text for use inside HTML. Every value from data goes through this. */
+  esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+
+  /** localStorage that never throws (private browsing, full storage, corrupt data). */
+  store: {
+    get(k) { try { return JSON.parse(localStorage.getItem('frA:' + k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem('frA:' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  }
+};

@@ -16,9 +16,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 /* ---------- loading ---------- */
-global.window = {};
-eval(fs.readFileSync(path.join(ROOT, 'shared/roadmap.js'), 'utf8'));
-const ROADMAP = window.ROADMAP;
+const { ROADMAP, LEVELS } = require('./plan.js');
 function load(file) {
   let c = null;
   global.Workbook = { chapter(x) { c = x; } };
@@ -61,7 +59,7 @@ function checkChapter(file) {
   /* 1. Identity and plan */
   ['id', 'n', 'level', 'title'].forEach(k => { if (C[k] == null) warn(`missing "${k}"`); });
   if (C.id !== path.basename(file, '.js')) warn(`id "${C.id}" should match the file name ${path.basename(file)}`);
-  if (!plan) warn(`${C.id} is not in shared/roadmap.js`);
+  if (!plan) warn(`${C.id} is not in the plan (shared/roadmap.js, shared/plan_*.js)`);
   else {
     if (plan.n !== C.n || plan.level !== C.level) warn(`n and level must match roadmap.js (${plan.n}, ${plan.level})`);
     if (!!plan.review !== !!C.review) warn(`review must be ${!!plan.review} as in roadmap.js`);
@@ -181,10 +179,11 @@ function checkChapter(file) {
   if (D.length < 1 || D.length > 2) warn('dialogues: needs 1 or 2 dialogues');
   D.forEach((d, i) => { both(d.title, `dialogue ${i + 1} title`); if (d.lines.length < 5 || d.lines.length > 8) warn(`dialogue ${i + 1}: ${d.lines.length} lines (use 5 to 8)`); d.lines.forEach((l, j) => pair(l, `dialogue ${i + 1} line ${j + 1}`)); });
 
-  /* 8b. Listening (A2): exam-style documents and a dictation */
+  /* 8b. Listening (A2 and up): exam-style documents and a dictation */
   const LD = C.listening || [], DT = C.dictation || [];
-  if (C.level === 'A2') {
-    if (LD.length < 3 || LD.length > 4) warn(`listening: ${LD.length} documents (A2 chapters need 3 or 4)`);
+  const level = LEVELS.find(l => l.id === C.level) || {}, [least, most] = level.words || [0, Infinity];
+  if (level.exam) {
+    if (LD.length < 3 || LD.length > 4) warn(`listening: ${LD.length} documents (needs 3 or 4)`);
     if (new Set(LD.map(d => d.kind && d.kind.en)).size < Math.min(3, LD.length)) warn('listening: use different kinds of document (announcement, voicemail, conversation, radio …)');
     if (DT.length !== 5) warn(`dictation: ${DT.length} sentences (should be 5)`);
   }
@@ -195,7 +194,7 @@ function checkChapter(file) {
     if (!(d.lines || []).length) return warn(`${name}: no lines`);
     d.lines.forEach((l, j) => pair(l, `${name} line ${j + 1}`));
     const text = d.lines.map(l => l.fr).join(' '), n = words(text);
-    if (n < 35 || n > 170) warn(`${name}: ${n} words (exam documents at A2 are about 35 to 170 words)`);
+    if (n < least || n > most) warn(`${name}: ${n} words (${level.exam} documents are about ${least} to ${most} words)`);
     if (!V.some(w => used(V, w.fr, text))) warn(`${name}: uses none of this chapter's 40 words`);
     if ((d.questions || []).length < 3 || d.questions.length > 4) warn(`${name}: ${(d.questions || []).length} questions (use 3 or 4)`);
     (d.questions || []).forEach((q, j) => {

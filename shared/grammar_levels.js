@@ -1,12 +1,11 @@
 /* ==========================================================================
    Grammar by level, A1 to C1: the summary shown on the roadmap page.
 
-   Levels follow the Common European Framework (CEFR). A1 and A2 are taught
-   in this course, so each point names the chapters that teach it ("ch"); the
-   page links them once they are built. B1, B2 and C1 show what comes next.
+   Levels follow the Common European Framework (CEFR). Each point names the
+   chapters that teach it ("ch"); the page links them once they are built.
 
    Each level:  level, name {en,hu}, can {en,hu} (what you can do),
-                groups: [{ title {en,hu}, items: [{ en, hu, ex, ch? }] }]
+                groups: [{ title {en,hu}, items: [{ en, hu, ex, ch }] }]
    "ex" is a short French example.
    ========================================================================== */
 window.GRAMMAR_LEVELS = [
@@ -75,49 +74,49 @@ window.GRAMMAR_LEVELS = [
  can:{en:'Handle most travel situations, tell experiences and plans, explain an opinion and give reasons.',hu:'A legtöbb utazási helyzetet megoldani, élményeket és terveket elmesélni, véleményt kifejteni és megindokolni.'},
  groups:[
  {title:{en:'Verbs and tenses',hu:'Igék és igeidők'},items:[
-  {en:'The plus-que-parfait: what had happened before',hu:'Plus-que-parfait: ami korábban történt',ex:'Il était déjà parti.'},
-  {en:'The present subjunctive after il faut que, je veux que',hu:'Kötőmód jelen ideje: il faut que, je veux que után',ex:'Il faut que tu viennes.'},
-  {en:'The past conditional: j’aurais voulu',hu:'Múlt idejű feltételes mód: j’aurais voulu',ex:'J’aurais aimé le voir.'},
-  {en:'si + imparfait + conditional',hu:'si + imparfait + feltételes mód',ex:'Si j’avais le temps, je voyagerais.'},
-  {en:'The gérondif: en + -ant',hu:'Gérondif: en + -ant',ex:'Il chante en cuisinant.'},
-  {en:'The passive voice',hu:'Szenvedő szerkezet',ex:'Le musée a été construit en 1900.'}]},
+  {en:'The plus-que-parfait: what had happened before',hu:'Plus-que-parfait: ami korábban történt',ex:'Il était déjà parti.',ch:[21]},
+  {en:'The present subjunctive after il faut que, je veux que',hu:'Kötőmód jelen ideje: il faut que, je veux que után',ex:'Il faut que tu viennes.',ch:[23]},
+  {en:'The past conditional: j’aurais voulu',hu:'Múlt idejű feltételes mód: j’aurais voulu',ex:'J’aurais aimé le voir.',ch:[29]},
+  {en:'si + imparfait + conditional',hu:'si + imparfait + feltételes mód',ex:'Si j’avais le temps, je voyagerais.',ch:[22]},
+  {en:'The gérondif: en + -ant',hu:'Gérondif: en + -ant',ex:'Il chante en cuisinant.',ch:[24]},
+  {en:'The passive voice',hu:'Szenvedő szerkezet',ex:'Le musée a été construit en 1900.',ch:[27]}]},
  {title:{en:'Pronouns',hu:'Névmások'},items:[
-  {en:'Two pronouns together: je le lui donne',hu:'Két névmás együtt: je le lui donne',ex:'Je te l’envoie demain.'},
-  {en:'dont; ce qui, ce que',hu:'dont; ce qui, ce que',ex:'le livre dont je parle'},
-  {en:'Possessive and demonstrative pronouns: le mien, celui-ci',hu:'Birtokos és mutató névmások: le mien, celui-ci',ex:'Ce n’est pas ton sac, c’est le mien.'}]},
+  {en:'Two pronouns together: je le lui donne',hu:'Két névmás együtt: je le lui donne',ex:'Je te l’envoie demain.',ch:[24]},
+  {en:'dont; ce qui, ce que',hu:'dont; ce qui, ce que',ex:'le livre dont je parle',ch:[27]},
+  {en:'Possessive and demonstrative pronouns: le mien, celui-ci',hu:'Birtokos és mutató névmások: le mien, celui-ci',ex:'Ce n’est pas ton sac, c’est le mien.',ch:[26]}]},
  {title:{en:'Reporting and linking',hu:'Függő beszéd és kapcsolás'},items:[
-  {en:'Reported speech in the present: il dit que …',hu:'Függő beszéd jelen időben: il dit que …',ex:'Elle dit qu’elle est fatiguée.'},
-  {en:'Cause and result: comme, grâce à, donc, c’est pourquoi',hu:'Ok és okozat: comme, grâce à, donc, c’est pourquoi',ex:'Comme il pleut, je reste.'},
-  {en:'Contrast: mais, pourtant, par contre, alors que',hu:'Ellentét: mais, pourtant, par contre, alors que',ex:'Il est riche, pourtant il n’est pas heureux.'},
-  {en:'Purpose: pour, pour que, afin de',hu:'Cél: pour, pour que, afin de',ex:'Je travaille pour voyager.'}]}]},
+  {en:'Reported speech in the present: il dit que …',hu:'Függő beszéd jelen időben: il dit que …',ex:'Elle dit qu’elle est fatiguée.',ch:[25]},
+  {en:'Cause and result: comme, grâce à, donc, c’est pourquoi',hu:'Ok és okozat: comme, grâce à, donc, c’est pourquoi',ex:'Comme il pleut, je reste.',ch:[28]},
+  {en:'Contrast: mais, pourtant, par contre, alors que',hu:'Ellentét: mais, pourtant, par contre, alors que',ex:'Il est riche, pourtant il n’est pas heureux.',ch:[29]},
+  {en:'Purpose: pour, pour que, afin de',hu:'Cél: pour, pour que, afin de',ex:'Je travaille pour voyager.',ch:[28]}]}]},
 
 {level:'B2',name:{en:'Upper intermediate',hu:'Középfok'},
  can:{en:'Follow and join a detailed discussion, argue a point of view, write a clear structured text.',hu:'Részletes vitát követni és abban részt venni, álláspontot érvekkel alátámasztani, világosan szerkesztett szöveget írni.'},
  groups:[
  {title:{en:'Verbs and moods',hu:'Igék és módok'},items:[
-  {en:'The subjunctive after feelings, doubt and conjunctions (bien que, avant que)',hu:'Kötőmód érzelem, kétely és kötőszavak után (bien que, avant que)',ex:'Bien qu’il soit tard, je reste.'},
-  {en:'The past subjunctive',hu:'Kötőmód múlt ideje',ex:'Je suis content que tu sois venu.'},
-  {en:'si + plus-que-parfait + past conditional',hu:'si + plus-que-parfait + múlt idejű feltételes mód',ex:'Si j’avais su, je serais venu.'},
-  {en:'The future perfect: quand j’aurai fini',hu:'Befejezett jövő: quand j’aurai fini',ex:'Je t’appellerai quand j’aurai fini.'},
-  {en:'Participle clauses: ayant fini, étant arrivé',hu:'Igeneves szerkezetek: ayant fini, étant arrivé',ex:'Ayant fini, il est sorti.'}]},
+  {en:'The subjunctive after feelings, doubt and conjunctions (bien que, avant que)',hu:'Kötőmód érzelem, kétely és kötőszavak után (bien que, avant que)',ex:'Bien qu’il soit tard, je reste.',ch:[31,33]},
+  {en:'The past subjunctive',hu:'Kötőmód múlt ideje',ex:'Je suis content que tu sois venu.',ch:[32]},
+  {en:'si + plus-que-parfait + past conditional',hu:'si + plus-que-parfait + múlt idejű feltételes mód',ex:'Si j’avais su, je serais venu.',ch:[32]},
+  {en:'The future perfect: quand j’aurai fini',hu:'Befejezett jövő: quand j’aurai fini',ex:'Je t’appellerai quand j’aurai fini.',ch:[36]},
+  {en:'Participle clauses: ayant fini, étant arrivé',hu:'Igeneves szerkezetek: ayant fini, étant arrivé',ex:'Ayant fini, il est sorti.',ch:[38]}]},
  {title:{en:'Reporting and nuance',hu:'Függő beszéd és árnyalás'},items:[
-  {en:'Reported speech in the past: il a dit qu’il viendrait',hu:'Függő beszéd múltban: il a dit qu’il viendrait',ex:'Elle a dit qu’elle avait faim.'},
-  {en:'Relative pronouns: lequel, auquel, duquel',hu:'Vonatkozó névmások: lequel, auquel, duquel',ex:'la raison pour laquelle je pars'},
-  {en:'Concession: bien que, même si, quand même',hu:'Megengedés: bien que, même si, quand même',ex:'Même s’il pleut, on sortira.'},
-  {en:'Expressing hypothesis: au cas où, à condition que',hu:'Feltevés: au cas où, à condition que',ex:'Prends un parapluie au cas où.'},
-  {en:'Nominalisation in formal writing',hu:'Főnevesítés formális írásban',ex:'la hausse des prix (← les prix augmentent)'}]}]},
+  {en:'Reported speech in the past: il a dit qu’il viendrait',hu:'Függő beszéd múltban: il a dit qu’il viendrait',ex:'Elle a dit qu’elle avait faim.',ch:[34]},
+  {en:'Relative pronouns: lequel, auquel, duquel',hu:'Vonatkozó névmások: lequel, auquel, duquel',ex:'la raison pour laquelle je pars',ch:[35]},
+  {en:'Concession: bien que, même si, quand même',hu:'Megengedés: bien que, même si, quand même',ex:'Même s’il pleut, on sortira.',ch:[33]},
+  {en:'Expressing hypothesis: au cas où, à condition que',hu:'Feltevés: au cas où, à condition que',ex:'Prends un parapluie au cas où.',ch:[33,36]},
+  {en:'Nominalisation in formal writing',hu:'Főnevesítés formális írásban',ex:'la hausse des prix (← les prix augmentent)',ch:[37]}]}]},
 
 {level:'C1',name:{en:'Advanced',hu:'Felsőfok'},
  can:{en:'Express yourself fluently and precisely, adapt your style, understand implicit meaning.',hu:'Folyékonyan és pontosan fogalmazni, a stílust a helyzethez igazítani, a rejtett jelentést is érteni.'},
  groups:[
  {title:{en:'Literary and formal tenses',hu:'Irodalmi és formális igeidők'},items:[
-  {en:'The passé simple (to read, rarely to write)',hu:'Passé simple (olvasáshoz, írásban ritkán)',ex:'Il entra et s’assit.'},
-  {en:'The imperfect subjunctive (to recognise)',hu:'Kötőmód imperfektje (felismeréshez)',ex:'Il fallait qu’il vînt.'},
-  {en:'The conditional of reported fact in news',hu:'Feltételes mód a sajtóban (nem megerősített hír)',ex:'Le ministre aurait démissionné.'}]},
+  {en:'The passé simple (to read, rarely to write)',hu:'Passé simple (olvasáshoz, írásban ritkán)',ex:'Il entra et s’assit.',ch:[41]},
+  {en:'The imperfect subjunctive (to recognise)',hu:'Kötőmód imperfektje (felismeréshez)',ex:'Il fallait qu’il vînt.',ch:[48]},
+  {en:'The conditional of reported fact in news',hu:'Feltételes mód a sajtóban (nem megerősített hír)',ex:'Le ministre aurait démissionné.',ch:[42]}]},
  {title:{en:'Style and precision',hu:'Stílus és pontosság'},items:[
-  {en:'Inversion in formal questions and after peut-être, aussi',hu:'Inverzió formális kérdésben és a peut-être, aussi után',ex:'Peut-être viendra-t-il.'},
-  {en:'Emphasis: c’est … qui, ce que … c’est',hu:'Kiemelés: c’est … qui, ce que … c’est',ex:'Ce qui me plaît, c’est sa franchise.'},
-  {en:'Fine linking: néanmoins, en revanche, quoique, d’autant plus que',hu:'Árnyalt kapcsolás: néanmoins, en revanche, quoique, d’autant plus que',ex:'Il est fatigué, d’autant plus qu’il a mal dormi.'},
-  {en:'Agreement of the past participle with avoir',hu:'A múlt idejű igenév egyeztetése avoir mellett',ex:'Les lettres qu’il a écrites'},
-  {en:'Registers: familiar, standard, formal',hu:'Nyelvi regiszterek: bizalmas, köznyelvi, választékos',ex:'T’as vu ? / As-tu vu ?'}]}]}
+  {en:'Inversion in formal questions and after peut-être, aussi',hu:'Inverzió formális kérdésben és a peut-être, aussi után',ex:'Peut-être viendra-t-il.',ch:[43]},
+  {en:'Emphasis: c’est … qui, ce que … c’est',hu:'Kiemelés: c’est … qui, ce que … c’est',ex:'Ce qui me plaît, c’est sa franchise.',ch:[44]},
+  {en:'Fine linking: néanmoins, en revanche, quoique, d’autant plus que',hu:'Árnyalt kapcsolás: néanmoins, en revanche, quoique, d’autant plus que',ex:'Il est fatigué, d’autant plus qu’il a mal dormi.',ch:[47]},
+  {en:'Agreement of the past participle with avoir',hu:'A múlt idejű igenév egyeztetése avoir mellett',ex:'Les lettres qu’il a écrites',ch:[46]},
+  {en:'Registers: familiar, standard, formal',hu:'Nyelvi regiszterek: bizalmas, köznyelvi, választékos',ex:'T’as vu ? / As-tu vu ?',ch:[45]}]}]}
 ];

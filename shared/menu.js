@@ -1,7 +1,7 @@
 /* ==========================================================================
    The roadmap page (index.html).
 
-   1. Draws the plan from roadmap.js as two métro lines, A1 and A2.
+   1. Draws the plan as five métro lines, A1 to C1 (levels.js, roadmap.js, plan_*.js).
    2. Finds out which chapters exist: it loads chapters/chNN.js for every
       planned chapter. A file that loads is a built chapter; one that fails
       simply isn't there yet. This works offline and on a web host.
@@ -9,18 +9,17 @@
    4. For every chapter, makes the prompt that builds it (shared/prompts.js).
    5. Two more views: grammar by level, A1 to C1 (shared/grammar_levels.js),
       and every word of the built chapters, by chapter, with a word counter.
+   6. At the bottom: the version and the problem log (shared/log.js).
    ========================================================================== */
 (function(){
 'use strict';
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const {$,$$,esc,store:LS}=FR;
 const typo=s=>String(s).replace(/'/g,'’');
-const LS={get(k){try{return JSON.parse(localStorage.getItem('frA:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('frA:'+k,JSON.stringify(v))}catch(e){}}};
 let L=LS.get('lang')==='hu'?'hu':'en';
-const HU={'Mon voyage en français':'Mon voyage en français','A French roadmap from A1 to A2: twenty stories, each with its grammar, games and exercises. Chapters 10 and 20 bring the whole level back with harder tasks.':'Francia útiterv A1-től A2-ig: húsz történet, mindegyikhez nyelvtan, játékok és feladatok. A 10. és a 20. fejezet az egész szintet ismétli, nehezebb feladatokkal.',
+const HU={'Mon voyage en français':'Mon voyage en français','A French roadmap from A1 to C1: ten stories per level, each with its grammar, games and exercises. The last chapter of each level brings the whole level back with harder tasks.':'Francia útiterv A1-től C1-ig: szintenként tíz történet, mindegyikhez nyelvtan, játékok és feladatok. Minden szint utolsó fejezete az egész szintet ismétli, nehezebb feladatokkal.',
 'Translations in':'Fordítás nyelve','Continue with chapter {n}':'Folytatás: {n}. fejezet','Start with chapter 1':'Kezdés: 1. fejezet',
 'chapters ready':'fejezet kész','done in the ready chapters':'megoldva a kész fejezetekben',
-'Line A1':'A1-es vonal','Line A2':'A2-es vonal','Beginner: chapters 1 to 10':'Kezdő: 1–10. fejezet','Elementary: chapters 11 to 20':'Alapfok: 11–20. fejezet','Challenge':'Kihívás',
+'Line {l}':'{l}-es vonal','{name}: chapters {a} to {b}':'{name}: {a}–{b}. fejezet','Levels':'Szintek','Challenge':'Kihívás',
 'What you can do after {l}':'Amit az {l} után tudsz','Ticked when the chapters that teach it are finished.':'Kipipálva, ha az ezt tanító fejezeteket befejezted.','Chapter':'Fejezet',
 'Not built yet':'Még nincs kész','Ready':'Kész','{p}% done':'{p}% kész','Open chapter {n}':'A(z) {n}. fejezet megnyitása','Grammar':'Nyelvtan','Theme':'Téma','Your progress':'Haladásod',
 'Make the prompt to build it':'Készítsd el a promptot','Make the prompt to rebuild it':'Prompt az újraépítéshez',
@@ -33,15 +32,19 @@ const HU={'Mon voyage en français':'Mon voyage en français','A French roadmap 
 'Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.':'A kapott két fájlt (chNN.js és chNN.html) tedd a chapters mappába. Ez az oldal magától megtalálja őket.',
 'Story':'Történet','Words':'Szavak','Games':'Játékok','Gaps':'Pótlás','Build':'Építés','Translate':'Fordítás','Crossword':'Rejtvény','Write':'Írás',
 'Roadmap':'Útiterv','Grammar A1–C1':'Nyelvtan A1–C1','Vocabulary':'Szókincs','Views':'Nézetek',
-'Grammar by level':'Nyelvtan szintenként','What each level adds, from beginner to advanced. A1 and A2 are taught here; the chapter numbers open the chapter that teaches each point.':'Mit tesz hozzá az egyes szintek, a kezdőtől a felsőfokig. Az A1 és A2 itt tanulható; a fejezetszámok megnyitják azt a fejezetet, amely az adott pontot tanítja.',
-'Taught in this course':'Ebben a tananyagban','Next steps':'A következő lépések','You can':'Amit tudsz','chapter {n}':'{n}. fejezet','not built yet':'még nincs kész',
+'Grammar by level':'Nyelvtan szintenként','What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point; grey ones are planned.':'Mit adnak hozzá az egyes szintek, a kezdőtől a felsőfokig. A fejezetszámok megnyitják azt a fejezetet, amely az adott pontot tanítja; a szürkék még csak tervben vannak.',
+'Ready to study':'Tanulható','Planned':'Tervben','You can':'Amit tudsz','chapter {n}':'{n}. fejezet','not built yet':'még nincs kész',
 'All the words':'Az összes szó','The 40 words of every built chapter, by chapter. Tap a French word to hear it.':'Minden kész fejezet 40 szava, fejezetenként. Koppints egy francia szóra, és meghallod.',
 'words to learn':'tanulandó szó','in {n} chapters':'{n} fejezetben','words you got right in a test':'szó helyes a tesztben','Search in French, English or Hungarian':'Keresés franciául, angolul vagy magyarul',
 'No word matches.':'Nincs találat.','{a} of {b} right in the test':'{a}/{b} helyes a tesztben','from chapter {n}':'a(z) {n}. fejezetből','Build a chapter to see its words here.':'Készíts el egy fejezetet, és itt megjelennek a szavai.',
+'Version {v}':'{v} verzió','What changed':'Mi változott','Problem log':'Hibanapló',
+'If something goes wrong, such as the microphone, the details are written here. They stay on this device and never contain your answers.':'Ha valami nem működik, például a mikrofon, a részletek ide kerülnek. Ezen az eszközön maradnak, és soha nem tartalmazzák a válaszaidat.',
+'Nothing has gone wrong so far.':'Eddig nem volt hiba.','Download the log':'Napló letöltése','Copy the log':'Napló másolása','Clear the log':'Napló törlése','Copied.':'Kimásolva.',
 'e.g. a small mystery at a train station':'pl. egy kis rejtély egy vasútállomáson','e.g. more speaking practice, a funny ending':'pl. több beszédgyakorlás, vicces befejezés'};
 const t=(s,v)=>{let o=L==='hu'&&HU[s]||s;if(v)for(const k in v)o=o.split('{'+k+'}').join(v[k]);return o};
 const X=v=>v==null?'':typeof v==='string'?v:(L==='hu'&&v.hu||v.en||'');
 const TABS=['Story','Grammar','Words','Games','Gaps','Build','Translate','Crossword','Write'];
+const REPO='https://github.com/zolmol27/French-Language-A1-A2';
 const R=window.ROADMAP,built={},open=new Set(),asked=new Set(),wish={};
 const VIEWS=[['map','Roadmap'],['grammar','Grammar A1–C1'],['words','Vocabulary']];
 let view=VIEWS.some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):'map',query='';
@@ -93,23 +96,41 @@ function draw(){
   const last=R.find(c=>c.id===LS.get('last')&&built[c.id])||ready.find(c=>pct(c)<100)||ready[0];
   $('#app').innerHTML=`
 <header class="hero"><div class="wrap"><div class="top">
-  <div><h1 lang="fr">Mon voyage en français</h1><p class="sub">${t('A French roadmap from A1 to A2: twenty stories, each with its grammar, games and exercises. Chapters 10 and 20 bring the whole level back with harder tasks.')}</p></div>
+  <div><h1 lang="fr">Mon voyage en français</h1><p class="sub">${t('A French roadmap from A1 to C1: ten stories per level, each with its grammar, games and exercises. The last chapter of each level brings the whole level back with harder tasks.')}</p></div>
   <div class="acts2"><div class="langs" role="group" aria-label="${t('Translations in')}"><button type="button" data-lang="en" lang="en" aria-pressed="${L==='en'}">English</button><button type="button" data-lang="hu" lang="hu" aria-pressed="${L==='hu'}">Magyar</button></div></div></div>
   <div class="stats"><p><b>${ready.length}/${R.length}</b> ${t('chapters ready')}</p><p><b>${done}%</b> ${t('done in the ready chapters')}</p>
   ${last?`<a class="btn big" href="chapters/${last.id}.html">${t(pct(last)?'Continue with chapter {n}':'Start with chapter 1',{n:last.n})}</a>`:''}</div></div></header>
 <nav class="wrap views" role="tablist" aria-label="${t('Views')}">${VIEWS.map(([k,n])=>`<button type="button" role="tab" data-view="${k}" aria-selected="${view===k}">${t(n)}</button>`).join('')}</nav>
-${view==='grammar'?grammarView():view==='words'?wordsView():`<main class="wrap map">
-  ${[['A1','Line A1','Beginner: chapters 1 to 10'],['A2','Line A2','Elementary: chapters 11 to 20']].map(([lv,name,sub])=>`<section class="lineCard ${lv.toLowerCase()}"><h2><span class="pill">${lv}</span>${t(name)}</h2><p class="lead">${t(sub)}</p><ol class="stations">${R.filter(c=>c.level===lv).map(station).join('')}</ol>${cando(lv)}</section>`).join('')}
-</main>
-<footer class="wrap how"><h2>${t('How to add a chapter')}</h2><ol>${['Open the chapter on its line and make the prompt.','Start a new Claude chat, paste the prompt and attach this whole folder as a zip.','Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.'].map(s=>`<li>${t(s)}</li>`).join('')}</ol></footer>`}`}
+${view==='grammar'?grammarView():view==='words'?wordsView():`<nav class="wrap jump" aria-label="${t('Levels')}">${LEVELS.map(({id})=>`<a href="#line-${id}" class="pill lv-${id.toLowerCase()}">${id}</a>`).join('')}</nav>
+<main class="wrap map">${LEVELS.map(line).join('')}</main>
+<footer class="wrap how"><h2>${t('How to add a chapter')}</h2><ol>${['Open the chapter on its line and make the prompt.','Start a new Claude chat, paste the prompt and attach this whole folder as a zip.','Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.'].map(s=>`<li>${t(s)}</li>`).join('')}</ol>${about()}</footer>`}`}
+
+/** One métro line: a level with its ten stations. */
+function line({id,name,chapters:[a,b]}){
+  return`<section class="lineCard lv-${id.toLowerCase()}" id="line-${id}"><h2><span class="pill">${id}</span>${t('Line {l}',{l:id})}</h2><p class="lead">${t('{name}: chapters {a} to {b}',{name:X(name),a,b})}</p><ol class="stations">${R.filter(c=>c.level===id).map(station).join('')}</ol>${cando(id)}</section>`}
+
+/* ---------- Version and problem log ---------- */
+function about(){const n=FR.log.all().length;
+  return`<p class="ver">${t('Version {v}',{v:FR.VERSION})} · <a href="${REPO}/blob/main/CHANGELOG.md">${t('What changed')}</a></p>
+  <details class="logbox"><summary>${t('Problem log')} (${n})</summary><p class="lead">${t('If something goes wrong, such as the microphone, the details are written here. They stay on this device and never contain your answers.')}</p>
+  ${n?`<pre tabindex="0">${esc(FR.log.text())}</pre><div class="btns"><button type="button" data-log="download">${t('Download the log')}</button><button type="button" class="alt" data-log="copy">${t('Copy the log')}</button><button type="button" class="alt" data-log="clear">${t('Clear the log')}</button><p class="note" role="status"></p></div>`:`<p>${t('Nothing has gone wrong so far.')}</p>`}</details>`}
+function logAction(b){const box=b.closest('.logbox'),note=$('.note',box);
+  if(b.dataset.log==='download')FR.log.download();
+  if(b.dataset.log==='copy')copy($('pre',box),FR.log.text(),note,'Copied.');
+  if(b.dataset.log==='clear'){FR.log.clear();draw();$('.logbox').open=true}}
+
+/** Copies text; if the browser refuses, selects it on the page so it can be copied by hand. */
+function copy(el,text,note,done){
+  const manual=()=>{getSelection().selectAllChildren(el);if(el.select){el.focus();el.select()}note.textContent=t('Select the text and copy it.')};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>{note.textContent=t(done)},manual);else manual()}
 
 /* ---------- Grammar by level, A1 to C1 ---------- */
 function grammarView(){
   const chip=n=>{const c=R.find(x=>x.n===n);return c&&built[c.id]?`<a class="chch" href="chapters/${c.id}.html">${t('chapter {n}',{n})}</a>`:`<span class="chch off" title="${t('not built yet')}">${t('chapter {n}',{n})}</span>`};
-  return`<main class="wrap gl"><h2>${t('Grammar by level')}</h2><p class="lead">${t('What each level adds, from beginner to advanced. A1 and A2 are taught here; the chapter numbers open the chapter that teaches each point.')}</p>
+  return`<main class="wrap gl"><h2>${t('Grammar by level')}</h2><p class="lead">${t('What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point; grey ones are planned.')}</p>
   <p class="jump">${GRAMMAR_LEVELS.map(l=>`<a href="#lv-${l.level}" class="pill lv-${l.level.toLowerCase()}">${l.level}</a>`).join('')}</p>
-  ${GRAMMAR_LEVELS.map(l=>{const here=l.level==='A1'||l.level==='A2';
-    return`<section class="lvCard lv-${l.level.toLowerCase()}" id="lv-${l.level}"><h3><span class="pill">${l.level}</span>${esc(X(l.name))}<small>${t(here?'Taught in this course':'Next steps')}</small></h3>
+  ${GRAMMAR_LEVELS.map(l=>{const here=R.some(c=>c.level===l.level&&built[c.id]);
+    return`<section class="lvCard lv-${l.level.toLowerCase()}" id="lv-${l.level}"><h3><span class="pill">${l.level}</span>${esc(X(l.name))}<small>${t(here?'Ready to study':'Planned')}</small></h3>
     <p class="can"><b>${t('You can')}:</b> ${esc(X(l.can))}</p>
     <div class="ggrid">${l.groups.map(g=>`<div><h4>${esc(X(g.title))}</h4><ul>${g.items.map(i=>`<li><span>${esc(X(i))}</span><i lang="fr">${esc(typo(i.ex))}</i>${i.ch?`<span class="chs">${i.ch.map(chip).join('')}</span>`:''}</li>`).join('')}</ul></div>`).join('')}</div></section>`}).join('')}</main>`}
 
@@ -130,25 +151,22 @@ function wordsView(){
   <p class="lead">${t('The 40 words of every built chapter, by chapter. Tap a French word to hear it.')}</p>
   <label class="search"><span class="sr">${t('Search in French, English or Hungarian')}</span><input type="search" id="wq" placeholder="${t('Search in French, English or Hungarian')}" value="${esc(query)}" autocomplete="off"></label>
   <p class="none" hidden>${t('No word matches.')}</p>
-  ${ch.map(({c,groups,got,n})=>`<details class="vch" data-ch="${c.n}"><summary><span class="pill ${c.level.toLowerCase()}">${c.n}</span><strong lang="fr">${esc(typo(c.title))}</strong><span>${esc(X(c.titles))}</span><em>${t('{a} of {b} right in the test',{a:got,b:n})}</em></summary>
+  ${ch.map(({c,groups,got,n})=>`<details class="vch" data-ch="${c.n}"><summary><span class="pill lv-${c.level.toLowerCase()}">${c.n}</span><strong lang="fr">${esc(typo(c.title))}</strong><span>${esc(X(c.titles))}</span><em>${t('{a} of {b} right in the test',{a:got,b:n})}</em></summary>
     ${groups.map(g=>`<h4>${esc(X(g.name))}</h4><ul class="wl">${g.words.map(({w,from,r})=>`<li class="${r?'ok':''}" data-s="${esc(norm([w.fr,w.en,w.hu].join(' ')))}"><button type="button" class="wfr" lang="fr" data-hear="${esc(w.fr)}">${esc(typo(w.fr))}</button><span>${esc(L==='hu'&&w.hu||w.en)}</span>${from?`<small>${t('from chapter {n}',{n:from})}</small>`:''}${r?'<b aria-label="✓">✓</b>':''}</li>`).join('')}</ul>`).join('')}</details>`).join('')}</main>`}
 /** Shows only the words that match the search, and opens the chapters that hold them. */
 function filter(){const q=norm(query.trim()),boxes=$$('.vch');let any=false;
   boxes.forEach(b=>{let n=0;$$('li',b).forEach(li=>{const m=!q||li.dataset.s.includes(q);li.hidden=!m;if(m)n++});
     b.hidden=!n;if(q)b.open=n>0;$$('h4',b).forEach(h=>{h.hidden=!$$('li:not([hidden])',h.nextElementSibling).length});if(n)any=true});
   const none=$('.vw .none');if(none)none.hidden=any}
-function hear(text){try{const v=speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang)),u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';if(v)u.voice=v;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-
 document.addEventListener('click',e=>{
   const vw=e.target.closest('[data-view]');if(vw){view=vw.dataset.view;try{history.replaceState(null,'','#'+view)}catch(x){}draw();const b=$(`[data-view="${view}"]`);if(b)b.focus();return}
-  const hr=e.target.closest('[data-hear]');if(hr){hear(hr.dataset.hear);return}
+  const hr=e.target.closest('[data-hear]');if(hr){FR.voice.stop();FR.voice.speak(hr.dataset.hear);return}
+  const lg=e.target.closest('[data-log]');if(lg){logAction(lg);return}
   const lang=e.target.closest('[data-lang]');if(lang){L=lang.dataset.lang;LS.set('lang',L);draw();return}
   const st=e.target.closest('[data-st]');if(st){const id=st.dataset.st;open.has(id)?open.delete(id):open.add(id);redraw(id);return}
   const ask=e.target.closest('[data-ask]');if(ask){const id=ask.dataset.ask;asked.has(id)?asked.delete(id):asked.add(id);redraw(id);const f=$(`#idea-${id}`);if(f)f.focus();return}
-  const cp=e.target.closest('[data-copy]');if(cp){const id=cp.dataset.copy,out=$('#out-'+id),note=$('.note',cp.parentNode);
-    const ok=()=>{note.textContent=t('Copied. Paste it into a new Claude chat and attach this folder as a zip.')};
-    const manual=()=>{out.focus();out.select();try{if(document.execCommand('copy'))return ok()}catch(x){}note.textContent=t('Select the text and copy it.')};
-    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(out.value).then(ok,manual);else manual()}});
+  const cp=e.target.closest('[data-copy]');if(cp){const out=$('#out-'+cp.dataset.copy);
+    copy(out,out.value,$('.note',cp.parentNode),'Copied. Paste it into a new Claude chat and attach this folder as a zip.')}});
 // Keeps the prompt in step with the wishes typed into it
 document.addEventListener('input',e=>{if(e.target.id==='wq'){query=e.target.value;filter();return}const f=e.target.dataset.f,form=e.target.closest('[data-pg]');if(!f||!form)return;const id=form.dataset.pg,w=wish[id];
   w[f]=f==='review'?e.target.checked:e.target.value;$('#out-'+id).value=Prompts.chapter(R.find(c=>c.id===id).n,w,built)});

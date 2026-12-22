@@ -1,2 +1,6 @@
 tools/out/
 __pycache__/
+
+# Problem logs stay on your computer
+logs/
+*.log
