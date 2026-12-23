@@ -59,13 +59,13 @@ h1{font:400 clamp(30px,5vw,50px)/1.6 "Playwrite FR Moderne","Segoe Script",cursi
 .themes button{display:grid;place-items:center;padding-inline:11px}
 @media(max-width:600px){header .acts2{margin-bottom:10px}}
 .line{overflow-x:auto;margin-top:8px;scrollbar-width:none}
-.rope{position:relative;min-width:760px;display:grid;grid-template-columns:repeat(var(--n),1fr);padding-bottom:26px}
+.rope{position:relative;min-width:max(760px,calc(var(--n)*var(--tab,0px)));display:grid;grid-template-columns:repeat(var(--n),1fr);padding-bottom:26px}
 .rope>svg{position:absolute;inset:0 0 auto;width:100%;height:60px;overflow:visible}
 .rope button{position:relative;background:none;color:var(--ink);padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px;transform:translateY(var(--y));transform-origin:50% 0}
 .rope button svg{width:clamp(62px,7.4vw,92px);height:auto;display:block;transform-origin:50% 0}
 .rope button span{padding:2px 12px;border-radius:20px;font-size:16px;white-space:nowrap}
 .rope button[aria-selected=true] span{background:var(--ink);color:var(--ground)}
-@media(max-width:1000px){.rope button span{padding:2px 5px;font-size:15px}}
+@media(max-width:1000px){.rope{--tab:76px}.rope button span{padding:2px 5px;font-size:15px}}
 .rope button:hover svg{animation:sway .9s ease-in-out}
 @keyframes sway{30%{transform:rotate(4deg)}65%{transform:rotate(-3deg)}}
 

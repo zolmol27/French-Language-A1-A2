@@ -42,7 +42,7 @@ const HU={'Mon voyage en français':'Mon voyage en français','A French roadmap 
 'Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.':'A kapott két fájlt (chNN.js és chNN.html) tedd a chapters mappába. Ez az oldal magától megtalálja őket.',
 'Story':'Történet','Words':'Szavak','Games':'Játékok','Gaps':'Pótlás','Build':'Építés','Translate':'Fordítás','Crossword':'Rejtvény','Write':'Írás','Connect':'Kapcsolás','Listening':'Hallás','Talk':'Beszéd',
 'Roadmap':'Útiterv','Grammar A1–C1':'Nyelvtan A1–C1','Vocabulary':'Szókincs','Microphone test':'Mikrofonteszt','Views':'Nézetek',
-'Grammar by level':'Nyelvtan szintenként','What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point; grey ones are planned.':'Mit adnak hozzá az egyes szintek, a kezdőtől a felsőfokig. A fejezetszámok megnyitják azt a fejezetet, amely az adott pontot tanítja; a szürkék még csak tervben vannak.',
+'Grammar by level':'Nyelvtan szintenként','What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point.':'Mit adnak hozzá az egyes szintek, a kezdőtől a felsőfokig. A fejezetszámok megnyitják azt a fejezetet, amely az adott pontot tanítja.',
 'Ready to study':'Tanulható','Planned':'Tervben','You can':'Amit tudsz','chapter {n}':'{n}. fejezet','not built yet':'még nincs kész',
 'All the words':'Az összes szó','The 40 words of every built chapter, and from B2 the phrases for work. Tap the French to hear it.':'Minden kész fejezet 40 szava, B2-től a munkához való kifejezésekkel. Koppints a franciára, és meghallod.',
 'words to learn':'tanulandó szó','phrases for work':'kifejezés a munkához','in {n} chapters':'{n} fejezetben','words you got right in a test':'szó helyes a tesztben','Search in French, English or Hungarian':'Keresés franciául, angolul vagy magyarul',
@@ -142,7 +142,7 @@ function copy(el,text,note,done){
 /* ---------- Grammar by level, A1 to C1 ---------- */
 function grammarView(){
   const chip=n=>{const c=R.find(x=>x.n===n);return c&&built[c.id]?`<a class="chch" href="chapters/${c.id}.html">${t('chapter {n}',{n})}</a>`:`<span class="chch off" title="${t('not built yet')}">${t('chapter {n}',{n})}</span>`};
-  return`<main class="wrap gl"><h2>${t('Grammar by level')}</h2><p class="lead">${t('What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point; grey ones are planned.')}</p>
+  return`<main class="wrap gl"><h2>${t('Grammar by level')}</h2><p class="lead">${t('What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point.')}</p>
   <p class="jump">${GRAMMAR_LEVELS.map(l=>`<a href="#lv-${l.level}" class="pill lv-${l.level.toLowerCase()}">${l.level}</a>`).join('')}</p>
   ${GRAMMAR_LEVELS.map(l=>{const here=R.some(c=>c.level===l.level&&built[c.id]);
     return`<section class="lvCard lv-${l.level.toLowerCase()}" id="lv-${l.level}"><h3><span class="pill">${l.level}</span>${esc(X(l.name))}<small>${t(here?'Ready to study':'Planned')}</small></h3>

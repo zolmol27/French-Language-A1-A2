@@ -2,7 +2,31 @@
 
 The newest version is first. The version you are using is shown at the bottom of the roadmap page. Your saved progress stays when a new version arrives.
 
-When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
+When you make a new version: add a section here, change `VERSION` in `shared/core.js` and the version at the top of `README.md`, and run `node tools/pages.js`.
+
+## Version 7.0 (23 December 2026)
+
+**New: C1 is complete, and with it the whole roadmap**
+- The last four chapters, with 128 new words and 32 to repeat. 47: saying honestly what isn't right. 48: a speech in front of two hundred people. 49: why a project failed, without blaming anyone. 50: the end of the line, with the interview for the top job.
+- Useful at work: giving feedback, opening and ending a speech, what to say when you lose your thread, a review after a failure, "tell me about a failure" in an interview, and taking over a team.
+- In chapter 50 the three listening texts are the sources for a summary, as in the DALF C1 exam.
+- French from Quebec, Belgium and Switzerland: what *dîner*, *septante* and *la fin de semaine* mean there.
+
+**New: the sun and the moon**
+- The day and night switch looks and works as in the German workbook: two small buttons, and the one in use is lit.
+
+**Fixed**
+- Typing a letter in the crossword before choosing a word stopped the page.
+- Some grey texts were too pale to read well: the introductions of the Grammar and Vocabulary views by day, and the Talk tab by night.
+- A page printed at night came out dark. Paper is now always white.
+- After an update, a browser could mix an old page with new files. Every page now asks for the files of its own version, and an old page fetches itself again.
+- On a phone, the names of some tabs ran into each other in the B2 and C1 chapters.
+- Talk said "No connectors yet" although you had used one of the newer ones, such as *avec le recul* or *à peine … que*. It now knows every linking word that the chapters teach.
+
+**For developers**
+- One command for all tests: `node tools/test.js`. It runs what your changes touch and prints only what failed. A single feature takes a few seconds; a chapter takes about 10 seconds, before about 40.
+- New `site_test.py` with one small test for each feature. `testkit.py` and `fake_speech.js` hold what the browser tests share.
+- `check.js` counts the underlined words of the story, which only the browser test did before. `pages.js` stamps every page with the version: run it after changing `VERSION`.
 
 ## Version 6.0 (23 December 2026)
 

@@ -177,6 +177,16 @@ async def _(p):
     await p.pg.focus('#t-words'); await p.pg.keyboard.press('ArrowRight'); p.check(await p.attr('#t-games', 'aria-selected') == 'true', 'the arrow key does not move')
     await p.pg.wait_for_selector('#next:not([hidden])'); await p.click('#next'); await p.pg.wait_for_url('**/ch02.html*'); p.passed += 1
 
+@case('chapter: the names of the tabs never touch', start=C1)
+async def _(p):
+    # The free space between neighbours, measured on the letters. The rope has 12 tabs in B2 and C1.
+    close = """(()=>{const r=document.createRange(),b=[...document.querySelectorAll('.rope button span')].map(s=>(r.selectNodeContents(s),{t:s.textContent,...r.getBoundingClientRect().toJSON()}));
+      return b.slice(1).filter((x,i)=>x.left-b[i].right<6).map((x,i)=>x.t+' '+Math.round(x.left))})()"""
+    for width in [375, 768, 1000, 1280]:
+        await p.pg.set_viewport_size({'width': width, 'height': 900})
+        for lang in ['hu', 'en']:
+            await p.click(f'[data-lang={lang}]'); bad = await p.js(close); p.check(not bad, f'{width} wide, {lang}: too close to the one before: {bad}')
+
 @case('chapter: answers are saved, for each language', start=A1)
 async def _(p):
     a = await p.js("Workbook._test.state().S.drills[0].a")

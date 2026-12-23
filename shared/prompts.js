@@ -84,7 +84,7 @@ const QA = n => `QUALITY ASSURANCE (do all of it, in this order, and fix everyth
 1. Plan first: write down the grammar points, the checklist items above, the story outline (beginning, mystery, turning point, ending) and the 40 words. Check the words are new and the grammar is right for the level.
 2. Write the chapter.
 3. Content check: node tools/check.js chapters/ch${n}.js until it says OK.
-4. Browser test: python3 tools/browser_test.py ch${n} until it says OK. It plays every tab with the right answers, checks both languages, the printed A4 pages, a phone screen, speaking, and the roadmap.
+4. Browser test: node tools/test.js ch${n} until it says "All passed". It plays every tab with the right answers, checks both languages, the printed A4 pages and a phone screen.
 5. Level check: node tools/coverage.js still says every item is covered.
 6. Read it as a teacher, slowly, sentence by sentence:
    - Is every French sentence correct and natural? Check agreement, articles, accents, elision (l', j', qu'), and spaces before ? ! : ; in the story.
@@ -113,7 +113,7 @@ WHO IT IS FOR
 - We study by translating from English or Hungarian into French.
 
 WHAT I'M ATTACHING
-- The project folder as a zip. Read README.md, shared/levels.js, ${PLAN[c.level] || 'shared/roadmap.js and shared/syllabus.js'}, chapters/ch01.js (the reference for the format and the quality)${c.level === 'A1' ? '' : ', chapters/ch11.js (the reference for the Listening tab)'}${/^(B2|C1)$/.test(c.level) ? ', chapters/ch46.js (the reference for the fields phrases, choose, connect and talk, which every B2 and C1 chapter needs)' : ''}, tools/check.js and tools/browser_test.py first. If the zip is missing, ask me for it before you start.
+- The project folder as a zip. Read README.md, shared/levels.js, ${PLAN[c.level] || 'shared/roadmap.js and shared/syllabus.js'}, chapters/ch01.js (the reference for the format and the quality)${c.level === 'A1' ? '' : ', chapters/ch11.js (the reference for the Listening tab)'}${/^(B2|C1)$/.test(c.level) ? ', chapters/ch46.js (the reference for the fields phrases, choose, connect and talk, which every B2 and C1 chapter needs)' : ''}, tools/check.js and tools/test.js first. If the zip is missing, ask me for it before you start.
 
 THIS CHAPTER
 - Files to make: chapters/ch${pad}.js (the content) and chapters/ch${pad}.html (run node tools/pages.js to write it).

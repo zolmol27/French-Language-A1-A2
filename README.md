@@ -1,8 +1,8 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 6.0 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 7.0 · [What changed in each version](CHANGELOG.md)
 
-A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 46 are ready to study: A1, A2, B1 and B2 are complete, and C1 goes up to chapter 46. Chapters 47 to 50 are planned. B2 and C1 are built around work: interviews, projects, meetings, negotiations and formal writing. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything works offline except speaking your answers, which needs the internet. There is no account and no server.
+A roadmap of 50 French chapters, from A1 to C1. All 50 are ready to study. B2 and C1 are built around work: interviews, projects, meetings, negotiations and formal writing. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything works offline except speaking your answers, which needs the internet. There is no account and no server.
 
 ## Start
 
@@ -14,22 +14,22 @@ Open the web address above, or `index.html` in this folder. The roadmap shows fi
 | **A2**, elementary | 11 to 20 | ready |
 | **B1**, intermediate | 21 to 30 | ready |
 | **B2**, upper intermediate | 31 to 40 | ready |
-| **C1**, advanced | 41 to 50 | 41 to 46 ready, 47 to 50 planned |
-
-A planned station already has its title, theme, grammar and story idea, and a button that writes the prompt to build it.
+| **C1**, advanced | 41 to 50 | ready |
 
 The last chapter of each level (10, 20, 30, 40, 50) is a **challenge and review** chapter. It brings back characters, words and grammar from the whole level, with longer sentences, longer writing tasks and a first look at the next level.
 
-A station with a solid ring is a ready chapter. Its ring turns green as you work through it. A dashed station is planned but not built yet. Under each line, **What you can do after A1** (or A2, B1 …) ticks off each can-do goal once every chapter that teaches it is 80% done.
+The ring of a station turns green as you work through its chapter. Under each line, **What you can do after A1** (or A2, B1 …) ticks off each can-do goal once every chapter that teaches it is 80% done.
 
 Under the title, four buttons switch the view:
 
 - **Roadmap:** the five métro lines.
-- **Grammar A1–C1:** what each level adds, from beginner to advanced. Each point names the chapter that teaches it; grey ones are planned.
+- **Grammar A1–C1:** what each level adds, from beginner to advanced. Each point names the chapter that teaches it.
 - **Vocabulary:** every word of every chapter, grouped by chapter, with a counter of words to learn and words you got right in a test, and a search box (accents optional). Tap a French word to hear it.
 - **Microphone test:** finds out why speaking doesn't work on this device.
 
 Use the **English / Magyar** switch at the top. Each language keeps its own progress, so two people can share one device.
+
+The **sun and the moon** next to it switch between day and night. The page starts the way your device is set and remembers your choice. Printed pages are always black on white.
 
 ## Folder
 
@@ -62,17 +62,21 @@ shared/
   roadmap.css         the look of the roadmap
   menu.js             the roadmap page: finds the chapters, shows progress
   answers.js          compares an answer with the right one, and finds a word in a text
-  theme.js            the day and night button
+  theme.js            day and night: the sun and the moon
   talk.js             the Talk tab: speaking freely, with steps, words and a model
   prompts.js          writes the prompt that builds a chapter, with its QA steps
   fonts.css           the fonts, built in so nothing is downloaded
 tools/
+  test.js             one command for all tests: start here
   check.js            content checks for one chapter or all of them
+  site_test.py        one small test for each feature, on a sample chapter
   browser_test.py     plays every chapter in a real browser
   speech_test.py      tests speaking with eight simulated devices on bad days
+  testkit.py          what the three browser tests share: devices, pages, reports
+  fake_speech.js      a pretend microphone and voice for the browser tests
   speech_unit_test.js tests the speech modules that need no browser
   answers_test.js     tests the answer checking and word matching
-  pages.js            writes the page (chNN.html) of every chapter
+  pages.js            writes the page (chNN.html) of every chapter, stamped with the version
   coverage.js         checks that the plan is complete and covers the whole syllabus
   plan.js             loads the plan for check.js and coverage.js
   serve.js            a local web server that also writes the problem log to a file
@@ -152,27 +156,51 @@ Progress is saved in the browser on that device, separately for English and Magy
 
 Progress does not move between devices or browsers. Clearing the browser's data deletes it.
 
-## Adding the next chapter
+## Adding or replacing a chapter
 
-1. On the roadmap, open the chapter's station and press **Make the prompt to build it**. You can add a story idea, words you want, or other wishes.
-2. Start a new Claude chat. Paste the prompt and attach this whole folder as a zip.
-3. You get back `chNN.js` and `chNN.html`. Put them in `chapters/` and upload them to GitHub on the `main` branch; the website updates by itself. The roadmap finds them by itself, and the previous chapter shows a **Next chapter** button.
+The plan is complete, but you can rewrite a chapter or add one:
 
-The prompt asks Claude to run the QA tools below and report the results before handing the chapter over.
+1. Take the prompt from the roadmap (a station whose chapter file is missing shows **Make the prompt to build it**), start a new Claude chat, and attach this whole folder as a zip.
+2. You get back `chNN.js` and `chNN.html`. Put them in `chapters/` and upload them to GitHub on the `main` branch; the website updates by itself.
+
+The prompt asks Claude to run the tests below and report the results before handing the chapter over.
 
 To change what every future chapter contains, edit `RULES` in `shared/prompts.js`. To change a chapter's plan or a level's checklist, edit `shared/roadmap.js` and `shared/syllabus.js` (A1, A2) or `shared/plan_b1.js`, `plan_b2.js`, `plan_c1.js`, and run `node tools/coverage.js`.
 
-## Quality checks
+## Tests
 
-Run these from the folder. They need Node, and the browser test needs Python with Playwright and Chrome.
+One command runs them all. It needs Node; the browser tests also need Python with Playwright and Chrome.
+
+| Command | When | Time |
+|---|---|---|
+| `node tools/test.js` | After any change: runs what your changes touch | up to a minute or two |
+| `node tools/test.js quick` | While writing: everything that needs no browser | 3 seconds |
+| `node tools/test.js night crossword` | While working on one feature: only the tests with these words in their name | a few seconds |
+| `node tools/test.js ch47` | After changing a chapter: checks it, then plays it to full marks | 10 seconds |
+| `node tools/test.js all` | Before publishing | a few minutes |
+| `node tools/test.js --list` | To see the name of every test | |
+
+It prints only what failed, and leaves a picture of the page at that moment in `tools/out/`.
+
+**A new feature gets a new test.** Add a small function to `tools/site_test.py`; `testkit.py` opens the page, sets up the device, waits, and reports:
+
+```python
+@case('night: the moon makes the page dark', start='chapters/ch47.html')
+async def _(p):
+    await p.click('[data-set-theme=dark]')
+    p.check(await p.js('FR.theme.now()') == 'dark', 'the page is still light')
+```
+
+`device='ipad-safari'`, `phone=True` or `dark=True` in the first line runs the same test on another device. The parts can also run alone:
 
 | Command | What it checks |
 |---|---|
-| `node tools/check.js all` | Each chapter matches its plan; two story pages of 240 to 400 words; every word has a translation; 40 new words, all used in the story and not taught before; at least 10 earlier words come back (60 in a review chapter); every grammar point appears in the story; exercise counts and formats; no sentence used twice; gender and polite marks in Hungarian; games and writing tasks are complete |
-| `python3 tools/browser_test.py all` | No script errors; both languages; each printed story page fills one A4 sheet without spilling over; the answer checker and word matching rules; every tab played to full marks; iPad speech (a recogniser that never fires its end event); a phone screen with no overflow; the roadmap shows the chapter. Screenshots and PDFs go to `tools/out/` |
+| `node tools/check.js all` | Each chapter matches its plan; two story pages of 240 to 400 words; every word has a translation; 40 new words, all used in the story and not taught before; at least 40 words underlined in the story; at least 10 earlier words come back (60 in a review chapter); every grammar point appears in the story; exercise counts and formats; no sentence used twice; gender and polite marks in Hungarian; games and writing tasks are complete |
+| `python3 tools/site_test.py` | Every feature once, on a sample chapter: the roadmap and its views, day and night, whether every text can be read against its background, saving, both languages, a phone and a tablet, no internet, old pages kept by the browser, and each kind of exercise with right and wrong answers |
+| `python3 tools/browser_test.py all` | Each chapter played to full marks, in both languages: no script errors, each printed story page fills one A4 sheet without spilling over, a phone screen with no overflow. Screenshots go to `tools/out/` |
 | `python3 tools/speech_test.py` | Speaking on eight simulated devices (iPad, iPhone, Mac, Windows, Android), on good and bad days: a recogniser that goes deaf after sound, gives no words, repeats words, never ends or gets stuck; a refused question, silence, long thinking, no internet; the recorder and the microphone test; the log never contains what was said |
 | `node tools/speech_unit_test.js` | The parts of the speech code that need no browser: joining words, recognising the device, every message in both languages |
-| `node tools/answers_test.js` | Which forms of a word or phrase count as used in a text |
+| `node tools/answers_test.js` | Which answers count as right; which forms of a word or phrase count as used in a text; Talk recognises every linking word of the plan |
 | `node tools/coverage.js` | The plan has 50 complete chapters in both languages; every grammar point, word topic and can-do goal of A1 to C1 is covered by at least one chapter |
 
 ## The tabs in each chapter
