@@ -86,11 +86,17 @@ const FORMS = {
   provenir: 'provient proviennent', convenir: 'conviens convient conviennent conviendra conviendrait convienne', promettre: 'promets promet promis', permettre: 'permets permet permis', vouloir: 'veux veut veulent voulu', pouvoir: 'peux peut peuvent pu', devoir: 'dois doit doivent du',
   savoir: 'sais sait su sache sachiez', aller: 'vais vas va vont ira irons', venir: 'viens vient viennent viendra', voir: 'vois voit voient vu', recevoir: 'recois recoit recoivent recu',
   prevoir: 'prevois prevoit prevu', conclure: 'conclus conclut conclu', resoudre: 'resous resout resolu', atteindre: 'atteins atteint atteignons atteignent', plaindre: 'plains plaint plainte plaints plaignons plaignez plaignent plaignait plaignaient',
+  commettre: 'commets commet commis commise commises', remettre: 'remets remet remis remise remises', admettre: 'admets admet admis admise', reprendre: 'reprends reprend reprenons reprenez reprennent repris reprise', apprendre: 'apprends apprend apprenons apprenez apprennent appris', soutenir: 'soutiens soutient soutiennent', obtenir: 'obtiens obtient obtiennent obtiendra obtiendrons', maintenir: 'maintiens maintient maintiennent',
   joindre: 'joins joint joignez joignent', eteindre: 'eteins eteint eteinte eteignez eteignent', convaincre: 'convaincs convainc convainquons'
 };
 const formsOf = v => (FORMS[v] || '').split(' ').filter(Boolean);
 // little words that may stand between the verb and the rest: j'ai toujours fait preuve de
 const BETWEEN = '(?:(?:pas|plus|jamais|toujours|deja|souvent|bien|tres|vite|beaucoup|ete|encore|aussi|tout|surtout|enfin|vraiment|donc|vous|nous) ){0,2}';
+// prendre une décision: j'ai pris cette grande décision. Any determiner will do, and one adjective may follow it
+const DET = /^(un|une|le|la|les|l'|des|du)$/;
+const ANY_DET = "(?:(?:un|une|le|la|les|l'|de|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|aucun|aucune|plusieurs|quelques) ){0,2}(?:[a-z]+ )?";
+// mener à bien, prendre en compte, mettre en œuvre: the object may stand in between (mener le projet à bien)
+const OBJECT = "(?:[a-z0-9']+ ){0,6}?";
 
 /**
  *  Does the text use this word of the chapter (writing tasks, tools/check.js)?
@@ -101,7 +107,9 @@ const BETWEEN = '(?:(?:pas|plus|jamais|toujours|deja|souvent|bien|tres|vite|beau
  *    and a reflexive verb (se lever) counts with any pronoun (je me lève, nous nous levons);
  *  - irregular verbs count in the forms listed above, and small words may stand in between
  *    (être chargé de: j'ai toujours été chargée de);
- *  - à and de also count as au, aux, du, des, d'. */
+ *  - à and de also count as au, aux, du, des, d';
+ *  - verb and noun that belong together (prendre une décision, mener à bien) count with
+ *    any determiner, an adjective, or the object in between. */
 function matchWord(w, word, text) {
   // postuler à also counts in "je postule au", disposer de in "je dispose d'un": au = à le, du = de le
   const sep = s => (' ' + bare(norm(s)).replace(/'/g, "' ") + ' ').replace(/ au(?= )/g, ' a le').replace(/ aux(?= )/g, ' a les').replace(/ du(?= )/g, ' de le').replace(/ des(?= )/g, ' de les').replace(/ d'(?= )/g, ' de').trim();
@@ -118,7 +126,8 @@ function matchWord(w, word, text) {
     return new RegExp(' ' + toks.slice(0, -1).map(x => esc(x) + ' ').join('') + end + '(?= )').test(T);
   }
   const stem = toks[0].replace(/(er|ir|re)$/, ''), known = formsOf(toks[0]);
-  const rest = new RegExp('^ ' + BETWEEN + toks.slice(1).map(x => esc(x) + (x.length > 3 ? '(?:e|s|es)? ' : ' ')).join(''));
+  const gap = toks.length > 2 && /^(a|en)$/.test(toks[1]) ? OBJECT : BETWEEN;
+  const rest = new RegExp('^ ' + gap + toks.slice(1).map(x => DET.test(x) ? ANY_DET : esc(x) + (x.length > 3 ? '(?:e|s|es)? ' : ' ')).join(''));
   return list.some((x, i) => (known.includes(x) || (stem.length < 3 ? x === toks[0] : x.startsWith(stem))) &&
     (toks.length < 2 || rest.test(' ' + list.slice(i + 1).join(' ') + ' ')));
 }
