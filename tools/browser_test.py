@@ -15,7 +15,7 @@ What it checks, for each chapter:
   3. Printed, each story page fills most of an A4 sheet and doesn't overflow.
   4. Every tab can be finished with the right answers, and reaches full marks:
      grammar, words, games (sort, memory, dialogue, spot, true/false), gaps,
-     build, translate, crossword, write.
+     build, connect, translate, listening, talk, crossword, write.
   5. A wrong answer gets a helpful message, not a crash.
   6. In Hungarian, every exercise prompt and tab label is Hungarian.
   7. On a phone-sized screen no tab is wider than the screen.
@@ -23,6 +23,7 @@ What it checks, for each chapter:
      recogniser that never reports when it has stopped.
   9. The answer checker's rules (accents, variants, sound-alikes) hold.
  10. The roadmap page finds the chapter and shows its progress.
+ 11. Once, with chapter 1: the roadmap's views, the problem log, day and night.
 """
 import asyncio, json, os, re, sys, glob, shutil
 
@@ -105,6 +106,11 @@ async def play(pg, S, r, cid=''):
     for i, w in enumerate(V):
         await pg.fill(f'#words-{i}', w['fr'])
         await pg.press(f'#words-{i}', 'Enter')
+    phrases = [q for g in S.get('phrases', []) for q in g['items']]
+    for i, q in enumerate(phrases):
+        await pg.fill(f'#phrases-{i}', q['fr']); await pg.press(f'#phrases-{i}', 'Enter')
+    if phrases:
+        await pg.screenshot(path=os.path.join(OUT, f'{cid}-phrases.png'), full_page=True)
     await full('words')
 
     # games
@@ -146,6 +152,37 @@ async def play(pg, S, r, cid=''):
             left = await pg.eval_on_selector_all(f'[data-b="{i}"] .tiles:not(.put) button', 'b=>b.map(x=>+x.dataset.t)')
             await pg.click(f'[data-b="{i}"] .tiles:not(.put) [data-t="{min(left)}"]')
     await full('build')
+
+    # connect: pick the linking word (one wrong first), then join the sentences
+    if S.get('connect'):
+        await pg.click('#t-connect')
+        await pg.click(f'[data-ch="0"][data-o="{(S["choose"][0]["a"] + 1) % 4}"]')
+        r.ok('Not quite' in await pg.inner_text('[data-row="choose-0"] .msg'), 'connect: a wrong pick does not show the right answer')
+        await pg.click('#p-connect [data-act=redo]')
+        for i, q in enumerate(S['choose']):
+            await pg.click(f'[data-ch="{i}"][data-o="{q["a"]}"]')
+        for i, q in enumerate(S['connect']):
+            await pg.fill(f'#connect-{i}', q['fr']); await pg.press(f'#connect-{i}', 'Enter')
+        await pg.screenshot(path=os.path.join(OUT, f'{cid}-connect.png'), full_page=True)
+        await full('connect')
+
+    # talk: three rounds; the test lowers the 15 seconds a round needs to count
+    if S.get('talk'):
+        await pg.click('#t-talk')
+        await pg.screenshot(path=os.path.join(OUT, f'{cid}-talk.png'), full_page=True)
+        await pg.evaluate('FR.talk.LIMITS.count=1')
+        r.ok(await pg.locator('.phrase').count() == sum(len(x['say']) for x in S['talk']['steps']), 'talk: round 1 does not show every phrase')
+        await pg.evaluate(f'SAY.push({json.dumps(S["talk"]["model"])})')
+        await pg.click('[data-go]'); await pg.wait_for_timeout(1200)
+        r.ok(await pg.locator('.phrase.y').count() > 0, 'talk: no phrase turns green although it was said')
+        await pg.click('[data-go]'); await pg.wait_for_selector('.after', timeout=6000)
+        r.ok('words per minute' in await pg.inner_text('.after') and 'Connectors you used' in await pg.inner_text('.after'), 'talk: no speed or no linking words after the round')
+        await pg.check('[name=talkmode][value=clock]')
+        for i in range(2):
+            await pg.click('[data-go]'); await pg.wait_for_timeout(700)
+            r.ok(await pg.locator('.help .phrase').count() == (len(S['talk']['words']) if i == 0 else 0), f'talk: round {i + 2} shows the wrong help')
+            await pg.click('[data-go]'); await pg.wait_for_timeout(200)
+        await full('talk')
 
     # translate: type all but three; speak three in a row with the iPad-like recogniser
     await pg.click('#t-translate')
@@ -267,7 +304,7 @@ async def test_chapter(p, chrome, cid):
     await pg.click('[data-lang=hu]'); await pg.wait_for_timeout(150)
     labels = await pg.evaluate("[...document.querySelectorAll('#rope span')].map(s=>s.textContent)")
     r.ok(labels[0] == 'Történet' and labels[-1] == 'Írás', f'Hungarian tab labels: {labels}')
-    en_left = await pg.evaluate("""(()=>{const S=Workbook._test.state().S;const items=[...S.drills,...S.pairs,...S.gaps,...S.build,...S.translate,...S.fromStory];
+    en_left = await pg.evaluate("""(()=>{const S=Workbook._test.state().S;const items=[...S.drills,...S.pairs,...S.gaps,...S.build,...S.translate,...S.fromStory,...S.choose,...S.connect,...S.phrases.flatMap(g=>g.items)];
       const shown=[...document.querySelectorAll('.en')].map(e=>e.textContent);return items.filter(q=>!q.hu).map(q=>q.en)})()""")
     r.ok(not en_left, f'items without Hungarian: {en_left[:5]}')
     await pg.click('#t-grammar'); await pg.screenshot(path=os.path.join(OUT, f'{cid}-grammar-hu.png'), full_page=False)
@@ -283,7 +320,7 @@ async def test_chapter(p, chrome, cid):
     await pg.goto(URL + f'chapters/{cid}.html'); await pg.wait_for_timeout(500)
     await pg.tap('.w.k >> nth=2'); await pg.wait_for_timeout(80)
     r.ok(await pg.is_visible('#tip'), 'tapping a word on a phone shows its translation')
-    for k in ['story', 'grammar', 'words', 'games', 'gaps', 'build', 'translate'] + (['listen'] if S.get('listening') else []) + ['crossword', 'write']:
+    for k in ['story', 'grammar', 'words', 'games', 'gaps', 'build', 'translate'] + (['listen'] if S.get('listening') else []) + (['connect', 'talk'] if S.get('talk') else []) + ['crossword', 'write']:
         await pg.evaluate(f"location.hash='{k}'"); await pg.wait_for_timeout(80)
         over = await pg.evaluate('document.documentElement.scrollWidth-innerWidth')
         r.ok(over <= 0, f'phone: the {k} tab is {over}px wider than the screen')
@@ -303,6 +340,14 @@ async def test_chapter(p, chrome, cid):
         await pg.evaluate("FR.log('test',{note:'<b>'})"); await pg.reload(); await pg.wait_for_timeout(900)
         await pg.click('.logbox summary')
         r.ok('"note":"<b>"' in await pg.inner_text('.logbox pre'), 'problem log: the event is not shown')
+        # a note, an old line and a real problem: only the last one counts, and it is put into words
+        await pg.evaluate("""FR.log('mic-replaced',{why:'x'});FR.log('mic-answer',{result:'service'});
+          FR.store.set('log',[{at:'2026-12-22T17:33:56.369Z',page:'ch02.html',event:'mic-error',error:'aborted'},...FR.log.all()])""")
+        await pg.reload(); await pg.wait_for_timeout(900)
+        box = await pg.inner_text('.logbox summary'); await pg.click('.logbox summary'); inside = await pg.inner_text('.logbox')
+        r.ok('1 to look at' in box and 'did not answer' in inside and 'earlier version of this site: 1' in inside, f'problem log: not explained: {box}')
+        await pg.evaluate("FR.log('mic-answer',{result:'words'})"); await pg.reload(); await pg.wait_for_timeout(900); await pg.click('.logbox summary')
+        r.ok('It has worked again' in await pg.inner_text('.logbox'), 'problem log: a solved problem is not marked')
         await pg.click('[data-log=clear]')
         r.ok(await pg.locator('.logbox pre').count() == 0, 'problem log: not cleared')
         await pg.click('[data-view=grammar]'); await pg.wait_for_timeout(200)
@@ -317,6 +362,22 @@ async def test_chapter(p, chrome, cid):
         await pg.screenshot(path=os.path.join(OUT, 'roadmap-words.png'))
         await pg.click('[data-view=speech]'); await pg.wait_for_timeout(200)
         r.ok(await pg.locator('.chkStep').count() == 4, 'microphone test: not four steps')
+        gap = await pg.evaluate("document.querySelector('#speechCheck').getBoundingClientRect().top-document.querySelector('.views').getBoundingClientRect().bottom")
+        r.ok(gap >= 16, f'microphone test: only {gap}px under the menu buttons')
+        # 11. day and night: follows the device, the button switches, every page remembers
+        ground = "getComputedStyle(document.body).backgroundColor"
+        day = await pg.evaluate(ground)
+        await pg.emulate_media(color_scheme='dark'); await pg.wait_for_timeout(100)
+        dark = await pg.evaluate(ground)
+        r.ok(day != dark and await pg.inner_text('[data-theme-switch] span:last-child') == 'Day', 'night: a dark device does not get a dark page with a Day button')
+        await pg.click('[data-theme-switch]')
+        r.ok(await pg.evaluate(ground) == day, 'the Day button does not switch to day')
+        await pg.goto(URL + 'chapters/ch01.html'); await pg.wait_for_timeout(400)
+        r.ok(await pg.evaluate(ground) == day, 'a chapter page forgets the choice of day')
+        await pg.click('[data-lang=hu]')
+        r.ok('Éjszakai' in await pg.inner_text('[data-theme-switch]'), 'the night button is not in Hungarian')
+        await pg.click('[data-theme-switch]')
+        r.ok(await pg.evaluate(ground) == dark, 'the Night button does not switch to night')
         r.ok(not errs, f'roadmap views: script errors {errs[:2]}')
     await ctx.close()
     await browser.close()

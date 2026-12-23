@@ -68,7 +68,7 @@ function finish(me, error = '', cancelled = false) {
     else if (sound) { if (last) URL.revokeObjectURL(last); url = last = URL.createObjectURL(sound); }
     else error = 'failed';
   }
-  if (error || !cancelled && !me.parts.length) FR.log('recorder-error', { error: error || 'used the raw sound', detail: me.detail, ms, level: me.level && +me.level.toFixed(3), parts: me.parts.length, tape: me.tape.length });
+  if (error || !cancelled && !me.parts.length) FR.log(error ? 'recorder-error' : 'recorder-backup', { error: error || undefined, detail: me.detail, ms, level: me.level && +me.level.toFixed(3), parts: me.parts.length, tape: me.tape.length });
   me.onDone({ url, error, cancelled, level: me.level });
 }
 async function start(handlers) {

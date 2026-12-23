@@ -25,34 +25,19 @@ function load(file) {
 }
 const chapterFiles = () => fs.readdirSync(path.join(ROOT, 'chapters')).filter(f => /^ch\d\d\.js$/.test(f)).sort().map(f => path.join(ROOT, 'chapters', f));
 
-/* ---------- the same text rules as the engine ---------- */
-const bare = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const norm = s => String(s).normalize('NFC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/œ/g, 'oe').replace(/[.,!?;:«»"“”…()]/g, ' ').replace(/[-‐–—]/g, ' ').replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').trim();
+/* ---------- the same text rules as the pages (shared/answers.js) ---------- */
+global.FR = {};
+(0, eval)(fs.readFileSync(path.join(ROOT, 'shared', 'answers.js'), 'utf8'));
+const { norm, matchWord, answers } = FR.answers;
 const core = w => w.fr.replace(/^(la|le|les|un|une|des) |^l'/i, '');
 const words = s => s.split(/\s+/).filter(x => /[\p{L}\d]/u.test(x)).length;
-/* same matching as the engine (shared/workbook.js, matchWord) */
-function matchWord(w, word, text) {
-  const sep = s => bare(norm(s)).replace(/'/g, "' ");
-  const T = ' ' + sep(text) + ' ';
-  if ((w && w.forms || []).some(f => T.includes(' ' + sep(f) + ' '))) return true;
-  const isVerb = /^to /.test(w && w.en || '');
-  let toks = sep(String(word).replace(/^(la|le|les|un|une|des) |^l['’]/i, '')).split(' ').filter(Boolean);
-  if (isVerb && /^(se|s')$/.test(toks[0])) toks = toks.slice(1);
-  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), list = T.trim().split(' ');
-  if (!isVerb) {
-    const last = toks[toks.length - 1];
-    return new RegExp(' ' + toks.slice(0, -1).map(x => esc(x) + ' ').join('') + esc(last) + "[a-z]{0,2}(?= )").test(T);
-  }
-  const stem = toks[0].replace(/(er|ir|re)$/, ''), rest = toks.slice(1).join(' ');
-  return list.some((x, i) => (stem.length < 3 ? x === toks[0] : x.startsWith(stem)) &&
-    (!rest || (' ' + list.slice(i + 1).join(' ') + ' ').startsWith(' ' + rest + ' ')));
-}
 const used = (V, word, text) => matchWord(V.find(v => norm(v.fr) === norm(word)), word, text);
+const { page } = require('./pages.js');
 
 function checkChapter(file) {
   const C = load(file), problems = [], warn = m => problems.push(m);
   if (!C) return [`${path.basename(file)}: the file does not call Workbook.chapter({...}).`];
-  const plan = ROADMAP.find(r => r.id === C.id);
+  const plan = ROADMAP.find(r => r.id === C.id), LV = LEVELS.find(l => l.id === C.level) || {};
   const both = (v, where) => { if (!v || typeof v !== 'object' || !v.en || !v.hu) warn(`${where}: needs {en, hu}`); };
   const pair = (q, where) => { if (!q.en || !q.hu) warn(`${where}: needs "en" and "hu"`); if (!q.fr) warn(`${where}: needs "fr"`); };
 
@@ -66,7 +51,8 @@ function checkChapter(file) {
     if ((C.grammar || []).length < plan.grammar.length) warn(`grammar: ${(C.grammar || []).length} cards, but roadmap.js lists ${plan.grammar.length} grammar points (one card each)`);
   }
   both(C.titles, 'titles'); both(C.blurb, 'blurb');
-  if (!fs.existsSync(file.replace(/\.js$/, '.html'))) warn(`${path.basename(file, '.js')}.html is missing`);
+  const html = file.replace(/\.js$/, '.html');
+  if (!fs.existsSync(html) || fs.readFileSync(html, 'utf8') !== page(C)) warn(`${path.basename(html)} is missing or differs from the template: run  node tools/pages.js`);
 
   /* 2. Story: two full pages, every word translated */
   if (!Array.isArray(C.pages) || C.pages.length !== 2) warn('pages: needs exactly 2 pages');
@@ -146,18 +132,50 @@ function checkChapter(file) {
   (C.build || []).forEach((q, i) => { const n = q.fr.replace(/[.,!?;:«»]/g, '').trim().split(/\s+/).length; if (n < 5 || n > 10) warn(`build ${i + 1}: ${n} words (use 5 to 9)`); });
   (C.fromStory || []).forEach((q, i) => { if (!T.includes(' ' + norm(q.fr) + ' ')) warn(`fromStory ${i + 1}: "${q.fr}" is not word for word in the story`); });
   if (C.review) (C.translate || []).forEach((q, i) => { if (words(q.fr) < 6) warn(`translate ${i + 1}: challenge sentences need 6 words or more`); });
+  if (LV.talk) workTabs();
   // the same French sentence twice across exercises
-  const all = [...drills.map(q => q.fr.replace('___', q.a)), ...(C.gaps || []).map(q => q.fr.replace('___', q.a)), ...(C.build || []).map(q => q.fr), ...(C.translate || []).map(q => q.fr), ...(C.fromStory || []).map(q => q.fr), ...(C.dictation || []).map(q => q.fr)];
+  const all = [...drills.map(q => q.fr.replace('___', q.a)), ...(C.gaps || []).map(q => q.fr.replace('___', q.a)), ...(C.build || []).map(q => q.fr), ...(C.translate || []).map(q => q.fr), ...(C.fromStory || []).map(q => q.fr), ...(C.connect || []).map(q => q.fr), ...(C.dictation || []).map(q => q.fr)];
   const dup = all.map(norm).filter((x, i, a) => a.indexOf(x) !== i);
   [...new Set(dup)].forEach(d => warn(`the sentence "${d}" is used twice in the exercises`));
   // Hungarian has no he/she: mark it where the French depends on it
   // (only where the learner writes the subject: translate and fromStory)
-  [...(C.translate || []), ...(C.fromStory || [])].forEach(q => {
+  [...(C.translate || []), ...(C.fromStory || []), ...(C.connect || [])].forEach(q => {
     const f = q.fr || '';
     if (/^Elles? /.test(f) && !/\(nő\)|\(nők\)/.test(q.hu || '')) warn(`"${q.hu}": add (nő), the French starts with "${f.split(' ')[0]}"`);
     if (/^Ils? /.test(f) && /^(He|They) /.test(q.en) && !/\(férfi|\(fiú/.test(q.hu || '') && !(q.ok || []).some(o => /^Elles? /.test(o))) warn(`"${q.hu}": add (férfi), or accept "Elle…" in "ok"`);
     if (/\bvous\b/i.test(f) && /\(polite/.test(q.en) && !/magázva|(^|[^\p{L}])Ön/u.test(q.hu || '')) warn(`"${q.hu}": mark the polite form with (magázva) or Ön`);
   });
+
+  /* 6b. B2 and C1: linking words, phrases for work, and speaking against the clock */
+  function workTabs() {
+    ['choose', 'connect'].forEach(k => { if ((C[k] || []).length !== 8) warn(`${k}: ${(C[k] || []).length} items (should be 8)`); });
+    const spots = [0, 0, 0, 0];
+    (C.choose || []).forEach((q, i) => {
+      const name = `choose ${i + 1}`; pair(q, name);
+      if ((q.fr || '').split('___').length !== 2) warn(`${name}: "fr" needs exactly one ___`);
+      if (!Array.isArray(q.options) || q.options.length !== 4 || new Set(q.options.map(norm)).size !== 4) warn(`${name}: needs 4 different options`);
+      if (!(q.a >= 0 && q.a < 4)) warn(`${name}: "a" must be the index (0 to 3) of the right option`); else spots[q.a]++;
+      if (q.why) both(q.why, `${name} why`); else warn(`${name}: needs "why"`);
+    });
+    (C.connect || []).forEach((q, i) => {
+      const name = `connect ${i + 1}`; pair(q, name);
+      if (!q.x || !q.y || !q.use) return warn(`${name}: needs the two sentences "x" and "y" and the linking word "use"`);
+      const open = s => ` ${norm(s).replace(/'/g, "' ")} `.replace(/ qu' /g, ' que ').replace(/ d' /g, ' de ').replace(/ au /g, ' à le ').replace(/ du /g, ' de le ');
+      answers(q).forEach(a => { let at = 0; for (const part of q.use.split('…').map(open)) { const k = open(a).indexOf(part.trimEnd(), at); if (k < 0) { warn(`${name}: "${a}" does not use "${q.use}"`); break; } at = k + 1; } });
+    });
+    const PH = (C.phrases || []).flatMap(g => { both(g.name, 'phrases: group name'); return g.items || []; });
+    if ((C.phrases || []).length !== 3 || PH.length !== 12) warn(`phrases: ${PH.length} in ${(C.phrases || []).length} groups (should be 12 in 3)`);
+    PH.forEach((q, i) => { pair(q, `phrase ${i + 1}`); const n = words(q.fr); if (n < 2 || n > 14) warn(`phrase ${i + 1}: ${n} words (use 2 to 14)`); });
+    const K = C.talk || {}; pair(K, 'talk');
+    if ((K.steps || []).length < 3 || K.steps.length > 5) warn('talk: needs 3 to 5 steps');
+    (K.steps || []).forEach((x, i) => { both(x.name, `talk step ${i + 1}`); if (!(x.say || []).length || x.say.length > 4) warn(`talk step ${i + 1}: needs 1 to 4 phrases`); });
+    if ((K.words || []).length < 6 || K.words.length > 12) warn('talk: needs 6 to 12 key words');
+    const n = words(K.model || ''), [min, max] = LV.talk; if (n < min || n > max) warn(`talk: the example answer has ${n} words (use ${min} to ${max})`);
+    // the phrases must be met somewhere, not only listed
+    const heard = [text, K.model, ...(C.listening || []).flatMap(d => d.lines.map(l => l.fr)), ...(C.write || []).map(w => w.model)].map(norm).join(' ');
+    const met = PH.filter(q => heard.includes(norm(q.fr))).length;
+    if (met < 4) warn(`phrases: only ${met} of 12 come back word for word in the story, the listening or an example answer (needs 4)`);
+  }
 
   /* 7. Games */
   if ((C.sort || []).length < 2) warn('sort: needs 2 games');

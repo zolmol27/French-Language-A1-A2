@@ -3,12 +3,15 @@
 
    A chapter page (chapters/chNN.html) loads, in this order:
      ../shared/core.js      FR: small helpers and saved data
+     ../shared/theme.js     FR.theme: day and night
      ../shared/log.js       FR.log: the problem log
      ../shared/platform.js, net.js, transcript.js, speech_text.js   help for speaking
      ../shared/voice.js     FR.voice: text to speech
      ../shared/mic.js       FR.mic: speech to text
      ../shared/recorder.js  FR.recorder: record and listen back
      ../shared/speaking.js  FR.speaking: the Speak buttons
+     ../shared/answers.js   FR.answers: is an answer right?
+     ../shared/talk.js      FR.talk: the Talk tab, three rounds against the clock
      ../shared/workbook.js  this file: draws the page and runs every exercise
      chNN.js                the chapter's content: Workbook.chapter({...})
 
@@ -17,14 +20,14 @@
    summary is written for the roadmap page (index.html) to show.
 
    Contents
-     1.  Helpers: text, French typography, answer checking
+     1.  Helpers: text, French typography
      2.  Language: the English / Magyar switch and interface wording
      3.  Saving progress
      4.  Checking a chapter's data before drawing it
      5.  Page frame and the clothesline of tabs
      6.  Story: hover translations and reading aloud
      7.  Typed answers, shared by grammar drills, words, gaps and translations
-     8.  Tabs: grammar, words, games, gaps, build, translate, crossword, write
+     8.  Tabs: grammar, words, games, gaps, build, connect, translate, crossword, write, talk, listening
      9.  Speaking answers (speech to text)
      10. Events
      11. Start-up: Workbook.chapter()
@@ -37,66 +40,11 @@
 /* ---------- 1. Helpers ---------- */
 
 const { $, $$, esc, store: LS } = FR;
+const { bare, norm, expand, answers, check, sound, matchWord } = FR.answers;
 
 /** French typography on screen: curly apostrophes, no-break spaces before ? ! : ; » and after «. */
 const typo = s => String(s).replace(/'/g, '’').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 const fr = s => esc(typo(s));
-
-/** Removes accents: "étage" → "etage". */
-const bare = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-/** Answers are compared without capitals, punctuation, apostrophe style or extra spaces. */
-const norm = s => String(s).normalize('NFC').toLowerCase()
-  .replace(/[’‘`´]/g, "'").replace(/œ/g, 'oe')
-  .replace(/[.,!?;:«»"“”…()]/g, ' ').replace(/[-‐–—]/g, ' ')
-  .replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').trim();
-
-/** Expands an accepted variant: [a/b] means either, (a) means optional. */
-function expand(pattern) {
-  const m = pattern.match(/\(([^()]*)\)|\[([^\[\]]*)\]/);
-  if (!m) return [pattern];
-  const options = m[1] != null ? [m[1], ''] : m[2].split('/');
-  return options.flatMap(x => expand(pattern.slice(0, m.index) + x + pattern.slice(m.index + m[0].length)));
-}
-const answers = q => [q.a || q.fr, ...(q.ok || []).flatMap(expand)];
-const toks = s => norm(s).replace(/'/g, "' ").split(' ').filter(Boolean);
-
-/** Longest common run of words between two answers, to underline only the words that are wrong. */
-function lcs(a, b) {
-  const memo = a.map(() => []);
-  const g = (i, j) => {
-    if (i < 0 || j < 0) return 0;
-    if (memo[i][j] != null) return memo[i][j];
-    return (memo[i][j] = a[i] === b[j] ? g(i - 1, j - 1) + 1 : Math.max(g(i - 1, j), g(i, j - 1)));
-  };
-  const n = g(a.length - 1, b.length - 1), hit = new Set();
-  let i = a.length - 1, j = b.length - 1;
-  while (i >= 0 && j >= 0) {
-    if (a[i] === b[j]) { hit.add(i); i--; j--; }
-    else if (g(i - 1, j) >= g(i, j - 1)) i--;
-    else j--;
-  }
-  return { n, hit };
-}
-
-/**
- * Checks a typed answer against an item.
- * Returns {s:'ok'}, {s:'accent', near} (right except accents) or
- * {s:'no', a: learner's words, hit: indexes of the right words, miss: words missing}.
- */
-function check(value, q) {
-  const list = answers(q), n = norm(value);
-  if (list.some(a => norm(a) === n)) return { s: 'ok' };
-  const near = list.find(a => bare(norm(a)) === bare(n));
-  if (near) return { s: 'accent', near };
-  const a = toks(value);
-  let best = null;
-  for (const x of list) {
-    const b = toks(x), r = lcs(a, b);
-    if (!best || r.n - b.length / 99 > best.n - best.len / 99) best = Object.assign({}, r, { len: b.length });
-  }
-  return { s: 'no', a, hit: best.hit, miss: best.len - best.n };
-}
 
 /** A shuffle that gives the same order every visit, so a reload doesn't reorder things. */
 const rnd = seed => () => {
@@ -166,6 +114,12 @@ const HU = {
   'This chapter file has problems, so it can’t be shown:': 'Ebben a fejezetfájlban hibák vannak, ezért nem jeleníthető meg:',
   'Something went wrong on this page. Reload it; your answers are saved.': 'Hiba történt ezen az oldalon. Töltsd újra; a válaszaid el vannak mentve.',
   'Progress can’t be saved in this browser (private mode or full storage).': 'Ebben a böngészőben nem menthető a haladás (privát mód vagy megtelt tárhely).',
+  'Connect': 'Kapcsolás', 'Talk': 'Beszéd', 'Connect the ideas': 'Kapcsold össze a gondolatokat',
+  'Linking words decide whether you sound fluent. First choose the one that fits, then make one sentence out of two.': 'A kötőszavakon múlik, hogy folyékonynak hangzol-e. Előbb válaszd ki a megfelelőt, aztán csinálj két mondatból egyet.',
+  'Which one fits?': 'Melyik illik ide?', 'Think of two things: what is the logic, and what follows the word?': 'Két dologra figyelj: mi a logika, és mi következik a szó után?',
+  'Two sentences, one linking word': 'Két mondat, egy kötőszó', 'Join the two sentences with the word in red. Say it aloud or type it.': 'Kösd össze a két mondatot a piros szóval. Mondd ki hangosan, vagy írd be.',
+  'Phrases to know by heart': 'Kifejezések, amelyeket kívülről érdemes tudni', 'Ready to use at work. Learn each one as a whole.': 'Azonnal használhatók a munkában. Tanuld meg mindegyiket egyben.', 'Say or write each phrase in French.': 'Mondd ki vagy írd le mindegyik kifejezést franciául.',
+  'The {n} words and {m} phrases': 'A {n} szó és {m} kifejezés',
   'Listening': 'Hallás', 'Exam practice: listen to each document twice, then answer the questions in French. The transcript opens when you have answered.': 'Vizsgagyakorlás: minden hanganyagot kétszer hallgass meg, aztán válaszolj a francia kérdésekre. A leirat a válaszok után nyílik meg.',
   'This device has no French voice, so you can read the transcripts instead. On an iPad, add one in Settings, Accessibility, Spoken Content, Voices.': 'Ezen az eszközön nincs francia hang, ezért a leiratokat olvashatod. iPaden itt adhatsz hozzá: Beállítások, Kisegítő lehetőségek, Felolvasott tartalom, Hangok.',
   'Slower speech': 'Lassabb beszéd', 'Dictation': 'Diktálás', 'Listen to each sentence and write it in French. You can listen as often as you like.': 'Hallgasd meg a mondatokat, és írd le őket franciául. Akárhányszor meghallgathatod.',
@@ -188,14 +142,16 @@ const E = q => L === 'hu' && q.hu || q.en;
 
 const VERSION = 2;                 // shape of the saved answers; bump and migrate if it changes
 const BASE_TABS = [['story', 'Story'], ['grammar', 'Grammar'], ['words', 'Words'], ['games', 'Games'], ['gaps', 'Gaps'], ['build', 'Build'], ['translate', 'Translate'], ['crossword', 'Crossword'], ['write', 'Write']];
-let TABS = BASE_TABS;              // A2 chapters add a Listening tab after Translate (see start-up)
-let S, P, V, tab = 'story', mode = 'study', saveFailed = false;
+// Shown only in chapters that have them: Listening from A2, Connect and Talk from B2
+const EXTRA_TABS = [['connect', 'Connect', 'build', c => c.choose.length + c.connect.length], ['listen', 'Listening', 'translate', c => c.listening.length], ['talk', 'Talk', 'listen', c => c.talk]];   // key, name, after which tab, when
+let TABS = BASE_TABS;
+let S, P, V, PH, tab = 'story', mode = 'study', saveFailed = false;
 
 const pkey = () => 'p:' + S.id + ':' + L;          // this chapter's answers, per language
 
 /** Fills in anything missing from saved progress, and upgrades older saves. */
 function blank(p) {
-  const base = { v: VERSION, story: {}, drill: {}, words: {}, sort: {}, spot: {}, tf: {}, dlg: {}, listen: {}, heard: {}, dictation: {}, match: { seed: 1, found: [], turns: 0 }, pairs: {}, gaps: {}, build: {}, translate: {}, fromStory: {}, cw: { seed: 1, l: {}, ok: [] }, write: {} };
+  const base = { v: VERSION, story: {}, drill: {}, words: {}, sort: {}, spot: {}, tf: {}, dlg: {}, listen: {}, heard: {}, dictation: {}, match: { seed: 1, found: [], turns: 0 }, pairs: {}, gaps: {}, build: {}, choose: {}, connect: {}, phrases: {}, talk: { rounds: [], notes: '' }, translate: {}, fromStory: {}, cw: { seed: 1, l: {}, ok: [] }, write: {} };
   if (!p || typeof p !== 'object') return base;
   for (const k in base) if (p[k] == null || typeof p[k] !== typeof base[k]) p[k] = base[k];
   p.v = VERSION;
@@ -220,12 +176,14 @@ function score(k) {
   switch (k) {
     case 'story': return [okCount(P.story), S.pages.length];
     case 'grammar': return [okCount(P.drill), S.drills.length];
-    case 'words': return [okCount(P.words), V.length];
+    case 'words': return [okCount(P.words) + okCount(P.phrases), V.length + PH.length];
     case 'games': return [
       okCount(P.sort) + okCount(P.spot) + okCount(P.tf) + okCount(P.dlg) + Math.min(P.match.found.length, MATCH),
       S.sort.reduce((n, g) => n + g.items.length, 0) + S.spot.length + S.truefalse.length + S.dialogues.length + MATCH];
     case 'gaps': return [okCount(P.pairs) + okCount(P.gaps), S.pairs.length + S.gaps.length];
     case 'build': return [okCount(P.build), S.build.length];
+    case 'connect': return [okCount(P.choose) + okCount(P.connect), S.choose.length + S.connect.length];
+    case 'talk': return FR.talk.score(P.talk);
     case 'translate': return [okCount(P.translate) + okCount(P.fromStory), S.translate.length + S.fromStory.length];
     case 'listen': return [okCount(P.listen) + okCount(P.dictation), S.listening.reduce((n, d) => n + d.questions.length, 0) + S.dictation.length];
     case 'crossword': return [P.cw.ok.length, CW ? CW.words.length : 0];
@@ -250,12 +208,13 @@ function validate(c) {
   need(Array.isArray(c.pages) && c.pages.length && c.pages.every(Array.isArray), 'pages must be a list of pages, each a list of paragraphs.');
   need(c.dict && typeof c.dict === 'object', 'dict is missing.');
   need(Array.isArray(c.vocab) && c.vocab.every(g => Array.isArray(g.words)), 'vocab must be a list of groups with words.');
-  const lists = ['grammar', 'sort', 'spot', 'truefalse', 'dialogues', 'pairs', 'gaps', 'build', 'translate', 'fromStory', 'write'];
+  const lists = ['grammar', 'sort', 'spot', 'truefalse', 'dialogues', 'pairs', 'gaps', 'build', 'choose', 'connect', 'phrases', 'translate', 'fromStory', 'write'];
   for (const k of lists) need(c[k] == null || Array.isArray(c[k]), `${k} must be a list.`);
   (c.pairs || []).concat(c.gaps || []).forEach((q, i) => need(q.fr && q.fr.split('___').length === 2 && q.a, `gap item ${i + 1} needs one ___ and an answer "a".`));
   (c.write || []).forEach((w, i) => need(Array.isArray(w.words), `write ${i + 1} needs a word list.`));
   (c.listening || []).forEach((d, i) => need(Array.isArray(d.lines) && d.lines.length && Array.isArray(d.questions) &&
     d.questions.every(q => Array.isArray(q.options) && q.options[q.a] != null), `listening document ${i + 1} needs lines, and questions with options and the index "a" of the right one.`));
+  need(c.talk == null || c.talk.fr && Array.isArray(c.talk.steps), 'talk needs a question "fr" and a list of steps.');
   need(c.dictation == null || Array.isArray(c.dictation), 'dictation must be a list.');
   return errs;
 }
@@ -270,7 +229,7 @@ function banner(msg, list) {
 function frame() {
   document.body.innerHTML = `
 <header><div class="wrap"><div class="top"><div><a class="crumb" href="../index.html" data-t="Back to the roadmap"></a><h1 id="title" lang="fr"></h1></div>
-  <div class="acts2"><div class="langs" id="langs" role="group" data-ta="Translations in"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hu" lang="hu">Magyar</button></div><button type="button" id="next" data-t="Next chapter" hidden></button></div></div>
+  <div class="acts2"><div class="langs" id="langs" role="group" data-ta="Translations in"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hu" lang="hu">Magyar</button></div>${FR.theme.button(L)}<button type="button" id="next" data-t="Next chapter" hidden></button></div></div>
   <p class="sub" id="sub"></p></div>
   <div class="wrap line"><div class="rope" role="tablist" id="rope" data-ta="Exercises" style="--n:${TABS.length}"></div></div></header>
 <main class="wrap" id="main">
@@ -323,7 +282,7 @@ function go(k) {
 
 /** Fixed wording on the page (marked data-t / data-ta) in the chosen language. */
 function statics() {
-  document.documentElement.lang = L;
+  document.documentElement.lang = L; FR.theme.draw(L);
   for (const e of $$('[data-t]')) e.textContent = t(e.dataset.t);
   for (const e of $$('[data-ta]')) e.setAttribute('aria-label', t(e.dataset.ta));
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === L));
@@ -335,7 +294,10 @@ function render() {
   $('#sub').textContent = `${t('Chapter {n}, level {l}', { n: S.n, l: S.level })}. ${label}${X(S.titles)}${/[.!?]$/.test(X(S.titles)) ? '' : '.'} ${X(S.blurb)}`;
   $('#keysLabel').textContent = t('Underline the {n} words to learn', { n: V.length });
   document.title = `${S.n}. ${S.title}`;
-  story(); grammar(); words(); games(); gaps(); build(); translate(); if (S.listening.length) listen(); crossword(); write();
+  story(); grammar(); words(); games(); gaps(); build(); translate(); crossword(); write();
+  const has = k => TABS.some(x => x[0] === k);
+  if (has('connect')) connect(); if (has('listen')) listen(); if (has('talk')) talk();
+  FR.speaking.draw();
   progress(); summary();
 }
 
@@ -416,9 +378,9 @@ function btns() { $$('[data-page]').forEach(b => b.textContent = t('Listen to th
 // One row type serves grammar drills, words, gaps and translations.
 // An item with "a" has one gap (___) in its French; one without is translated whole.
 
-const bankOf = k => k === 'words' ? V : k === 'drill' ? S.drills : S[k];
+const bankOf = k => k === 'words' ? V : k === 'phrases' ? PH : k === 'drill' ? S.drills : S[k];
 const st = (k, i) => P[k][i] || (P[k][i] = {});
-const speakable = k => k === 'translate' || k === 'fromStory';
+const speakable = k => ['translate', 'fromStory', 'connect', 'phrases'].includes(k);
 
 function inputHTML(k, i, q, cls) {
   const s = P[k][i] || {};
@@ -433,7 +395,7 @@ function row(k, i, q, prompt) {
   else body = `<div class="f">${inputHTML(k, i, q, '')}</div>`;
   return `<li class="${s.ok ? 'ok' : ''}" data-row="${k}-${i}"><b>${i + 1}</b><div><div class="en" lang="${L}">${prompt || esc(E(q))}</div><div class="ans">${body}<button type="button" class="alt" data-act="check" data-k="${k}" data-i="${i}" ${s.ok ? 'hidden' : ''}>${t('Check')}</button>${speakable(k) ? `<button type="button" class="mic" data-mic="${k}-${i}" hidden>${icon.mic}<span>${t('Speak')}</span></button>` : ''}</div>${acts(k, i)}<p class="msg" role="status">${s.ok ? okMsg(q, s) : ''}</p></div></li>`;
 }
-const hear = q => S.translate.includes(q) || S.fromStory.includes(q) || S.dictation.includes(q) ? `<button type="button" class="txt say" data-say="${fr(q.fr)}" ${canSay() ? '' : 'hidden'}>${t('Listen')}</button>` : '';
+const hear = q => ['translate', 'fromStory', 'connect', 'phrases', 'dictation'].some(k => bankOf(k).includes(q)) ? `<button type="button" class="txt say" data-say="${fr(q.fr)}" ${canSay() ? '' : 'hidden'}>${t('Listen')}</button>` : '';
 const okMsg = (q, s) => `${t(s.near ? 'Right. Watch the accents: ' : 'Right. ')}${s.near ? `<span lang="fr">${fr(s.near)}</span>` : ''}${X(q.tip) ? `<span class="tip">${esc(X(q.tip))}</span>` : X(q.note) ? `<span class="tip">${esc(X(q.note))}</span>` : ''}${hear(q)}`;
 
 function setRow(k, i, html, cls) {
@@ -494,13 +456,21 @@ function grammar() {
 function words() {
   let n = 0;
   const test = mode === 'test';
-  $('#p-words').innerHTML = `<div class="sheet">${head(t('The {n} words', { n: V.length }), t(test ? 'Write the French for each word, with its article. Press Enter to check and move on.' : 'Read through the list, then switch to the test and write them yourself.'))}<div class="seg"><button type="button" data-mode="study" aria-pressed="${!test}">${t('Study')}</button><button type="button" data-mode="test" aria-pressed="${test}">${t('Test yourself')}</button></div><div class="groups">${S.vocab.map(g => `<div><h3>${esc(X(g.name))}</h3><ul class="voc">${g.words.map(w => {
+  $('#p-words').innerHTML = `<div class="sheet">${head(t(PH.length ? 'The {n} words and {m} phrases' : 'The {n} words', { n: V.length, m: PH.length }), t(test ? 'Write the French for each word, with its article. Press Enter to check and move on.' : 'Read through the list, then switch to the test and write them yourself.'))}<div class="seg"><button type="button" data-mode="study" aria-pressed="${!test}">${t('Study')}</button><button type="button" data-mode="test" aria-pressed="${test}">${t('Test yourself')}</button></div><div class="groups">${S.vocab.map(g => `<div><h3>${esc(X(g.name))}</h3><ul class="voc">${g.words.map(w => {
     const i = n++, s = P.words[i] || {};
     return test
       ? `<li class="${s.ok ? 'ok' : ''}" data-row="words-${i}"><span lang="${L}">${esc(E(w))}</span>${inputHTML('words', i, w, '')}<button type="button" class="ico say" data-say="${fr(w.fr)}" aria-label="${t('Listen')}" ${s.ok && canSay() ? '' : 'hidden'}>${icon.speaker}</button>${acts('words', i)}<p class="msg" role="status">${s.ok ? (x => x === t('Right. ') ? '' : x)(okMsg(w, s)) : ''}</p></li>`
       : `<li><span lang="${L}">${esc(E(w))}</span><strong lang="fr">${fr(w.fr)}</strong><button type="button" class="ico say" data-say="${fr(w.fr)}" aria-label="${t('Listen to')} ${fr(w.fr)}" hidden>${icon.speaker}</button>${X(w.note) ? `<p class="msg">${esc(X(w.note))}</p>` : ''}</li>`;
-  }).join('')}</ul></div>`).join('')}</div>${foot('words')}</div>`;
+  }).join('')}</ul></div>`).join('')}</div>${phrases(test)}${foot(PH.length ? 'words,phrases' : 'words')}</div>`;
   if (!test) voice();
+  FR.speaking.draw();
+}
+/** Ready-made phrases for work, under the words: a list to study, then to say or write. */
+function phrases(test) {
+  let n = 0;
+  return !PH.length ? '' : `<h3>${t('Phrases to know by heart')}</h3><p class="lead">${t(test ? 'Say or write each phrase in French.' : 'Ready to use at work. Learn each one as a whole.')}</p>` + S.phrases.map(g => `<h4>${esc(X(g.name))}</h4>${test
+    ? `<ol class="q">${g.items.map(q => row('phrases', n++, q)).join('')}</ol>`
+    : `<ul class="voc phr">${g.items.map(q => `<li><span lang="${L}">${esc(E(q))}</span><strong lang="fr">${fr(q.fr)}</strong><button type="button" class="ico say" data-say="${fr(q.fr)}" aria-label="${t('Listen to')} ${fr(q.fr)}" hidden>${icon.speaker}</button></li>`).join('')}</ul>`}`).join('');
 }
 
 /* Games: sort into boxes, memory pairs, dialogue in order, spot the mistake, true or false */
@@ -592,10 +562,23 @@ function brow(i) {
   li.innerHTML = `<b>${i + 1}</b><div><div class="en" lang="${L}">${esc(E(q))}</div><div class="tiles put" lang="fr" aria-label="${t('Your sentence')}">${s.o.map((x, p) => `<button type="button" data-t="${x}" data-p="${p}" class="${full && !ok && w[x] !== w[p] ? 'bad' : ''}" ${ok ? 'disabled' : ''}>${fr(w[x])}</button>`).join('')}</div>${ok ? '' : `<div class="tiles" lang="fr">${order.filter(x => !s.o.includes(x)).map(x => `<button type="button" data-t="${x}">${fr(w[x])}</button>`).join('')}</div>`}<p class="msg" role="status">${ok ? `${t('Right. ')}<span lang="fr">${fr(q.fr)}</span>${X(q.tip) ? `<span class="tip">${esc(X(q.tip))}</span>` : ''}` : full ? t('Not yet. The underlined words are in the wrong place.') : ''}</p></div>`;
 }
 
+/** Connect: choose the linking word that fits, then join two sentences with a given one. */
+function chooseRow(q, i) {
+  const s = P.choose[i] || {}, done = 'p' in s, [x, y] = q.fr.split('___');
+  return `<li class="${s.ok ? 'ok' : done ? 'no' : ''}" data-row="choose-${i}"><b>${i + 1}</b><div><div class="fr" lang="fr">${fr(x)}<span class="slot">${done ? fr(q.options[q.a]) : ' … '}</span>${fr(y)}</div><div class="opts" lang="fr">${shuffle(q.options.map((o, k) => k), i * 17 + S.n).map(k => `<button type="button" class="alt${done && s.p === k ? ' pick' : ''}${done && k === q.a ? ' right' : ''}" data-ch="${i}" data-o="${k}" ${done ? 'disabled' : ''}>${fr(q.options[k])}</button>`).join('')}</div><p class="msg" role="status">${done ? `${t(s.ok ? 'Right.' : 'Not quite. The answer is:')}${s.ok ? '' : ` <span lang="fr">${fr(q.options[q.a])}</span>`}<span class="tip">${esc(E(q))}</span><span class="tip">${esc(X(q.why))}</span>` : ''}</p></div></li>`;
+}
+function connect() {
+  $('#p-connect').innerHTML = `<div class="sheet">${head(t('Connect the ideas'), t('Linking words decide whether you sound fluent. First choose the one that fits, then make one sentence out of two.'))}<h3>${t('Which one fits?')}</h3><p class="lead">${t('Think of two things: what is the logic, and what follows the word?')}</p><ol class="q">${S.choose.map(chooseRow).join('')}</ol><h3>${t('Two sentences, one linking word')}</h3><p class="lead">${t('Join the two sentences with the word in red. Say it aloud or type it.')}</p><ol class="q">${S.connect.map((q, i) => row('connect', i, q, `<span class="two" lang="fr"><span>${fr(q.x)}</span><b class="use">${fr(q.use)}</b><span>${fr(q.y)}</span></span><span class="trq" lang="${L}">${esc(E(q))}</span>`)).join('')}</ol>${foot('choose,connect')}</div>`;
+}
+
+/** Talk: one question, three rounds against the clock (FR.talk). */
+function talk() {
+  FR.talk.open($('#p-talk'), { talk: S.talk, state: P.talk, language: L, heading: head, speak: x => say([{ text: x }]), save, drawn: () => { if ($('#p-talk .score')) progress(); } });
+}
+
 /** Translate: whole sentences from English or Hungarian into French, typed or spoken. */
 function translate() {
   $('#p-translate').innerHTML = `<div class="sheet">${head(t('Say it in French'), t(FR.speaking.available ? 'Translate each sentence. Type it, or press Speak and say it in French. Capital letters and full stops do not matter.' : 'Translate each sentence. Capital letters and full stops do not matter.'))}${FR.speaking.header()}<h3>${t('Everyday sentences')}</h3><ol class="q">${S.translate.map((q, i) => row('translate', i, q)).join('')}</ol><h3>${t('From the story')}</h3><p class="lead">${t('You have read these sentences. Can you write them without looking?')}</p><ol class="q">${S.fromStory.map((q, i) => row('fromStory', i, q)).join('')}</ol>${foot('translate,fromStory')}</div>`;
-  FR.speaking.draw();
 }
 
 /** Crossword built from the chapter's single words, with English or Hungarian clues. */
@@ -669,28 +652,6 @@ function sel(k, id, focus) {
 }
 const step = n => { const a = path(CW.words[cur.k]), j = a.indexOf(cur.id) + n; if (a[j]) sel(cur.k, a[j]); };
 
-/** Write: free writing with six words to use, which turn green as they appear.
- *  A word counts when the text holds it in any normal form:
- *  - an author-listed form (w.forms) always counts;
- *  - a phrase (il y a, d'abord, à l'heure) must appear word for word, the last word may take -s/-e/-es;
- *  - a verb counts by its stem (tourner: tourne, tournez), with the rest of the phrase after it,
- *    and a reflexive verb (se lever) counts with any pronoun (je me lève, nous nous levons). */
-function matchWord(w, word, text) {
-  const sep = s => bare(norm(s)).replace(/'/g, "' ");
-  const T = ' ' + sep(text) + ' ';
-  if ((w && w.forms || []).some(f => T.includes(' ' + sep(f) + ' '))) return true;
-  const isVerb = /^to /.test(w && w.en || '');
-  let toks = sep(String(word).replace(/^(la|le|les|un|une|des) |^l['’]/i, '')).split(' ').filter(Boolean);
-  if (isVerb && /^(se|s')$/.test(toks[0])) toks = toks.slice(1);
-  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), list = T.trim().split(' ');
-  if (!isVerb) {
-    const last = toks[toks.length - 1];
-    return new RegExp(' ' + toks.slice(0, -1).map(x => esc(x) + ' ').join('') + esc(last) + "[a-z]{0,2}(?= )").test(T);
-  }
-  const stem = toks[0].replace(/(er|ir|re)$/, ''), rest = toks.slice(1).join(' ');
-  return list.some((x, i) => (stem.length < 3 ? x === toks[0] : x.startsWith(stem)) &&
-    (!rest || (' ' + list.slice(i + 1).join(' ') + ' ').startsWith(' ' + rest + ' ')));
-}
 const used = (word, text) => matchWord(V.find(v => norm(v.fr) === norm(word)), word, text);
 const chips = (w, text) => w.words.map(y => `<span class="${used(y, text) ? 'y' : ''}" lang="fr">${fr(y)}</span>`).join('');
 function write() {
@@ -777,13 +738,13 @@ function talkMsg(k, i, html) {
   if (li.classList.contains('ok')) $('.msg', li).innerHTML = html; else setRow(k, i, html, 'no');
 }
 /** Turns off whatever is listening or playing. */
-function hush() { FR.speaking.cancel(); stopSay(); }
+function hush() { FR.speaking.cancel(); FR.talk.cancel(); stopSay(); }
 /** A key like "translate-3" as [exercise, number]. */
 const place = key => { const [k, i] = key.split('-'); return [k, +i]; };
 function speakButtons() {
   const item = key => { const [k, i] = place(key); return bankOf(k)[i]; };
   FR.speaking.init({
-    root: $('#p-translate'), language: () => L, hush: stopSay,
+    root: $('#main'), language: () => L, hush: stopSay,
     show: (key, html) => talkMsg(...place(key), html),
     field: key => $('#' + key),
     matches: (key, text) => !!rightSound(...place(key), text),
@@ -798,11 +759,6 @@ function selfRight(k, i) {
   const q = bankOf(k)[i], s = st(k, i);
   $(`#${k}-${i}`).value = s.v = typo(q.fr); win(k, i, { near: '', self: 1 });
 }
-// Words that sound the same count as the same: fatigué, fatiguée, fatigués
-const NUM = { 1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix', 11: 'onze', 12: 'douze', 15: 'quinze', 20: 'vingt', 26: 'vingt six', 30: 'trente', 50: 'cinquante', 80: 'quatre vingts', 100: 'cent' };
-const ALIKE = { ces: 'ses', sont: 'son', ont: 'on', cet: 'sept', cette: 'sept', clef: 'cle', et: 'est', es: 'est', ai: 'est' };
-const sound = s => toks(String(s).replace(/(\d+)\s*h\b/gi, '$1 heures').replace(/\d+/g, n => NUM[n] || n))
-  .map(x => { let b = bare(x.replace(/(ées|ée|és|er|ez)$/, 'é')); b = ALIKE[b] || b; return b.length > 3 ? b.replace(/[sx]$/, '') : b; }).join(' ');
 /** The accepted answer that sounds like the text, if there is one. */
 const rightSound = (k, i, text) => answers(bankOf(k)[i]).find(a => sound(a) === sound(text));
 function judge(k, i, text) {
@@ -849,6 +805,8 @@ function events() {
     const l = e.target.closest('[data-line-say]');
     if (l) { const [i, j] = l.dataset.lineSay.split('-').map(Number); return say(docLines(S.listening[i], i, j)); }
     const o = e.target.closest('[data-lq]'); if (o) pickOption(o.dataset.lq, +o.dataset.o);
+    const c = e.target.closest('[data-ch]');
+    if (c) { const i = +c.dataset.ch, k = +c.dataset.o, s = P.choose[i] = { p: k, ok: +(k === S.choose[i].a) }; if (!s.ok) s.m = 1; $(`[data-row="choose-${i}"]`).outerHTML = chooseRow(S.choose[i], i); save(); }
   });
   $('#main').addEventListener('change', e => { if (e.target.id === 'slow') { P.slow = e.target.checked; save(); } });
 
@@ -863,7 +821,7 @@ function events() {
     if (act === 'reset') { k.split(',').forEach(x => P[x] = {}); save(); render(); go(tab); }
     if (act === 'redo') {
       k.split(',').forEach(x => { for (const j in P[x]) if (P[x][j] && P[x][j].m) delete P[x][j]; });
-      if (k === 'words') mode = 'test';
+      if (k.startsWith('words')) mode = 'test';
       save(); render(); go(tab);
       const f = $(`#p-${tab} input.t:not([readonly])`); if (f) f.focus();
     }
@@ -901,7 +859,7 @@ function events() {
 
   $('#p-words').addEventListener('click', e => {
     const m = e.target.closest('[data-mode]'); if (!m) return;
-    stopSay(); mode = m.dataset.mode; words(); progress();
+    hush(); mode = m.dataset.mode; words(); progress();
     if (mode === 'test') { const f = $('#p-words input.t:not([readonly])'); if (f) f.focus(); }
   });
 
@@ -1061,11 +1019,12 @@ window.Workbook = {
     };
     if (!errs.length) {
       S = c;
-      ['sort', 'spot', 'truefalse', 'dialogues', 'pairs', 'gaps', 'build', 'translate', 'fromStory', 'write', 'grammar', 'names', 'listening', 'dictation'].forEach(k => S[k] = S[k] || []);
+      ['sort', 'spot', 'truefalse', 'dialogues', 'pairs', 'gaps', 'build', 'choose', 'connect', 'phrases', 'translate', 'fromStory', 'write', 'grammar', 'names', 'listening', 'dictation'].forEach(k => S[k] = S[k] || []);
       S.dictation.forEach(q => { q.tip = q.tip || { en: q.en, hu: q.hu }; });   // the meaning shows once the sentence is right
-      if (S.listening.length) { const i = BASE_TABS.findIndex(x => x[0] === 'translate') + 1; TABS = [...BASE_TABS.slice(0, i), ['listen', 'Listening'], ...BASE_TABS.slice(i)]; }
+      TABS = [...BASE_TABS];
+      for (const [k, name, after, wanted] of EXTRA_TABS) if (wanted(S)) TABS.splice(TABS.findIndex(x => x[0] === after) + 1 || TABS.length, 0, [k, name]);
       S.drills = S.grammar.flatMap(g => g.drill || []);
-      V = S.vocab.flatMap(g => g.words);
+      V = S.vocab.flatMap(g => g.words); PH = S.phrases.flatMap(g => g.items);
       P = blank(LS.get(pkey()));
       LS.set('last', S.id);
     }

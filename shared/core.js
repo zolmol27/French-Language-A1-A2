@@ -3,6 +3,7 @@
 
    Everything shared lives on one global, FR. The other modules add to it:
      core.js          FR.VERSION, FR.$, FR.$$, FR.esc, FR.store   (this file, first)
+     theme.js         FR.theme       day and night colours (second, also in <head>)
      log.js           FR.log         a small error log, kept in this browser
      platform.js      FR.platform    which browser and device, and how it behaves
      net.js           FR.net         is there an internet connection?
@@ -13,12 +14,14 @@
      recorder.js      FR.recorder    records a voice to listen back
      speaking.js      FR.speaking    the Speak buttons of a chapter
      speech_check.js  FR.speechCheck the microphone test on the roadmap
+     answers.js       FR.answers     is an answer right? (pure functions)
+     talk.js          FR.talk        the Talk tab: speaking against the clock
    They are plain scripts, not ES modules, because browsers refuse to load
    modules when index.html is opened straight from a folder (file://).
    ========================================================================== */
 window.FR = {
   /** Shown on the roadmap and written into every log. Bump it with CHANGELOG.md. */
-  VERSION: '5.0',
+  VERSION: '6.0',
 
   $: (sel, root = document) => root.querySelector(sel),
   $$: (sel, root = document) => [...root.querySelectorAll(sel)],

@@ -64,7 +64,7 @@ a.btn.big{min-height:52px;font-size:19px;padding-inline:24px}
 .views button[aria-selected=true]{background:var(--ink);color:var(--ground)}
 
 /* Grammar by level: one card per level, each with its colour */
-.gl,.vw{padding-top:20px;padding-bottom:40px}
+.gl,.vw,.mt{padding-top:20px;padding-bottom:40px}
 .lv-a1{--lc:var(--a1)}.lv-a2{--lc:var(--a2)}.lv-b1{--lc:var(--b1)}.lv-b2{--lc:var(--b2)}.lv-c1{--lc:var(--c1)}
 .jump{display:flex;gap:8px;flex-wrap:wrap}.jump .pill{text-decoration:none;min-width:48px;height:34px;font-size:17px}
 .lvCard{background:var(--sheet);border-radius:3px;padding:clamp(18px,3vw,34px);box-shadow:0 2px 0 var(--shadow);margin-top:22px;border-top:8px solid var(--lc)}
@@ -85,7 +85,6 @@ a.btn.big{min-height:52px;font-size:19px;padding-inline:24px}
 .wc{margin:8px 0 12px}
 .search{display:block;margin:14px 0}
 .search input{width:100%;max-width:520px;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .vch{background:var(--sheet);border-radius:3px;margin-top:10px;box-shadow:0 2px 0 var(--shadow)}
 .vch summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;cursor:pointer}
 .vch summary .pill{min-width:40px;height:32px;font-size:16px}
@@ -116,3 +115,7 @@ nav.jump{margin-top:18px}
 .level{height:14px;margin:12px 0;border-radius:7px;background:var(--sheet);overflow:hidden}.level i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
 .sc .end{font-weight:600}
 .sc button.txt{display:inline-block}
+
+/* The problem log in words, above the full log */
+.found{margin:12px 0;padding-left:1.2em}.found li{margin:8px 0}.found small{color:var(--mute)}
+.logbox h3{margin-top:18px}.logbox>p+p{margin-top:8px}

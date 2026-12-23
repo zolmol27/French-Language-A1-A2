@@ -94,17 +94,20 @@ window.GRAMMAR_LEVELS = [
  can:{en:'Follow and join a detailed discussion, argue a point of view, write a clear structured text.',hu:'Részletes vitát követni és abban részt venni, álláspontot érvekkel alátámasztani, világosan szerkesztett szöveget írni.'},
  groups:[
  {title:{en:'Verbs and moods',hu:'Igék és módok'},items:[
-  {en:'The subjunctive after feelings, doubt and conjunctions (bien que, avant que)',hu:'Kötőmód érzelem, kétely és kötőszavak után (bien que, avant que)',ex:'Bien qu’il soit tard, je reste.',ch:[31,33]},
-  {en:'The past subjunctive',hu:'Kötőmód múlt ideje',ex:'Je suis content que tu sois venu.',ch:[32]},
-  {en:'si + plus-que-parfait + past conditional',hu:'si + plus-que-parfait + múlt idejű feltételes mód',ex:'Si j’avais su, je serais venu.',ch:[32]},
-  {en:'The future perfect: quand j’aurai fini',hu:'Befejezett jövő: quand j’aurai fini',ex:'Je t’appellerai quand j’aurai fini.',ch:[36]},
-  {en:'Participle clauses: ayant fini, étant arrivé',hu:'Igeneves szerkezetek: ayant fini, étant arrivé',ex:'Ayant fini, il est sorti.',ch:[38]}]},
+  {en:'The subjunctive after feelings, doubt and conjunctions (bien que, avant que)',hu:'Kötőmód érzelem, kétely és kötőszavak után (bien que, avant que)',ex:'Bien qu’il soit tard, je reste.',ch:[31,32,34]},
+  {en:'The past subjunctive',hu:'Kötőmód múlt ideje',ex:'Je suis content que tu sois venu.',ch:[33]},
+  {en:'si + plus-que-parfait + past conditional',hu:'si + plus-que-parfait + múlt idejű feltételes mód',ex:'Si j’avais su, je serais venu.',ch:[33]},
+  {en:'The future perfect: quand j’aurai fini',hu:'Befejezett jövő: quand j’aurai fini',ex:'Je t’appellerai quand j’aurai fini.',ch:[32]},
+  {en:'Participle clauses: ayant fini, étant arrivé',hu:'Igeneves szerkezetek: ayant fini, étant arrivé',ex:'Ayant fini, il est sorti.',ch:[35]}]},
  {title:{en:'Reporting and nuance',hu:'Függő beszéd és árnyalás'},items:[
-  {en:'Reported speech in the past: il a dit qu’il viendrait',hu:'Függő beszéd múltban: il a dit qu’il viendrait',ex:'Elle a dit qu’elle avait faim.',ch:[34]},
-  {en:'Relative pronouns: lequel, auquel, duquel',hu:'Vonatkozó névmások: lequel, auquel, duquel',ex:'la raison pour laquelle je pars',ch:[35]},
-  {en:'Concession: bien que, même si, quand même',hu:'Megengedés: bien que, même si, quand même',ex:'Même s’il pleut, on sortira.',ch:[33]},
-  {en:'Expressing hypothesis: au cas où, à condition que',hu:'Feltevés: au cas où, à condition que',ex:'Prends un parapluie au cas où.',ch:[33,36]},
-  {en:'Nominalisation in formal writing',hu:'Főnevesítés formális írásban',ex:'la hausse des prix (← les prix augmentent)',ch:[37]}]}]},
+  {en:'Reported speech in the past: il a dit qu’il viendrait',hu:'Függő beszéd múltban: il a dit qu’il viendrait',ex:'Elle a dit qu’elle avait faim.',ch:[36]},
+  {en:'Relative pronouns: lequel, auquel, duquel',hu:'Vonatkozó névmások: lequel, auquel, duquel',ex:'la raison pour laquelle je pars',ch:[37]},
+  {en:'Concession: bien que, même si, quand même',hu:'Megengedés: bien que, même si, quand même',ex:'Même s’il pleut, on sortira.',ch:[34]},
+  {en:'Expressing hypothesis: au cas où, à condition que',hu:'Feltevés: au cas où, à condition que',ex:'Prends un parapluie au cas où.',ch:[32,34]},
+  {en:'Nominalisation in formal writing',hu:'Főnevesítés formális írásban',ex:'la hausse des prix (← les prix augmentent)',ch:[38]},
+  {en:'The subjunctive in relative clauses and after a superlative',hu:'Kötőmód vonatkozó mondatban és felsőfok után',ex:'la meilleure offre que nous ayons reçue',ch:[39]},
+  {en:'Building an argument: d’une part, certes … mais, en outre',hu:'Érvelés felépítése: d’une part, certes … mais, en outre',ex:'Certes, c’est cher, mais c’est solide.',ch:[38]},
+  {en:'Verbs with à or de for work: postuler à, se charger de',hu:'Munkához kellő igék à vagy de vonzattal: postuler à, se charger de',ex:'Je me charge de prévenir le client.',ch:[31,32,33,34,35,36,37,38,39]}]}]},
 
 {level:'C1',name:{en:'Advanced',hu:'Felsőfok'},
  can:{en:'Express yourself fluently and precisely, adapt your style, understand implicit meaning.',hu:'Folyékonyan és pontosan fogalmazni, a stílust a helyzethez igazítani, a rejtett jelentést is érteni.'},
@@ -114,9 +117,11 @@ window.GRAMMAR_LEVELS = [
   {en:'The imperfect subjunctive (to recognise)',hu:'Kötőmód imperfektje (felismeréshez)',ex:'Il fallait qu’il vînt.',ch:[48]},
   {en:'The conditional of reported fact in news',hu:'Feltételes mód a sajtóban (nem megerősített hír)',ex:'Le ministre aurait démissionné.',ch:[42]}]},
  {title:{en:'Style and precision',hu:'Stílus és pontosság'},items:[
-  {en:'Inversion in formal questions and after peut-être, aussi',hu:'Inverzió formális kérdésben és a peut-être, aussi után',ex:'Peut-être viendra-t-il.',ch:[43]},
+  {en:'Inversion in formal questions and after peut-être, aussi',hu:'Inverzió formális kérdésben és a peut-être, aussi után',ex:'Peut-être viendra-t-il.',ch:[48]},
   {en:'Emphasis: c’est … qui, ce que … c’est',hu:'Kiemelés: c’est … qui, ce que … c’est',ex:'Ce qui me plaît, c’est sa franchise.',ch:[44]},
-  {en:'Fine linking: néanmoins, en revanche, quoique, d’autant plus que',hu:'Árnyalt kapcsolás: néanmoins, en revanche, quoique, d’autant plus que',ex:'Il est fatigué, d’autant plus qu’il a mal dormi.',ch:[47]},
-  {en:'Agreement of the past participle with avoir',hu:'A múlt idejű igenév egyeztetése avoir mellett',ex:'Les lettres qu’il a écrites',ch:[46]},
-  {en:'Registers: familiar, standard, formal',hu:'Nyelvi regiszterek: bizalmas, köznyelvi, választékos',ex:'T’as vu ? / As-tu vu ?',ch:[45]}]}]}
+  {en:'Fine linking: néanmoins, en revanche, quoique, d’autant plus que',hu:'Árnyalt kapcsolás: néanmoins, en revanche, quoique, d’autant plus que',ex:'Il est fatigué, d’autant plus qu’il a mal dormi.',ch:[43,46]},
+  {en:'Agreement of the past participle with avoir',hu:'A múlt idejű igenév egyeztetése avoir mellett',ex:'Les lettres qu’il a écrites',ch:[47]},
+  {en:'Registers: familiar, standard, formal',hu:'Nyelvi regiszterek: bizalmas, köznyelvi, választékos',ex:'T’as vu ? / As-tu vu ?',ch:[45]},
+  {en:'Idioms and rephrasing',hu:'Szólások és átfogalmazás',ex:'Le projet est tombé à l’eau.',ch:[49]},
+  {en:'Verb and noun that belong together: mettre en œuvre, faire valoir',hu:'Összetartozó ige és főnév: mettre en œuvre, faire valoir',ex:'Nous avons tiré les leçons de cet échec.',ch:[41,42,43,44,45,46,47,48,49]}]}]}
 ];
