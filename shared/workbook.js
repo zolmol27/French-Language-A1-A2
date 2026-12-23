@@ -72,7 +72,7 @@ let L = LS.get('lang') === 'hu' ? 'hu' : 'en';
 
 const HU = {
   'Story': 'Történet', 'Grammar': 'Nyelvtan', 'Words': 'Szavak', 'Games': 'Játékok', 'Gaps': 'Pótlás', 'Build': 'Építés', 'Translate': 'Fordítás', 'Crossword': 'Rejtvény', 'Write': 'Írás',
-  '{n}, {a} of {b} done': '{n}: {a}/{b} kész', '{a} of {b} right': '{a}/{b} helyes', '{a} of {b} words used': '{a}/{b} szó felhasználva', '{a} of {b} solved': '{a}/{b} megfejtve',
+  '{n}, {a} of {b} done': '{n}: {a}/{b} kész', '{a} of {b} right': '{a}/{b} helyes', '{a} of {b} words used': '{a}/{b} szó felhasználva', '{a} of {b} solved': '{a}/{b} megfejtve', '{a} of {b} rounds done': '{a}/{b} kör kész',
   'Back to the roadmap': 'Vissza a térképhez', 'Chapter {n}, level {l}': '{n}. fejezet, {l} szint', 'Challenge and review': 'Kihívás és ismétlés',
   'Next chapter': 'Következő fejezet', 'Translations in': 'Fordítás nyelve', 'Exercises': 'Feladatok',
   'Hover over a word to see it in English. On a phone or iPad, tap it.': 'Vidd az egeret egy szóra, és megjelenik magyarul. Telefonon vagy iPaden koppints rá.',
@@ -258,7 +258,7 @@ function progress() {
     $('#t-' + k + ' span').textContent = t(name);
     $('#t-' + k).setAttribute('aria-label', t('{n}, {a} of {b} done', { n: t(name), a, b }));
     const s = $('#p-' + k + ' .score');
-    if (s) s.textContent = t(k === 'write' ? '{a} of {b} words used' : k === 'crossword' ? '{a} of {b} solved' : '{a} of {b} right', { a, b });
+    if (s) s.textContent = t(k === 'write' ? '{a} of {b} words used' : k === 'crossword' ? '{a} of {b} solved' : k === 'talk' ? '{a} of {b} rounds done' : '{a} of {b} right', { a, b });
   }
   $$('[data-redo]').forEach(b => {
     const n = b.dataset.redo.split(',').reduce((n, k) => n + Object.values(P[k]).filter(x => x && x.m).length, 0);
