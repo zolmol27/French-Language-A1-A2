@@ -36,6 +36,15 @@
    ========================================================================== */
 (function () {
 'use strict';
+// A page kept by the browser from an earlier version loads no theme.js, or an old one: fetch the page again, once
+if (!FR.theme || !FR.theme.html) {
+  let tried = true; try { tried = sessionStorage.getItem('frA:fresh'); sessionStorage.setItem('frA:fresh', '1'); } catch (e) { /* private mode */ }
+  if (!tried && window.fetch) {
+    window.Workbook = { chapter() {} };
+    const again = () => location.reload(); fetch(location.href.split('#')[0], { cache: 'reload' }).then(again, again); return;
+  }
+  FR.theme = { html: () => '' };
+}
 
 /* ---------- 1. Helpers ---------- */
 
@@ -229,7 +238,7 @@ function banner(msg, list) {
 function frame() {
   document.body.innerHTML = `
 <header><div class="wrap"><div class="top"><div><a class="crumb" href="../index.html" data-t="Back to the roadmap"></a><h1 id="title" lang="fr"></h1></div>
-  <div class="acts2"><div class="langs" id="langs" role="group" data-ta="Translations in"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hu" lang="hu">Magyar</button></div>${FR.theme.button(L)}<button type="button" id="next" data-t="Next chapter" hidden></button></div></div>
+  <div class="acts2"><div id="theme"></div><div class="langs" id="langs" role="group" data-ta="Translations in"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hu" lang="hu">Magyar</button></div><button type="button" id="next" data-t="Next chapter" hidden></button></div></div>
   <p class="sub" id="sub"></p></div>
   <div class="wrap line"><div class="rope" role="tablist" id="rope" data-ta="Exercises" style="--n:${TABS.length}"></div></div></header>
 <main class="wrap" id="main">
@@ -282,7 +291,7 @@ function go(k) {
 
 /** Fixed wording on the page (marked data-t / data-ta) in the chosen language. */
 function statics() {
-  document.documentElement.lang = L; FR.theme.draw(L);
+  document.documentElement.lang = L; $('#theme').innerHTML = FR.theme.html(L);
   for (const e of $$('[data-t]')) e.textContent = t(e.dataset.t);
   for (const e of $$('[data-ta]')) e.setAttribute('aria-label', t(e.dataset.ta));
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === L));
@@ -958,6 +967,7 @@ function events() {
     const ch = bare(e.target.value).toUpperCase().replace(/[^A-Z]/g, '').slice(-1), id = c.dataset.c;
     e.target.value = ch; c.classList.remove('bad');
     if (ch) P.cw.l[id] = ch; else delete P.cw.l[id];
+    if (!cur || cur.id !== id) sel(CW.cells[id].in[0], id, false);   // a letter can arrive before a word was chosen
     cwDone(); save();
     if (ch) step(1);
   });
@@ -1040,7 +1050,7 @@ addEventListener('error', e => { if (S && FR.ownError(e)) banner(t('Something we
 /** Shows "Next chapter" if chNN+1.js is in the chapters folder. */
 function findNext() {
   const id = 'ch' + pad(S.n + 1), s = document.createElement('script');
-  s.src = id + '.js';
+  s.src = id + '.js?v=' + FR.VERSION;
   s.onload = () => { if (known[id]) { const b = $('#next'); b.hidden = false; b.onclick = () => { location.href = id + '.html'; }; } };
   s.onerror = () => s.remove();
   document.head.appendChild(s);

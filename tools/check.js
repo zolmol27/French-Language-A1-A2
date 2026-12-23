@@ -2,6 +2,7 @@
    Content check for a chapter file. Run it after writing or changing one:
 
        node tools/check.js chapters/ch02.js        one chapter
+       node tools/check.js ch02 ch03               several
        node tools/check.js all                     every chapter in the folder
 
    It checks the data against the rules in shared/prompts.js: completeness in
@@ -32,7 +33,7 @@ const { norm, matchWord, answers } = FR.answers;
 const core = w => w.fr.replace(/^(la|le|les|un|une|des) |^l'/i, '');
 const words = s => s.split(/\s+/).filter(x => /[\p{L}\d]/u.test(x)).length;
 const used = (V, word, text) => matchWord(V.find(v => norm(v.fr) === norm(word)), word, text);
-const { page } = require('./pages.js');
+const { page, indexIsCurrent } = require('./pages.js');
 
 function checkChapter(file) {
   const C = load(file), problems = [], warn = m => problems.push(m);
@@ -245,13 +246,14 @@ function checkChapter(file) {
 }
 
 /* ---------- run ---------- */
-const arg = process.argv[2];
-if (!arg) { console.log('Usage: node tools/check.js chapters/chNN.js   or   node tools/check.js all'); process.exit(1); }
-const files = arg === 'all' ? chapterFiles() : [path.resolve(arg)];
+const args = process.argv.slice(2);
+if (!args.length) { console.log('Usage: node tools/check.js chapters/chNN.js   or   node tools/check.js all'); process.exit(1); }
+const files = args[0] === 'all' ? chapterFiles() : args.map(a => /^ch\d\d$/.test(a) ? path.join(ROOT, 'chapters', a + '.js') : path.resolve(a));
 let bad = 0;
 for (const f of files) {
   const p = checkChapter(f), name = path.basename(f);
   if (p.length) { bad++; console.log(`${name}: ${p.length} problem(s)\n` + p.map(x => '  - ' + x).join('\n')); }
   else console.log(`${name}: OK`);
 }
+if (!indexIsCurrent()) { bad++; console.log('index.html: asks for the files of another version: run  node tools/pages.js'); }
 process.exit(bad ? 1 : 0);

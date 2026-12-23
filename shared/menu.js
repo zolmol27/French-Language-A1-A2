@@ -15,6 +15,14 @@
    ========================================================================== */
 (function(){
 'use strict';
+// A page kept by the browser from an earlier version loads no theme.js, or an old one: fetch the page again, once
+if (!FR.theme || !FR.theme.html) {
+  let tried = true; try { tried = sessionStorage.getItem('frA:fresh'); sessionStorage.setItem('frA:fresh', '1'); } catch (e) { /* private mode */ }
+  if (!tried && window.fetch) {
+    const again = () => location.reload(); fetch(location.href.split('#')[0], { cache: 'reload' }).then(again, again); return;
+  }
+  FR.theme = { html: () => '' };
+}
 const {$,$$,esc,store:LS}=FR;
 const typo=s=>String(s).replace(/'/g,'’');
 let L=LS.get('lang')==='hu'?'hu':'en';
@@ -56,7 +64,7 @@ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 // Each chapter file calls Workbook.chapter(); on this page that only registers it
 window.Workbook={chapter(c){built[c.id]=c}};
 let pending=R.length;
-R.forEach(c=>{const s=document.createElement('script');s.src='chapters/'+c.id+'.js';
+R.forEach(c=>{const s=document.createElement('script');s.src='chapters/'+c.id+'.js?v='+FR.VERSION;
   s.onload=s.onerror=()=>{s.remove();if(--pending===0)draw()};document.head.appendChild(s)});
 
 const sum=c=>LS.get('s:'+c.id+':'+L);                 // saved by the chapter page
@@ -101,7 +109,7 @@ function draw(){
   $('#app').innerHTML=`
 <header class="hero"><div class="wrap"><div class="top">
   <div><h1 lang="fr">Mon voyage en français</h1><p class="sub">${t('A French roadmap from A1 to C1: ten stories per level, each with its grammar, games and exercises. The last chapter of each level brings the whole level back with harder tasks.')}</p></div>
-  <div class="acts2"><div class="langs" role="group" aria-label="${t('Translations in')}"><button type="button" data-lang="en" lang="en" aria-pressed="${L==='en'}">English</button><button type="button" data-lang="hu" lang="hu" aria-pressed="${L==='hu'}">Magyar</button></div>${FR.theme.button(L)}</div></div>
+  <div class="acts2">${FR.theme.html(L)}<div class="langs" role="group" aria-label="${t('Translations in')}"><button type="button" data-lang="en" lang="en" aria-pressed="${L==='en'}">English</button><button type="button" data-lang="hu" lang="hu" aria-pressed="${L==='hu'}">Magyar</button></div></div></div>
   <div class="stats"><p><b>${ready.length}/${R.length}</b> ${t('chapters ready')}</p><p><b>${done}%</b> ${t('done in the ready chapters')}</p>
   ${last?`<a class="btn big" href="chapters/${last.id}.html">${t(pct(last)?'Continue with chapter {n}':'Start with chapter 1',{n:last.n})}</a>`:''}</div></div></header>
 <nav class="wrap views" role="tablist" aria-label="${t('Views')}">${VIEWS.map(([k,n])=>`<button type="button" role="tab" data-view="${k}" aria-selected="${view===k}">${t(n)}</button>`).join('')}</nav>

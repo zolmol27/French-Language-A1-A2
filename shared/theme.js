@@ -1,42 +1,46 @@
 /* ==========================================================================
-   Day and night: FR.theme. Without a choice the page follows the device; the
-   button in the header switches, and the choice is kept for every page.
+   Day and night: FR.theme. The colours are in workbook.css, section 1.
+   The same switch as in the German workbook: a sun and a moon side by side.
 
-     FR.theme.night()        is the page dark now?
-     FR.theme.button(lang)   HTML of the button, 'en' or 'hu'
-   The colours are in workbook.css, section 1 (data-theme on <html>).
-   This file is loaded in <head>, so a page never flashes in the other colours.
+   Without a choice the page follows the device. The switch in the header
+   overrules it, on every page and until it is changed. Choosing what the device
+   shows anyway forgets the choice: then the page follows the device again.
+
+   This file and core.js stand in the <head>, so a page opened at night is
+   never yellow for a moment.
+
+     FR.theme.now()           'light' or 'dark'
+     FR.theme.set(theme)      choose one
+     FR.theme.html(language)  the switch, to put into a page
    ========================================================================== */
 FR.theme = (function () {
 'use strict';
-const root = document.documentElement, device = matchMedia('(prefers-color-scheme: dark)');
-const TEXT = { en: { day: 'Day', night: 'Night', to: 'Switch to' }, hu: { day: 'Nappali', night: 'Éjszakai', to: 'Váltás erre:' } };
-const ICON = {
-  day: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
-  night: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>'
+const root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)');
+const NAMES = { en: ['Day', 'Night', 'Day or night'], hu: ['Nappal', 'Éjszaka', 'Nappal vagy éjszaka'] };
+const ICONS = {
+  light: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  dark: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'
 };
-const choice = () => { const c = FR.store.get('theme'); return c === 'dark' || c === 'light' ? c : ''; };
-const night = () => (choice() || (device.matches ? 'dark' : 'light')) === 'dark';
-function apply() { if (choice()) root.dataset.theme = choice(); else delete root.dataset.theme; }
+const device = () => night.matches ? 'dark' : 'light';
+const now = () => root.dataset.theme || device();
 
-/** The button names what a press switches to. */
-function inside(lang) {
-  const to = night() ? 'day' : 'night', w = TEXT[lang] || TEXT.en;
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ICON[to]}</svg><span class="sr">${w.to} </span><span>${w[to]}</span>`;
+/** Puts the saved choice on the page and presses the right button. */
+function apply() {
+  const saved = FR.store.get('theme');
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved; else delete root.dataset.theme;
+  FR.$$('[data-set-theme]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setTheme === now()));
 }
-const button = lang => `<button type="button" class="alt themeBtn" data-theme-switch lang="${lang}">${inside(lang)}</button>`;
-/** Draws the button again, after a switch or in the other language. */
-function draw(lang) {
-  document.querySelectorAll('[data-theme-switch]').forEach(b => { if (lang) b.lang = lang; b.innerHTML = inside(b.lang); });
+function set(theme) { FR.store.set('theme', theme === device() ? null : theme); apply(); }
+function html(language) {
+  const [day, dark, both] = NAMES[language] || NAMES.en;
+  const button = (theme, name) => `<button type="button" data-set-theme="${theme}" aria-label="${name}" title="${name}" aria-pressed="${now() === theme}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[theme]}</svg></button>`;
+  return `<div class="langs themes" role="group" aria-label="${both}">${button('light', day)}${button('dark', dark)}</div>`;
 }
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-theme-switch]')) return;
-  FR.store.set('theme', night() ? 'light' : 'dark'); apply(); draw();
-});
-// The device switches by itself in the evening; another tab of the site may switch too
-if (device.addEventListener) device.addEventListener('change', () => draw());
-addEventListener('storage', e => { if (e.key === 'frA:theme') { apply(); draw(); } });
-addEventListener('pageshow', e => { if (e.persisted) { apply(); draw(); } });
+
 apply();
-return { night, button, draw };
+document.addEventListener('click', e => { const b = e.target.closest('[data-set-theme]'); if (b) set(b.dataset.setTheme); });
+if (night.addEventListener) night.addEventListener('change', apply); else night.addListener(apply);   // older iPads
+addEventListener('storage', apply);     // chosen in another tab
+addEventListener('pageshow', e => { if (e.persisted) apply(); });   // chosen on the page we come back from
+return { now, set, html, button: html, draw() {} };   // button, draw: for scripts of version 6.0 that a browser still keeps
 })();

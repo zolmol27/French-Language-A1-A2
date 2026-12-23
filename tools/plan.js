@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 global.window = {};
 const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-for (const [, file] of page.matchAll(/src="(shared\/(?:levels|syllabus|roadmap|grammar_levels|plan_\w+)\.js)"/g)) {
+for (const [, file] of page.matchAll(/src="(shared\/(?:levels|syllabus|roadmap|grammar_levels|plan_\w+)\.js)(?:\?[^"]*)?"/g)) {
   (0, eval)(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 }
 module.exports = global.window;

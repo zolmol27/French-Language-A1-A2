@@ -3,109 +3,43 @@ Speech test: presses Speak in chapter 1 with fake recognisers that behave like
 real browsers, on eight kinds of device, on good days and bad days. It tests
 shared/mic.js, recorder.js, speaking.js, speech_check.js, net.js and log.js.
 
-    python3 tools/speech_test.py        add --chrome /path/to/chrome if needed
+    python3 tools/speech_test.py        every case
     python3 tools/speech_test.py ipad   only the cases with "ipad" in their name
 
-Exit code 0 means every case passed. The fakes copy what real devices are known
-or reported to do, but they can't prove that a real one works: the microphone
-test on the roadmap page does that, on the device itself.
+The devices and the options of the command line are in tools/testkit.py, the
+pretend recogniser and voice in tools/fake_speech.js. They copy what real devices
+are known or reported to do, but they can't prove that a real one works: the
+microphone test on the roadmap page does that, on the device itself.
 """
-import asyncio, json, os, sys
-from browser_test import ROOT, URL, find_chrome
+import json, os
+from testkit import DEVICES, FAST, ROOT, SOUND, Page, Suite
 
-# The devices: user agent, touch points, and how their recogniser misbehaves
-KIT = 'AppleWebKit/605.1.15 (KHTML, like Gecko) '
-BLINK = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 '
-MAC, WIN, DROID = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ', 'Mozilla/5.0 (Linux; Android 16; K) '
-APPLE = ['deafAfterSound', 'abortsOnStop']
-DEVICES = {
-    'ipad-safari': (MAC + KIT + 'Version/27.2 Safari/605.1.15', 5, APPLE + ['noContinuous', 'repeats']),
-    'ipad-chrome': ('Mozilla/5.0 (iPad; CPU OS 27_2_1 like Mac OS X) ' + KIT + 'CriOS/160.0.8195.43 Mobile/15E148 Safari/604.1', 5, APPLE + ['noContinuous', 'noEnd']),
-    'iphone': ('Mozilla/5.0 (iPhone; CPU iPhone OS 27_2 like Mac OS X) ' + KIT + 'Version/27.2 Mobile/15E148 Safari/604.1', 5, APPLE + ['repeats', 'noEnd']),
-    'mac-safari': (MAC + KIT + 'Version/27.2 Safari/605.1.15', 0, APPLE),
-    'mac-chrome': (MAC + BLINK + 'Safari/537.36', 0, []),
-    'windows-edge': (WIN + BLINK + 'Safari/537.36 Edg/160.0.0.0', 0, []),
-    'android-chrome': (DROID + BLINK + 'Mobile Safari/537.36', 5, ['repeats', 'short']),
-    'samsung': (DROID + 'AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36', 5, ['repeats', 'short']),
-}
-# QUIRKS  deafAfterSound: no events at all once the page has read aloud (until a new recogniser is made)
-#         noContinuous: never any words in continuous mode; noOnce: never any in the other mode
-#         abortsOnStop: stop() before any word gives the error "aborted"
-#         noEnd: never reports an end after abort(); short: ends after 0.5 s of silence
-#         repeats: every result repeats the words before it
-# PLAN    what happens at each start(): 'ok' (or nothing) says the next text of SAY; 'think' is silence;
-#         'refuse' (a person closes the question), 'flake' (an instant refusal), 'slow' (a slow Allow),
-#         'flop' (ends at once), 'empty' (a result without words), 'never' (start() does nothing),
-#         or an error code of the browser: 'network', 'audio-capture', 'language-not-supported' ...
-FAKE = '''(()=>{const LIST=a=>{const o={length:a.length,item:i=>a[i]};a.forEach((x,i)=>{o[i]=x});return o};   /* not iterable */
-Object.assign(window,{PLAN:[],SAY:[],MADE:0,STARTS:0,LIVE:0,PEAK:0,SPOKE:0,QUIRKS:__QUIRKS__,STORED:'prompt'});
-Object.defineProperty(navigator,'maxTouchPoints',{get:()=>__TOUCH__});
-navigator.permissions.query=async()=>({state:STORED});
-const is=q=>QUIRKS.includes(q);
-class SR{constructor(){MADE++;this.born=SPOKE;this.busy=false;SR.last=this}
- at(ms,f){this.timers.push(setTimeout(()=>{if(this.busy)f()},ms))}
- fire(name,e){if(this['on'+name])this['on'+name](e||{})}
- end(report=true){if(!this.busy)return;this.busy=false;LIVE--;this.timers.forEach(clearTimeout);if(report)setTimeout(()=>this.fire('end'),10)}
- fail(code){this.fire('error',{error:code,message:'fake '+code});this.end()}
- start(){if(this.busy)throw new DOMException('already started','InvalidStateError');
-  this.busy=true;this.timers=[];STARTS++;LIVE++;PEAK=Math.max(PEAK,LIVE);this.said='';
-  const how=PLAN.shift()||'ok';
-  if(how==='never'||is('deafAfterSound')&&this.born!==SPOKE&&how==='ok')return how==='never'?0:this.at(20,()=>{this.fire('start');this.fire('audiostart')});
-  if(how==='refuse')return this.at(500,()=>this.fail('not-allowed'));
-  if(how==='flake')return this.at(20,()=>this.fail('not-allowed'));
-  if(how==='flop')return this.at(10,()=>{this.fire('start');this.end()});
-  if(/-|^network$|^aborted$/.test(how)&&how!=='no-speech'){if(how==='language-not-supported'&&this.lang==='fr')return this.talk();return this.at(40,()=>this.fail(how))}
-  this.at(how==='slow'?1200:20,()=>{this.fire('start');this.fire('audiostart');
-   if(how==='no-speech')return this.at(60,()=>this.fail('no-speech'));
-   if(how==='empty')return this.fire('result',{results:LIST([LIST([{transcript:''}])])});
-   if(how==='think'||how==='slow'&&!SAY.length)return is('short')&&this.at(500,()=>this.end());
-   this.talk()})}
- talk(){if(this.continuous?is('noContinuous'):is('noOnce'))return;const words=(SAY.shift()||'').split(' ').filter(Boolean);let parts=[];
-  words.forEach((w,i)=>this.at(30+i*15,()=>{this.fire('speechstart');parts=is('repeats')?[...parts,words.slice(0,i+1).join(' ')]:[words.slice(0,i+1).join(' ')];
-   this.fire('result',{results:LIST(parts.map(x=>LIST([{transcript:x}])))});if(i===words.length-1&&!this.continuous)this.at(60,()=>this.end())}))}
- stop(){if(!this.busy)return;if(is('abortsOnStop')&&!this.said)return this.fail('aborted');this.end()}
- abort(){this.end(!is('noEnd'))}}
-window.SpeechRecognition=window.webkitSpeechRecognition=SR;
-window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}};
-Object.defineProperty(window,'speechSynthesis',{value:{speaking:false,getVoices:()=>[{name:'A',lang:'fr-FR'}],
- speak(u){SPOKE++;this.speaking=true;this.u=u;setTimeout(()=>{if(this.u===u){this.speaking=false;SPOKE++;u.onend&&u.onend()}},120)},cancel(){this.speaking=false;const u=this.u;this.u=null;if(u&&u.onerror)setTimeout(()=>u.onerror({error:'canceled'}),5)}}})})();'''
-SOUND = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--no-proxy-server']   # a microphone that beeps
-FAST = 'Object.assign(FR.mic.LIMITS,{last:200,late:350,settle:100,calm:80,pause:60,soon:300,begin:900,unheard:250,renew:900});'
 SILENT = "navigator.mediaDevices.getUserMedia=async()=>{const c=new AudioContext(),d=c.createMediaStreamDestination();return d.stream};"
 NO_SR = 'window.SpeechRecognition=window.webkitSpeechRecognition=undefined;'
-TESTS = []
 
 
-def case(name, device='mac-chrome', setup='', plan=None, page='chapters/ch01.html#translate', fast=FAST):
-    def add(f):
-        TESTS.append((name, device, setup, plan or [], page, fast, f))
-        return f
-    return add
-
-
-class P:
-    """One page with the fakes, and short ways to use it."""
-    def __init__(self, pg): self.pg, self.bad = pg, []
-    async def js(self, code): return await self.pg.evaluate(code)
-    async def wait(self, s): await self.pg.wait_for_timeout(int(s * 1000))
+class P(Page):
+    """A page with a pretend device, and short ways to speak to it."""
     async def said(self, i): return await self.js(f"Workbook._test.state().S.translate[{i}].fr.replace(/[.!?,]/g,'').replace(/ +/g,' ').trim()")
     async def say(self, *texts): await self.js(f'window.SAY={json.dumps(texts)}')
     async def press(self, i=0): await self.pg.click(f'[data-mic="translate-{i}"]')
     async def msg(self, i=0): return await self.pg.inner_text(f'[data-row="translate-{i}"] .msg')
     async def right(self, i=0): return await self.pg.get_attribute(f'[data-row="translate-{i}"]', 'class') == 'ok'
     async def busy(self): return await self.js('Workbook._test.state().rec')
-    async def log(self): return await self.js('FR.log.text()')
-    def check(self, ok, text):
-        if not ok: self.bad.append(text)
-    async def until(self, code, text, s=4):
-        try: await self.pg.wait_for_function(code, timeout=s * 1000)
-        except Exception: self.bad.append(f'{text} (message: "{await self.msg() if await self.pg.locator("[data-mic]").count() else ""}")')
+    async def until(self, code, text, s=4): await super().until(code, f'{text} (message: "{await self.msg() if await self.pg.locator("[data-mic]").count() else ""}")', s)
     async def ok(self, i=0, s=4): await self.until(f"document.querySelector('[data-row=\"translate-{i}\"]').className==='ok'", f'sentence {i + 1} was not accepted', s)
     async def told(self, part, i=0, s=4):
         await self.until(f"document.querySelector('[data-row=\"translate-{i}\"] .msg').textContent.includes({json.dumps(part)})", f'the message does not say "{part}"', s)
         self.check(await self.pg.is_visible(f'[data-mic="translate-{i}"]'), 'the button is gone')
     async def speak(self, i=0, s=4):
         await self.say(await self.said(i)); await self.press(i); await self.ok(i, s)
+
+
+async def setup(p): await p.js(p.options['fast'] + f";PLAN={json.dumps(p.options['plan'])};0")
+suite = Suite('speech', page=P, setup=setup, args=SOUND, at_once=6)
+
+def case(name, device='mac-chrome', setup='', plan=None, page='chapters/ch01.html#translate', fast=FAST):
+    return suite.case(name, device=device, init=setup, plan=plan or [], start=page, fast=fast)
 
 
 # ---------- every device, with its own quirks ----------
@@ -372,38 +306,4 @@ async def _(p):
     p.check(await p.pg.locator('#banner').count(), "the banner does not show for the site's own error")
 
 
-async def main():
-    from playwright.async_api import async_playwright
-    words = [a for i, a in enumerate(sys.argv[1:]) if a != '--chrome' and sys.argv[i] != '--chrome']
-    tests = [x for x in TESTS if all(w.lower() in x[0].lower() for w in words)]
-    fails, gate = 0, asyncio.Semaphore(6)
-    async with async_playwright() as pw:
-        chrome = find_chrome(sys.argv)
-        browser = await (pw.chromium.launch(executable_path=chrome, args=['--no-sandbox'] + SOUND) if chrome else pw.chromium.launch(args=SOUND))
-
-        async def one(name, device, setup, plan, page, fast, steps):
-            nonlocal fails
-            async with gate:
-                ua, touch, quirks = DEVICES[device]
-                ctx = await browser.new_context(user_agent=ua)
-                await ctx.add_init_script(FAKE.replace('__QUIRKS__', json.dumps(quirks)).replace('__TOUCH__', str(touch)) + setup)
-                pg = await ctx.new_page(); errors = []
-                pg.on('pageerror', lambda e: errors.append(str(e)))
-                p = P(pg)
-                try:
-                    await pg.goto(URL + page); await pg.wait_for_function('window.FR&&document.querySelector("[data-mic],.sc h2")')
-                    await p.js(fast + f';PLAN={json.dumps(plan)};0')
-                    await steps(p)
-                except Exception as e: p.bad.append(str(e).split('\n')[0])
-                p.bad += [f'script error: {e}' for e in errors]
-                if p.bad: fails += 1
-                print(f'{name}: ' + ('OK' if not p.bad else '; '.join(p.bad)), flush=True)
-                if p.bad and '--log' in sys.argv: print(await p.log())
-                await ctx.close()
-        await asyncio.gather(*[one(*x) for x in tests])
-        await browser.close()
-    print(f'{len(tests) - fails} of {len(tests)} cases passed')
-    sys.exit(1 if fails or not tests else 0)
-
-if __name__ == '__main__':
-    asyncio.run(main())
+if __name__ == '__main__': suite.main()
