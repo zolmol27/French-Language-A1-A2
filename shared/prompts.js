@@ -113,10 +113,10 @@ WHO IT IS FOR
 - We study by translating from English or Hungarian into French.
 
 WHAT I'M ATTACHING
-- The project folder as a zip. Read README.md, shared/levels.js, ${PLAN[c.level] || 'shared/roadmap.js and shared/syllabus.js'}, chapters/ch01.js (the reference for the format and the quality)${c.level === 'A1' ? '' : ', chapters/ch11.js (the reference for the Listening tab)'}, tools/check.js and tools/browser_test.py first. If the zip is missing, ask me for it before you start.
+- The project folder as a zip. Read README.md, shared/levels.js, ${PLAN[c.level] || 'shared/roadmap.js and shared/syllabus.js'}, chapters/ch01.js (the reference for the format and the quality)${c.level === 'A1' ? '' : ', chapters/ch11.js (the reference for the Listening tab)'}${/^(B2|C1)$/.test(c.level) ? ', chapters/ch46.js (the reference for the fields phrases, choose, connect and talk, which every B2 and C1 chapter needs)' : ''}, tools/check.js and tools/browser_test.py first. If the zip is missing, ask me for it before you start.
 
 THIS CHAPTER
-- Files to make: chapters/ch${pad}.js (the content) and chapters/ch${pad}.html (a copy of ch01.html with the title and the last script line changed).
+- Files to make: chapters/ch${pad}.js (the content) and chapters/ch${pad}.html (run node tools/pages.js to write it).
 - Chapter ${n}, level ${c.level}${c.review ? ', challenge and review' : ''}: "${c.title}" (${c.titles.en}; ${c.titles.hu})
 - Story language: ${lv.story}${lv.exam ? `
 - Listening: like the listening paper of the ${lv.exam}, ${lv.words[0]} to ${lv.words[1]} words per document` : ''}

@@ -1,8 +1,8 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 5.0 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 6.0 · [What changed in each version](CHANGELOG.md)
 
-A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 30 (A1, A2 and B1) are ready to study; chapters 31 to 50 (B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything works offline except speaking your answers, which needs the internet. There is no account and no server.
+A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 46 are ready to study: A1, A2, B1 and B2 are complete, and C1 goes up to chapter 46. Chapters 47 to 50 are planned. B2 and C1 are built around work: interviews, projects, meetings, negotiations and formal writing. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything works offline except speaking your answers, which needs the internet. There is no account and no server.
 
 ## Start
 
@@ -13,8 +13,8 @@ Open the web address above, or `index.html` in this folder. The roadmap shows fi
 | **A1**, beginner | 1 to 10 | ready |
 | **A2**, elementary | 11 to 20 | ready |
 | **B1**, intermediate | 21 to 30 | ready |
-| **B2**, upper intermediate | 31 to 40 | planned |
-| **C1**, advanced | 41 to 50 | planned |
+| **B2**, upper intermediate | 31 to 40 | ready |
+| **C1**, advanced | 41 to 50 | 41 to 46 ready, 47 to 50 planned |
 
 A planned station already has its title, theme, grammar and story idea, and a button that writes the prompt to build it.
 
@@ -61,6 +61,9 @@ shared/
   workbook.css        the look of all pages
   roadmap.css         the look of the roadmap
   menu.js             the roadmap page: finds the chapters, shows progress
+  answers.js          compares an answer with the right one, and finds a word in a text
+  theme.js            the day and night button
+  talk.js             the Talk tab: speaking freely, with steps, words and a model
   prompts.js          writes the prompt that builds a chapter, with its QA steps
   fonts.css           the fonts, built in so nothing is downloaded
 tools/
@@ -68,6 +71,8 @@ tools/
   browser_test.py     plays every chapter in a real browser
   speech_test.py      tests speaking with eight simulated devices on bad days
   speech_unit_test.js tests the speech modules that need no browser
+  answers_test.js     tests the answer checking and word matching
+  pages.js            writes the page (chNN.html) of every chapter
   coverage.js         checks that the plan is complete and covers the whole syllabus
   plan.js             loads the plan for check.js and coverage.js
   serve.js            a local web server that also writes the problem log to a file
@@ -127,6 +132,8 @@ node tools/serve.js
 
 Then open http://localhost:8000. Each problem is printed in that window and added to `logs/YYYY-MM-DD.log`. The `logs/` folder is in `.gitignore`, so it never goes to git.
 
+Each line carries `v`, the version it was written by. The summary above the log on the roadmap page shows only the problems of the version you use now, says in words what each one means, and marks a speaking problem as solved once speaking has worked again. Lines from earlier versions and notes are counted separately.
+
 | Event | Meaning |
 |---|---|
 | `mic-error` | The browser reported a problem: `error` is its code, `ms` how long after the press, `on` whether it was already listening, `permission` what the browser has stored about the microphone |
@@ -134,6 +141,7 @@ Then open http://localhost:8000. Each problem is printed in that window and adde
 | `mic-replaced` | The recogniser was replaced by a new one; `why` gives the reason |
 | `speech-check` | The result of the microphone test: device, browser, and which of the four steps worked |
 | `recorder-error` | Recording yourself or playing it back failed: `error` says how, `level` is the loudest sound (0 to 1), `parts` how many pieces of sound arrived |
+| `recorder-backup` | The browser's recorder gave no sound, so the page used the raw sound instead. The recording worked: this is a note, not a problem |
 | `voice-error` | Reading aloud failed |
 | `script-error` | An error in the page's code, with its file and line |
 | `outside-error` | An error from outside the site, usually a browser extension; the page ignores it |
@@ -164,6 +172,7 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 | `python3 tools/browser_test.py all` | No script errors; both languages; each printed story page fills one A4 sheet without spilling over; the answer checker and word matching rules; every tab played to full marks; iPad speech (a recogniser that never fires its end event); a phone screen with no overflow; the roadmap shows the chapter. Screenshots and PDFs go to `tools/out/` |
 | `python3 tools/speech_test.py` | Speaking on eight simulated devices (iPad, iPhone, Mac, Windows, Android), on good and bad days: a recogniser that goes deaf after sound, gives no words, repeats words, never ends or gets stuck; a refused question, silence, long thinking, no internet; the recorder and the microphone test; the log never contains what was said |
 | `node tools/speech_unit_test.js` | The parts of the speech code that need no browser: joining words, recognising the device, every message in both languages |
+| `node tools/answers_test.js` | Which forms of a word or phrase count as used in a text |
 | `node tools/coverage.js` | The plan has 50 complete chapters in both languages; every grammar point, word topic and can-do goal of A1 to C1 is covered by at least one chapter |
 
 ## The tabs in each chapter
@@ -178,6 +187,9 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 | Build | Tap the words of a sentence into the right order |
 | Translate | Translate sentences by typing, speaking, or recording yourself |
 | Listening (from A2) | Exam practice like the DELF: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
+| Phrases (B2 and C1) | Twelve ready-to-use sentences for work, to hear, say and test |
+| Connect (B2 and C1) | Choose the right linking word, then join two ideas into one sentence |
+| Talk (B2 and C1) | Speak freely about a work situation, with four steps, words to use and a model |
 | Crossword | French words, English or Hungarian clues |
 | Write | Short writing tasks with six words to use, which turn green as you use them, and an example answer |
 
@@ -193,5 +205,6 @@ Answer checking ignores capitals, punctuation and apostrophe style. Missing acce
 - `dialogues`, `sort`, `spot` and `truefalse`: the games. The memory game uses the chapter's words by itself.
 - `pairs`, `gaps`, `build`, `translate`, `fromStory` and `write`: the exercises. A gap is `___` with its answer in `a`. In `ok`, `[a/b]` means either and `(a)` means optional.
 - `listening` and `dictation` (A2 chapters and up): documents with speaker lines and multiple-choice questions, and sentences to write from dictation.
+- `phrases`, `choose`, `connect` and `talk` (B2 and C1): phrases for work, linking words, sentences to join, and the speaking task with its steps, words and model. `chapters/ch46.js` is the reference.
 - `review:true` marks a challenge and review chapter (10, 20, 30, 40, 50).
 - Everything the learner reads is `{en, hu}`, or has an `en` and a `hu` field.

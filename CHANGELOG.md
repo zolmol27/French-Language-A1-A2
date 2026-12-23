@@ -4,6 +4,27 @@ The newest version is first. The version you are using is shown at the bottom of
 
 When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
 
+## Version 6.0 (23 December 2026)
+
+**New: B2 is complete, and C1 has begun**
+- Sixteen chapters, 31 to 46, with 640 new words. One story runs through them: Agathe's interview, first project, meetings, budget, negotiations and salary talk at an old merry-go-round maker. Chapters 47 to 50 are planned.
+- Three new tabs in these chapters. **Phrases**: ready-to-use sentences for interviews, projects and work. **Connect**: linking words. **Talk**: speak freely about a work situation, with steps, words and a model.
+- Must-know French work culture: contracts, probation, pay slips, gross and net, days off, formal letters, the labour court.
+
+**New: day and night**
+- A button switches between the day and the night view and remembers your choice.
+
+**Fixed**
+- The buttons of the Microphone test had no space around them.
+- The problem log looked worse than it was. It now says at the top, in words, what went wrong in the version you use, and keeps old lines and harmless notes apart.
+- "Script error" lines with no file come from outside the site, usually a browser extension. They are now a note, and the page no longer asks you to reload.
+- A recording that worked thanks to the backup was logged as an error. It is now the note `recorder-backup`.
+- A right answer in the listening questions was hard to read.
+
+**For developers**
+- New modules `answers.js`, `theme.js` and `talk.js`; new tools `answers_test.js` and `pages.js`.
+- Word matching knows more irregular verbs, and accepts another article or the object inside a fixed phrase (*prendre cette décision*, *mener le projet à bien*).
+
 ## Version 5.0 (23 December 2026)
 
 **New: B1 is complete**
