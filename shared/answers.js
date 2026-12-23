@@ -83,7 +83,9 @@ const FORMS = {
   mettre: 'mets met mis mise mises', prendre: 'prenons prenez prennent prenais prenait prenions preniez prenaient prenant pris prise prises prenne prennes',
   tenir: 'tiens tient tenons tenez tiennent tenais tenait tenu tenue tenus tiendrai tiendra tiendrons tiendrez tiendrais tiendrait tienne tenant',
   revenir: 'reviens revient reviennent reviendra reviendrai reviendrons revienne', parvenir: 'parviens parvient parviennent parviendra parviendrons parvienne',
-  provenir: 'provient proviennent', convenir: 'conviens convient conviennent conviendra conviendrait convienne', promettre: 'promis'
+  provenir: 'provient proviennent', convenir: 'conviens convient conviennent conviendra conviendrait convienne', promettre: 'promets promet promis', permettre: 'permets permet permis', vouloir: 'veux veut veulent voulu', pouvoir: 'peux peut peuvent pu', devoir: 'dois doit doivent du',
+  savoir: 'sais sait su sache sachiez', aller: 'vais vas va vont ira irons', venir: 'viens vient viennent viendra', voir: 'vois voit voient vu', recevoir: 'recois recoit recoivent recu',
+  prevoir: 'prevois prevoit prevu', conclure: 'conclus conclut conclu', resoudre: 'resous resout resolu', atteindre: 'atteins atteint atteignons atteignent', convaincre: 'convaincs convainc convainquons'
 };
 const formsOf = v => (FORMS[v] || '').split(' ').filter(Boolean);
 // little words that may stand between the verb and the rest: j'ai toujours fait preuve de
