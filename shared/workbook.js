@@ -361,11 +361,17 @@ function chunks(p) {
   }
   return out;
 }
+/** How much smaller a long page must be printed to stay on one A4 sheet (1: normal size). A line holds about 72 letters;
+    title is the height of the chapter's title above the text. */
+function printSize(paragraphs, title) {
+  const height = paragraphs.reduce((sum, p) => sum + Math.ceil(p.replace(/\[([^|\]]+)\|[^\]]*\]/g, '$1').length / 72) * 1.65 + .6, title);
+  return Math.min(1, Math.sqrt(48 / height)).toFixed(2);
+}
 function story() {
   // Words marked quiet (être, avoir: on almost every line) are taught but not underlined
   forms = new Map();
   V.filter(w => !w.quiet).forEach(w => [core(w), ...(w.forms || [])].forEach(f => forms.set(norm(f), w)));
-  $('#pages').innerHTML = S.pages.map((pg, i) => `<article class="sheet page" lang="fr">${i ? '' : `<h2>${fr(S.title)}</h2>`}${pg.map((p, j) => {
+  $('#pages').innerHTML = S.pages.map((pg, i) => `<article class="sheet page" lang="fr" style="--fit:${printSize(pg, i ? 0 : 4)}">${i ? '' : `<h2>${fr(S.title)}</h2>`}${pg.map((p, j) => {
       // A chat message ("Lina, 20 h 15 : text") shows the sender and the time apart from the text
       const m = p.match(CHAT), body = m ? p.slice(m[0].length) : p;
       return `<p id="s${i}-${j}"${m ? ' class="chat"' : ''}>${m ? `<b class="who">${fr(m[1])}</b> <span class="time">${fr(m[2])}</span> ` : ''}${chunks(body).map(c => {
