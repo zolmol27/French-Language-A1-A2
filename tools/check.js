@@ -57,19 +57,19 @@ function checkChapter(file) {
 
   /* 2. Story: two full pages, every word translated */
   if (!Array.isArray(C.pages) || C.pages.length !== 2) warn('pages: needs exactly 2 pages');
-  const tokens = new Set(), phrases = new Set(); let text = '';
+  const tokens = new Set(), phrases = new Set(), spots = []; let text = '';   // spots: every word or marked phrase in the story, in the same pieces as on the page
   (C.pages || []).forEach((pg, i) => {
     let n = 0;
     pg.forEach((p, j) => {
       for (const m of p.matchAll(/\[([^\]]*)\]/g)) {
         const x = m[1].split('|');
         if (x.length !== 3 || x.some(s => !s.trim())) warn(`page ${i + 1}, paragraph ${j + 1}: [${m[1]}] needs three parts [French|English|Hungarian]`);
-        else phrases.add(norm(x[0]));
+        else { phrases.add(norm(x[0])); spots.push(norm(x[0])); }
       }
       const plain = p.replace(/\[([^|\]]+)\|[^\]]*\]/g, '$1');
       text += ' ' + plain; n += words(plain);
       for (const m of p.replace(/\[[^\]]*\]/g, ' ').matchAll(/[\p{L}\d]+'?/gu)) {
-        const w = m[0].toLowerCase(); tokens.add(norm(w));
+        const w = m[0].toLowerCase(); tokens.add(norm(w)); spots.push(norm(w));
         const d = C.dict[w];
         if (!d) warn(`dict: "${w}" (page ${i + 1}) has no translation`);
         else if (!Array.isArray(d) || d.length !== 2 || !d[0] || !d[1]) warn(`dict: "${w}" needs ["English","Hungarian"]`);
@@ -92,6 +92,8 @@ function checkChapter(file) {
     if (w.note) both(w.note, `vocab "${w.fr}" note`);
     if (![core(w), ...(w.forms || [])].some(f => tokens.has(norm(f)) || phrases.has(norm(f)) || inStory(f))) warn(`vocab "${w.fr}": not found in the story (use it, or list its story form in "forms")`);
   });
+  const shown = new Set(V.filter(w => !w.quiet).flatMap(w => [core(w), ...(w.forms || [])]).map(norm)), under = spots.filter(x => shown.has(x)).length;
+  if (under < 40) warn(`story: only ${under} of the chapter's words are underlined (needs 40). Mark expressions as [French|English|Hungarian]. Never underlined: ${V.filter(w => !w.quiet && ![core(w), ...(w.forms || [])].some(f => spots.includes(norm(f)))).map(w => w.fr).join(', ')}`);
 
   /* 4. Recycling and new words, compared with earlier chapters in the folder */
   const earlier = chapterFiles().map(load).filter(e => e && e.n < C.n);
