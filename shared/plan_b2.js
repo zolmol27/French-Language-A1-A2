@@ -62,7 +62,7 @@ window.ROADMAP.push(
   {en:'Working verbs with à or de: se charger de, veiller à, s’adapter à',hu:'Munkához kellő igék à vagy de vonzattal: se charger de, veiller à, s’adapter à'}],
  idea:{en:'Everybody explains the rules of the house to Agathe, in a different version. The only true rule is the one nobody dares to tell her: never sit on the giraffe.',hu:'Mindenki elmagyarázza Agathe-nak a cég szabályait, mindenki másképp. Az egyetlen igazi szabályt senki sem meri elmondani: a zsiráfra soha nem szabad ráülni.'},
  sort:'first / then / at the end; indicative / subjunctive / conditional',conn:['avant que','jusqu’à ce que','une fois que','dès que','sans que','au cas où'],
- vp:['se charger de','veiller à','s’adapter à','s’occuper de','avoir accès à','se familiariser avec','consister à','être responsable de'],covers:['b2g4','b2g8','b2g9','b2g15','b2v2','b2c2']},
+ vp:['se charger de','veiller à','s’adapter à','avoir droit à','avoir accès à','se familiariser avec','consister à','être responsable de'],covers:['b2g4','b2g8','b2g9','b2g15','b2v2','b2c2']},
 {id:'ch33',n:33,level:'B2',title:'Le projet Girafe',titles:{en:'The Giraffe project',hu:'A Zsiráf projekt'},
  focus:{en:'si + plus-que-parfait, past subjunctive',hu:'si + plus-que-parfait, kötőmód múlt ideje'},
  theme:{en:'A project from start to finish: situation, task, action, result',hu:'Egy projekt az elejétől a végéig: helyzet, feladat, cselekvés, eredmény'},

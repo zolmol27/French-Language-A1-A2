@@ -75,6 +75,20 @@ const ALIKE = { ces: 'ses', sont: 'son', ont: 'on', cet: 'sept', cette: 'sept', 
 const sound = s => toks(String(s).replace(/(\d+)\s*h\b/gi, '$1 heures').replace(/\d+/g, n => NUM[n] || n))
   .map(x => { let b = bare(x.replace(/(ées|ée|és|er|ez)$/, 'é')); b = ALIKE[b] || b; return b.length > 3 ? b.replace(/[sx]$/, '') : b; }).join(' ');
 
+/* Forms of common verbs that don't begin like their infinitive, without accents */
+const FORMS = {
+  etre: 'suis es est sommes etes sont etais etait etions etiez etaient ete serai seras sera serons serez seront serais serait serions seriez seraient sois soit soyons soyez soient fut furent',
+  avoir: 'ai as a avons avez ont avais avait avions aviez avaient eu aurai auras aura aurons aurez auront aurais aurait aurions auriez auraient aie aies ait ayons ayez aient ayant eut eurent',
+  faire: 'fais fait faisons faites font faisais faisait faisions faisiez faisaient faite faits ferai feras fera ferons ferez feront ferais ferait ferions feriez feraient fasse fasses fassions fassiez fassent faisant fit firent',
+  mettre: 'mets met mis mise mises', prendre: 'prenons prenez prennent prenais prenait prenions preniez prenaient prenant pris prise prises prenne prennes',
+  tenir: 'tiens tient tenons tenez tiennent tenais tenait tenu tenue tenus tiendrai tiendra tiendrons tiendrez tiendrais tiendrait tienne tenant',
+  revenir: 'reviens revient reviennent reviendra reviendrai reviendrons revienne', parvenir: 'parviens parvient parviennent parviendra parviendrons parvienne',
+  provenir: 'provient proviennent', convenir: 'conviens convient conviennent conviendra conviendrait convienne', promettre: 'promis'
+};
+const formsOf = v => (FORMS[v] || '').split(' ').filter(Boolean);
+// little words that may stand between the verb and the rest: j'ai toujours fait preuve de
+const BETWEEN = '(?:(?:pas|plus|jamais|toujours|deja|souvent|bien|tres|vite|beaucoup|ete|encore|aussi|tout|surtout|enfin|vraiment|donc|vous|nous) ){0,2}';
+
 /**
  *  Does the text use this word of the chapter (writing tasks, tools/check.js)?
  *  A word counts when the text holds it in any normal form:
@@ -82,6 +96,8 @@ const sound = s => toks(String(s).replace(/(\d+)\s*h\b/gi, '$1 heures').replace(
  *  - a phrase (il y a, d'abord, à l'heure) must appear word for word, the last word may take -s/-e/-es;
  *  - a verb counts by its stem (tourner: tourne, tournez), with the rest of the phrase after it,
  *    and a reflexive verb (se lever) counts with any pronoun (je me lève, nous nous levons);
+ *  - irregular verbs count in the forms listed above, and small words may stand in between
+ *    (être chargé de: j'ai toujours été chargée de);
  *  - à and de also count as au, aux, du, des, d'. */
 function matchWord(w, word, text) {
   // postuler à also counts in "je postule au", disposer de in "je dispose d'un": au = à le, du = de le
@@ -96,9 +112,10 @@ function matchWord(w, word, text) {
     const last = toks[toks.length - 1];
     return new RegExp(' ' + toks.slice(0, -1).map(x => esc(x) + ' ').join('') + esc(last) + "[a-z]{0,2}(?= )").test(T);
   }
-  const stem = toks[0].replace(/(er|ir|re)$/, ''), rest = toks.slice(1).join(' ');
-  return list.some((x, i) => (stem.length < 3 ? x === toks[0] : x.startsWith(stem)) &&
-    (!rest || (' ' + list.slice(i + 1).join(' ') + ' ').startsWith(' ' + rest + ' ')));
+  const stem = toks[0].replace(/(er|ir|re)$/, ''), known = formsOf(toks[0]);
+  const rest = new RegExp('^ ' + BETWEEN + toks.slice(1).map(x => esc(x) + (x.length > 3 ? '(?:e|s|es)? ' : ' ')).join(''));
+  return list.some((x, i) => (known.includes(x) || (stem.length < 3 ? x === toks[0] : x.startsWith(stem))) &&
+    (toks.length < 2 || rest.test(' ' + list.slice(i + 1).join(' ') + ' ')));
 }
 
 const words = s => norm(s).split(' ').filter(Boolean);
