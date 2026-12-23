@@ -1,0 +1,393 @@
+/* ==========================================================================
+   Chapter 39, level B2: Tout se négocie (Everything is negotiable)
+   Grammar: the subjunctive after "someone who can" and after superlatives; diplomatic requests;
+   working verbs with à or de. Agathe negotiates with hiccups and says nothing.
+   At work: asking for a better price, setting conditions, refusing politely, reading a contract.
+   Listening: a price negotiation, a legal column, a voicemail; dictation.
+   Content only; the page is ch39.html, the engine ../shared/workbook.js.
+   ========================================================================== */
+Workbook.chapter({
+id:'ch39',n:39,level:'B2',
+title:'Tout se négocie',
+titles:{en:'Everything is negotiable',hu:'Mindenről lehet tárgyalni'},
+blurb:{en:'Agathe has hiccups and keeps her mouth shut. The supplier thinks it is the hardest negotiation of his career.',hu:'Agathe csuklik, és csukva tartja a száját. A beszállító azt hiszi, ez élete legkeményebb tárgyalása.'},
+names:['Agathe','Hortense','Firmin','Ludovic','Yasmine','Bompard','Canada'],
+
+/* ---------- Story ---------- */
+pages:[
+["Pour les manèges du Canada, il fallait du chêne : quatre tonnes, sèches, avant septembre. Hortense cherchait un fournisseur qui puisse livrer vite, qui ait de l'expérience et qui ne soit pas un voleur. « Deux sur trois, c'est facile », disait-elle.",
+"Monsieur Bompard vendait le meilleur bois qu'on puisse trouver dans la région. Il le savait, et ses prix aussi. « C'est l'homme le plus têtu que je connaisse, a prévenu Hortense. Il [s'élève contre|speaks out against|felszólal … ellen] toutes les demandes, par principe. En dix ans, il n'a jamais [accordé|granted|adott] un jour de délai à personne. [Attendez-vous à|expect|készüljön fel] une longue bataille. »",
+"Agathe s'était préparée pendant une semaine. Elle avait noté trois arguments, deux concessions et une limite : quarante mille euros, pas un centime de plus. Fallait-il [faire appel à|call on|segítségül hívni] un avocat ? « Il serait souhaitable que vous parliez peu », avait conseillé Firmin. C'était sa phrase la plus longue de l'année.",
+"Le mardi, à onze heures moins cinq, Ludovic lui a offert un radis de son potager. Il était énorme et très piquant. « Pour te donner du courage », a-t-il dit. Agathe l'a mangé en deux bouchées, par politesse.",
+"À onze heures moins deux, Agathe a eu le hoquet.",
+"Elle a bu un grand verre d'eau. Elle a retenu sa respiration. Yasmine lui a fait peur avec une facture. Rien n'y faisait : un hoquet toutes les dix secondes, aussi fort qu'un bouchon de champagne.",
+"À onze heures, monsieur Bompard est entré, avec une barbe grise, une grosse mallette et un sourire de crocodile."],
+["« Chère madame, a-t-il commencé, je vous propose quarante-huit mille euros. C'est la meilleure offre que nous ayons jamais faite. »",
+"Agathe sentait monter le hoquet. Elle a serré les lèvres et l'a regardé fixement.",
+"Dix secondes ont passé. Puis vingt.",
+"« Bien sûr, a repris monsieur Bompard, dans la mesure où vous commandez quatre tonnes, une remise est envisageable. Disons quarante-cinq mille. »",
+"Agathe a baissé les yeux sur sa feuille. Ses épaules ont fait un petit bond.",
+"« Ne riez pas, madame ! Le bois a augmenté partout. » Il a desserré sa cravate. « Quarante-deux mille, transport compris. Je ne peux pas [céder sur|give way on|engedni] le délai, mais je peux céder sur le prix. »",
+"Agathe a levé un doigt. Elle voulait seulement demander une pause. Il a pâli.",
+"« Trente-neuf ! En échange d'un contrat de deux ans. Nous [nous abstenons|refrain|tartózkodunk] normalement de ce genre de cadeau. »",
+"Le silence est revenu. Dehors, un pigeon s'est posé sur la fenêtre, a regardé monsieur Bompard, puis est reparti.",
+"« Trente-huit mille cinq cents, a-t-il murmuré, et je [me contente d'|settle for|beérem] un acompte de dix pour cent. C'est mon dernier mot. J'ai trois enfants. »",
+"À cet instant, le hoquet a disparu. Agathe a attendu un peu, pour être sûre.",
+"« Sous réserve d'une clause de retard, a-t-elle dit d'une voix très douce, c'est d'accord. »",
+"Il a signé d'une main tremblante. À la porte, il s'est retourné. « En trente ans de métier, vous êtes la négociatrice la plus dure que j'aie rencontrée. Vous n'avez pas dit un mot ! Où avez-vous appris cela ?",
+"— Dans un potager », a répondu Agathe.",
+"Le soir, Firmin a regardé le contrat et hoché la tête. Ludovic, lui, a planté deux rangs de radis. Il a l'intention d'[y avoir recours|resort to them|élni velük] pour les prochaines négociations."]],
+
+/* ---------- Word translations ---------- */
+dict:{
+"a":["has; (il y a) there is; (+ past form) did","van neki; (il y a) van; (múlt idő)"], "à":["at, to, in","-ban, -nál, -hoz, -kor"], "accord":["(d'accord) all right","(d'accord) rendben"],
+"acompte":["down payment","előleg"], "agathe":["Agathe","Agathe"], "ai":["have; (+ past form) did","van nekem; (múlt idő)"],
+"aie":["have (subjunctive)","(que j'aie rencontrée) akivel találkoztam (kötőmód)"], "ait":["has (subjunctive)","(kötőmód: múlt idő)"], "année":["year","év"], "ans":["years","év"],
+"appris":["learned","megtanult"], "arguments":["arguments","érvek"], "attendu":["waited (il a attendu: he waited)","várt"], "augmenté":["increased","nőtt"],
+"aussi":["also, too; as","is; olyan"], "avait":["had; (il y avait) there was","volt neki; (il y avait) volt; (régmúlt)"], "avant":["before","előtt"], "avec":["with","-val, -vel"],
+"avez":["have (you); (+ past form) did","van önnek, van nektek; (múlt idő)"], "avocat":["lawyer","ügyvéd"], "ayons":["have (subjunctive)","(que nous ayons faite) amit tettünk (kötőmód)"],
+"baissé":["lowered","lesütötte"], "barbe":["beard","szakáll"], "bataille":["battle","csata"], "bien":["well, good","jól, jó"], "bois":["woods","fafajták"],
+"bompard":["Bompard (a surname)","Bompard (családnév)"], "bond":["jump","ugrás"], "bouchées":["mouthfuls","falat"], "bouchon":["cork","dugó"], "bu":["drank","ivott"],
+"c'":["it, this","ez, az"], "cadeau":["present","ajándék"], "canada":["Canada","Kanada"], "ce":["this, that; it","ez, az"], "céder":["to give way","engedni"], "cela":["that","azt"],
+"cent":["hundred","száz"], "centime":["cent","cent"], "cents":["hundred","száz"], "cet":["this","ez a"], "champagne":["champagne","pezsgő"], "chêne":["oak","tölgy"],
+"cherchait":["was looking for","kereste"], "chère":["dear","kedves"], "cinq":["five","öt"], "clause":["clause","záradék, kikötés"], "commandez":["order (you, polite)","rendel"],
+"commencé":["started","elkezdte"], "compris":["included","benne foglalva"], "concessions":["concessions","engedmények"], "connaisse":["know (subjunctive)","ismerek (kötőmód)"],
+"conseillé":["advised","tanácsolta"], "contrat":["contract","szerződés"], "courage":["courage","bátorság"], "cravate":["tie","nyakkendő"], "crocodile":["crocodile","krokodil"],
+"d'":["of, from","-nak a, -ból, -ról"], "dans":["in, on","-ban, -ben"], "de":["of, from","-nak a, -ból, -ról"], "dehors":["outside","kint"],
+"délai":["time allowed, the deadline","határidő, rendelkezésre álló idő"], "demander":["to ask","megkérdezni"], "demandes":["requests","kérések"], "dernier":["last","utolsó"],
+"desserré":["loosened","meglazította"], "deux":["two","kettő"], "disait":["said, was saying","mondta"], "disons":["(let's) say","mondjuk"], "disparu":["disappeared","eltűnt"],
+"dit":["says, said","mondja, mondta"], "dix":["ten","tíz"], "doigt":["finger","ujj"], "donner":["to give","adni"], "douce":["soft, gentle","lágy"],
+"du":["some; of the, from the","valamennyi; -nak a, -ból a"], "dure":["tough","kemény"], "eau":["water","víz"], "échange":["(en échange de) in exchange for","(en échange de) cserébe"],
+"elle":["she, it","ő, az"], "en":["in; of it; (+ -ant) while, by","-ban, -ben; belőle; (+ -ant) …-va, …-ve"], "enfants":["children","gyerekek"], "énorme":["huge","hatalmas"],
+"entré":["came in","belépett"], "envisageable":["conceivable, possible","elképzelhető"], "épaules":["shoulders","vállak"], "est":["is; (+ past form) did","van; (múlt idő)"],
+"et":["and","és"], "était":["was","volt"], "êtes":["are (you)","ön van, ti vagytok; (múlt idő)"], "être":["to be","lenni"], "eu":["had (past form)","volt neki (múlt idő)"],
+"euros":["euros","euró"], "expérience":["experience","tapasztalat"], "facile":["easy","könnyű"], "facture":["bill","számla"],
+"faisait":["(rien n'y faisait) nothing helped","(rien n'y faisait) semmi sem segített"], "fait":["does, makes; did, made","csinál; csinált"], "faite":["made","tett"],
+"fallait":["(il fallait) was needed","(il fallait) kellett"], "fenêtre":["window","ablak"], "feuille":["sheet of paper","papírlap"],
+"firmin":["Firmin (a first name)","Firmin (keresztnév)"], "fixement":["fixedly, with a stare","mereven"], "fort":["loud","hangos"], "fournisseur":["supplier","beszállító"],
+"genre":["kind","fajta"], "grand":["big, tall","nagy, magas"], "grise":["grey","szürke"], "grosse":["big","nagy"], "heures":["hours, o'clock","óra"],
+"hoché":["(a hoché la tête) nodded","(a hoché la tête) bólintott"], "homme":["man","férfi"], "hoquet":["hiccups","csuklás"], "hortense":["Hortense (a first name)","Hortense (keresztnév)"],
+"huit":["eight","nyolc"], "il":["he, it","ő, az"], "instant":["moment","pillanat"], "intention":["(a l'intention de) intends to","(a l'intention de) szándékozik"], "j'":["I","én"],
+"jamais":["never; ever","soha; valaha"], "je":["I","én"], "jour":["day","nap"], "l'":["the; him, her, it","a, az; őt, azt"], "la":["the; her, it","a, az; őt, azt"],
+"le":["the; him, it","a, az; őt, azt"], "les":["the; them","a, az; őket"], "levé":["raised","felemelte"], "lèvres":["lips","ajkak"], "limite":["limit","határ"],
+"livrer":["to deliver","kiszállítani"], "longue":["long","hosszú"], "ludovic":["Ludovic (a first name)","Ludovic (keresztnév)"], "lui":["him, to him, to her","neki, ő"],
+"madame":["madam, Mrs","asszonyom, asszony"], "main":["hand","kéz"], "mais":["but","de"], "mallette":["briefcase","aktatáska"], "manèges":["merry-go-rounds","körhinták"],
+"mangé":["eaten, ate","megette"], "mardi":["Tuesday","kedd"], "meilleur":["better, best","jobb, legjobb"], "meilleure":["better, best","jobb, legjobb"],
+"mesure":["(dans la mesure où) given that","(dans la mesure où) amennyiben"], "métier":["job, trade","foglalkozás, szakma"], "mille":["thousand","ezer"], "moins":["less","kevésbé"],
+"mon":["my","az én …-m"], "monsieur":["sir, Mr; gentleman","uram, úr"], "monter":["coming up","feltörni"], "mot":["word","szó"], "murmuré":["murmured","mormogta"],
+"n'":["not (ne … pas)","nem (ne … pas)"], "ne":["not (ne … pas)","nem (ne … pas)"], "négociations":["negotiations","tárgyalások"],
+"négociatrice":["negotiator (a woman)","tárgyalófél (nő)"], "neuf":["nine; new","kilenc; új"], "normalement":["normally","általában"], "noté":["written down","felírta"],
+"nous":["we, us","mi, minket"], "offert":["gave (as a present)","adott ajándékba"], "offre":["offer","ajánlat"], "on":["we, one, somebody","mi, az ember, valaki"],
+"ont":["have (they); (+ past form) did","van nekik; (múlt idő)"], "onze":["eleven","tizenegy"], "où":["where; when","ahol, hol; amikor"], "pâli":["turned pale","elsápadt"],
+"par":["by, through","által, át"], "parliez":["speak (subjunctive)","beszéljen (kötőmód)"], "partout":["everywhere","mindenhol"], "pas":["not (ne … pas)","nem (ne … pas)"],
+"passé":["passed","telt el"], "pause":["break","szünet"], "pendant":["during","közben, alatt"], "personne":["nobody; person","senki; személy"], "petit":["small","kicsi"],
+"peu":["little; (un peu) a little","kevés; (un peu) egy kicsit"], "peur":["fear","félelem"], "peux":["can","tudok, tudsz"], "phrase":["sentence","mondat"], "pigeon":["pigeon","galamb"],
+"piquant":["hot, spicy","csípős"], "planté":["planted","ültetett"], "plus":["more; (ne … plus) no longer","több; (ne … plus) már nem"], "politesse":["politeness","udvariasság"],
+"porte":["door; wears","ajtó; visel"], "posé":["put down; asked (a question)","letette; feltett (kérdést)"], "potager":["vegetable garden","veteményeskert"],
+"pour":["for, in order to","-ért, azért, hogy"], "préparée":["prepared","elkészített"], "prévenu":["warned","figyelmeztette"],
+"principe":["(en principe) in principle","(en principe) elvben"], "prix":["price","ár"], "prochaines":["next","következő"], "propose":["suggest","javaslom"], "puis":["then","aztán"],
+"puisse":["can (subjunctive)","tud (kötőmód)"], "qu'":["that, which","hogy, amit"], "quarante":["forty","negyven"], "quatre":["four","négy"],
+"que":["that, which; (ne … que) only","hogy, amit; (ne … que) csak"], "qui":["who, which","aki, ami; ki"], "radis":["radish","retek"], "rangs":["rows","sor"],
+"regardé":["looked at","nézett"], "région":["region","vidék, régió"], "remise":["discount","kedvezmény"], "rencontrée":["met","találkoztam vele"], "reparti":["left again","elment"],
+"répondu":["answered","válaszolt"], "repris":["took again","újra felvette"], "réserve":["(sous réserve de) subject to","(sous réserve de) fenntartásával"],
+"respiration":["breath","lélegzet"], "retard":["delay","késés"], "retenu":["held","visszatartotta"], "retourné":["(s'est retourné) turned round","(s'est retourné) megfordult"],
+"revenu":["(est revenu) came back","(est revenu) visszatért"], "rien":["nothing","semmi, semmit"], "riez":["laugh (polite)","nevet (magázva)"],
+"s'":["himself, herself, each other; if","magát, egymást; ha"], "sa":["his, her, its","az ő …-ja"], "savait":["knew","tudta"], "sèches":["dry","száraz"], "secondes":["seconds","másodperc"],
+"semaine":["week","hét"], "sentait":["smelled (of)","illatozott, érződött"], "septembre":["September","szeptember"], "serait":["would be","lenne"],
+"serré":["pressed together","összeszorította"], "ses":["his, her, its","az ő …-i"], "seulement":["only","csak"], "signé":["signed","aláírta"], "silence":["silence","csend"],
+"soir":["evening","este"], "soit":["is (subjunctive)","legyen (kötőmód)"], "son":["his, her, its","az ő …-ja"], "souhaitable":["desirable","kívánatos"], "sourire":["smile","mosoly"],
+"sous":["under","alatt"], "sur":["on, about","-on, -ról"], "sûr":["(bien sûr) of course","(bien sûr) persze"], "sûre":["sure","biztos"],
+"t":["(demande-t-elle) she asks","(demande-t-elle) kérdezi"], "te":["you, to you","téged, neked"], "tête":["head","fej"], "têtu":["stubborn","makacs"], "tonnes":["tonnes","tonna"],
+"toutes":["all","mind, minden"], "transport":["transport","szállítás"], "tremblante":["trembling","remegő"], "trente":["thirty","harminc"], "très":["very","nagyon"],
+"trois":["three","három"], "trouver":["to find","találni"], "un":["a, one","egy"], "une":["a, one","egy"], "vendait":["sold","árult"], "verre":["glass","pohár"], "vingt":["twenty","húsz"],
+"vite":["quickly","gyorsan"], "voix":["voice","hang"], "voleur":["thief","tolvaj"], "voulait":["wanted","akart"], "vous":["you","ön, ti, önt, titeket"],
+"y":["there; (il y a) there is","ott, oda; (il y a) van"], "yasmine":["Yasmine","Yasmine"], "yeux":["eyes","szemek"]},
+
+/* ---------- The 40 new words ---------- */
+vocab:[
+{name:{en:'Buying and selling',hu:'Vásárlás és eladás'},words:[
+ {fr:'le fournisseur',en:'the supplier',hu:'beszállító'},
+ {fr:'la remise',en:'the discount',hu:'kedvezmény'},
+ {fr:"l'acompte",en:'the down payment',hu:'előleg'},
+ {fr:"l'offre",en:'the offer',hu:'ajánlat'},
+ {fr:'le transport',en:'the transport',hu:'szállítás'},
+ {fr:'la négociation',en:'the negotiation',hu:'tárgyalás',forms:['négociations']},
+ {fr:'la clause',en:'the clause',hu:'záradék, kikötés'},
+ {fr:'la concession',en:'the concession',hu:'engedmény',forms:['concessions']}]},
+{name:{en:'From the vegetable garden',hu:'A veteményesből'},words:[
+ {fr:'le potager',en:'the vegetable garden',hu:'veteményeskert'},
+ {fr:'le radis',en:'the radish',hu:'retek'},
+ {fr:'le hoquet',en:'the hiccups',hu:'csuklás'},
+ {fr:'le bouchon',en:'the cork',hu:'dugó'},
+ {fr:'le chêne',en:'the oak',hu:'tölgy'},
+ {fr:'le crocodile',en:'the crocodile',hu:'krokodil'},
+ {fr:'la bataille',en:'the battle',hu:'csata'},
+ {fr:'piquant',en:'hot, spicy',hu:'csípős'}]},
+{name:{en:'Behaviour',hu:'Viselkedés'},words:[
+ {fr:'serrer',en:'to press together, to tighten',hu:'összeszorítani',forms:['serré']},
+ {fr:'la lèvre',en:'the lip',hu:'ajak',forms:['lèvres']},
+ {fr:'murmurer',en:'to murmur',hu:'suttogni, mormogni',forms:['murmuré']},
+ {fr:'pâlir',en:'to turn pale',hu:'elsápadni',forms:['pâli']},
+ {fr:'retenir',en:'to hold back, to retain',hu:'visszatartani',forms:['retenu']},
+ {fr:'fixement',en:'fixedly, with a stare',hu:'mereven'},
+ {fr:'dur',en:'hard, tough',hu:'kemény',forms:['dure']},
+ {fr:"avoir l'intention de",en:'to intend to',hu:'szándékozni',forms:["a l'intention d'y"]}]},
+{name:{en:'Conditions',hu:'Feltételek'},words:[
+ {fr:'souhaitable',en:'desirable',hu:'kívánatos'},
+ {fr:'envisageable',en:'conceivable, possible',hu:'elképzelhető'},
+ {fr:'la limite',en:'the limit',hu:'határ'},
+ {fr:'compris',en:'included',hu:'benne foglalva'},
+ {fr:'dans la mesure où',en:'insofar as, given that',hu:'amennyiben'},
+ {fr:'en échange de',en:'in exchange for',hu:'cserébe valamiért',forms:["en échange d'un"]},
+ {fr:'sous réserve de',en:'subject to',hu:'valaminek a fenntartásával',forms:["sous réserve d'une"]},
+ {fr:'ce genre de',en:'this kind of',hu:'ez a fajta'}]},
+{name:{en:'Verbs with à, de or sur',hu:'Igék à, de vagy sur vonzattal'},words:[
+ {fr:"s'attendre à",en:'to expect',hu:'számítani valamire',forms:['attendez-vous à']},
+ {fr:'céder sur',en:'to give way on',hu:'engedni valamiben'},
+ {fr:'se contenter de',en:'to settle for, to be content with',hu:'beérni valamivel',forms:["me contente d'"]},
+ {fr:'avoir recours à',en:'to resort to',hu:'igénybe venni, élni valamivel',forms:['y avoir recours']},
+ {fr:"s'abstenir de",en:'to refrain from',hu:'tartózkodni valamitől',forms:['nous abstenons','nous nous abstenons']},
+ {fr:'faire appel à',en:'to call on',hu:'valakihez fordulni segítségért'},
+ {fr:'accorder à',en:'to grant',hu:'megadni valakinek',forms:['accordé']},
+ {fr:"s'élever contre",en:'to speak out against',hu:'felszólalni valami ellen',forms:["s'élève contre"]}]}],
+
+/* ---------- Grammar ---------- */
+grammar:[
+{title:{en:'Someone who can: un fournisseur qui puisse livrer',hu:'Valaki, aki tudna: un fournisseur qui puisse livrer'},
+ targets:['un fournisseur qui puisse livrer','qui ne soit pas un voleur',"qui ait de l'expérience"],
+ text:{en:'If you are looking for something and don’t know whether it exists, the verb after qui, que or où is in the subjunctive: Je cherche quelqu’un qui sache coudre. If you know it exists, use the indicative: J’ai trouvé quelqu’un qui sait coudre. After personne … qui and rien … qui the subjunctive is usual too.',hu:'Ha keresel valamit, és nem tudod, létezik-e, a qui, que vagy où után kötőmód áll: Je cherche quelqu’un qui sache coudre. Ha tudod, hogy létezik, kijelentő mód kell: J’ai trouvé quelqu’un qui sait coudre. A personne … qui és a rien … qui után is kötőmód szokásos.'},
+ table:[[{en:'I am looking for it',hu:'keresem'},{en:'I have it',hu:'megvan'}],['Je cherche un appartement qui *soit* calme.','J’ai un appartement qui *est* calme.'],['Il nous faut quelqu’un qui *sache* conduire.','Nous avons quelqu’un qui *sait* conduire.'],['Y a-t-il un train qui *parte* avant midi ?','Il y a un train qui *part* à onze heures.'],['Je ne vois personne qui *puisse* m’aider.','Je connais une personne qui *peut* m’aider.']],
+ examples:[{fr:'Nous cherchons une salle qui puisse accueillir cent personnes.',en:'We are looking for a hall that can take a hundred people.',hu:'Olyan termet keresünk, amely száz embert be tud fogadni.'},{fr:'Connaissez-vous quelqu’un qui sache réparer cela ?',en:'Do you know anyone who can repair this? (polite)',hu:'Ismer valakit, aki meg tudja ezt javítani? (magázva)'},{fr:'Il n’y a rien qui me plaise ici.',en:'There’s nothing here that I like.',hu:'Itt nincs semmi, ami tetszene.'}],
+ drill:[
+  {en:'We are looking for someone who can start in May. (pouvoir)',hu:'Olyasvalakit keresünk, aki májusban tud kezdeni. (pouvoir)',fr:"Nous cherchons quelqu'un qui ___ commencer en mai.",a:'puisse'},
+  {en:'I need a bag that is light. (être)',hu:'Olyan táska kell, amelyik könnyű. (être)',fr:'Il me faut un sac qui ___ léger.',a:'soit'},
+  {en:'Do you know a dentist who works on Saturdays? (to a friend; travailler)',hu:'Ismersz olyan fogorvost, aki szombaton dolgozik? (travailler)',fr:'Tu connais un dentiste qui ___ le samedi ?',a:'travaille'},
+  {en:'I have found a colleague who knows Spanish. (savoir)',hu:'Találtam egy kollégát, aki tud spanyolul. (savoir)',fr:"J'ai trouvé un collègue qui ___ l'espagnol.",a:'sait'},
+  {en:'There’s nobody who wants to do it. (vouloir)',hu:'Nincs senki, aki meg akarná csinálni. (vouloir)',fr:"Il n'y a personne qui ___ le faire.",a:'veuille'}]},
+{title:{en:'The best we have received: que + subjunctive',hu:'A legjobb, amit kaptunk: que + kötőmód'},
+ targets:["le meilleur bois qu'on puisse trouver",'le plus têtu que je connaisse','la meilleure offre que nous ayons','la plus dure que'],
+ text:{en:'After a superlative, and after le seul, le premier and le dernier, the relative clause usually takes the subjunctive, because it is a judgement: C’est le plus beau livre que j’aie lu. For the past use que j’aie + past participle. For a plain fact the indicative is fine: C’est la première fois que je viens.',hu:'Felsőfok, valamint le seul, le premier és le dernier után a vonatkozó mondatban többnyire kötőmód áll, mert ítéletet mondunk: C’est le plus beau livre que j’aie lu. Múltban: que j’aie + múlt idejű melléknévi igenév. Puszta ténynél jó a kijelentő mód: C’est la première fois que je viens.'},
+ table:[[{en:'superlative',hu:'felsőfok'},{en:'subjunctive',hu:'kötőmód'}],['la meilleure offre','que nous *ayons reçue*'],['le plus beau pays','que je *connaisse*'],['la seule personne','qui *puisse* nous aider'],['le pire café','que j’*aie bu*'],['le dernier train','qui *soit* parti à l’heure']],
+ examples:[{fr:'C’est le meilleur gâteau que j’aie jamais mangé.',en:'It’s the best cake I’ve ever eaten.',hu:'Ez a legjobb sütemény, amit valaha ettem.'},{fr:'Vous êtes la seule personne qui comprenne cette machine.',en:'You are the only person who understands this machine. (polite)',hu:'Ön az egyetlen, aki érti ezt a gépet.'},{fr:'C’est le contrat le plus long que nous ayons signé.',en:'It’s the longest contract we have signed.',hu:'Ez a leghosszabb szerződés, amelyet aláírtunk.'}],
+ drill:[
+  {en:'the best film I have seen (avoir)',hu:'a legjobb film, amit láttam (avoir)',fr:"le meilleur film que j'___ vu",a:'aie'},
+  {en:'the only one who can do it (pouvoir)',hu:'az egyetlen, aki meg tudja csinálni (pouvoir)',fr:'le seul qui ___ le faire',a:'puisse'},
+  {en:'the kindest boss we have had (avoir)',hu:'a legkedvesebb főnök, akink volt (avoir)',fr:'la patronne la plus gentille que nous ___ eue',a:'ayons'},
+  {en:'the oldest town I know (connaître)',hu:'a legrégebbi város, amelyet ismerek (connaître)',fr:'la plus vieille ville que je ___',a:'connaisse'},
+  {en:'the worst answer you could give (polite; pouvoir)',hu:'a legrosszabb válasz, amit adhatna (magázva, pouvoir)',fr:'la pire réponse que vous ___ donner',a:'puissiez'}]},
+{title:{en:'Diplomatic requests',hu:'Diplomatikus kérések'},
+ targets:['il serait souhaitable que vous parliez','une remise est envisageable','sous réserve'],
+ text:{en:'In a negotiation, soften the wish, never the condition. Nous souhaiterions + infinitive or que + subjunctive. Il serait souhaitable que + subjunctive. Impersonal phrases blame nobody: Une remise serait-elle envisageable ? To refuse: Nous ne sommes malheureusement pas en mesure de …',hu:'Tárgyaláskor a kérést tompítsd, a feltételt soha. Nous souhaiterions + főnévi igenév vagy que + kötőmód. Il serait souhaitable que + kötőmód. A személytelen fordulat senkit sem hibáztat: Une remise serait-elle envisageable ? Elutasítás: Nous ne sommes malheureusement pas en mesure de …'},
+ table:[[{en:'direct',hu:'közvetlen'},{en:'diplomatic',hu:'diplomatikus'}],['Je veux une remise.','*Une remise serait-elle envisageable ?*'],['Livrez plus tôt !','*Nous souhaiterions que* vous livriez plus tôt.'],['Payez maintenant.','*Il serait souhaitable que* vous régliez cette semaine.'],['Non.','*Nous ne sommes pas en mesure de* l’accepter.'],['C’est trop cher.','C’est *un peu au-dessus de* notre budget.']],
+ examples:[{fr:'Nous souhaiterions recevoir le contrat avant vendredi.',en:'We would like to receive the contract before Friday.',hu:'Szeretnénk péntek előtt megkapni a szerződést.'},{fr:'Il serait souhaitable que tout soit écrit.',en:'It would be desirable for everything to be in writing.',hu:'Kívánatos volna, hogy minden írásban legyen.'},{fr:'Serait-il possible d’obtenir une remise ?',en:'Would it be possible to get a discount?',hu:'Lehetséges volna kedvezményt kapni?'}],
+ drill:[
+  {en:'We would like to meet you. (polite; souhaiter)',hu:'Szeretnénk találkozni Önnel. (souhaiter)',fr:'Nous ___ vous rencontrer.',a:'souhaiterions'},
+  {en:'It would be desirable for you to be there. (polite; être)',hu:'Kívánatos volna, hogy ott legyen. (magázva, être)',fr:'Il serait souhaitable que vous ___ là.',a:'soyez'},
+  {en:'A delay is conceivable.',hu:'Egy halasztás elképzelhető.',fr:'Un report est ___.',a:'envisageable'},
+  {en:'We are not in a position to accept.',hu:'Nem áll módunkban elfogadni.',fr:"Nous ne sommes pas en ___ d'accepter.",a:'mesure'},
+  {en:'Would it be possible to pay in two instalments?',hu:'Lehetséges volna két részletben fizetni?',fr:'___-il possible de payer en deux fois ?',a:'Serait'}]},
+{title:{en:'Working verbs for negotiations',hu:'Igék a tárgyaláshoz'},
+ targets:['attendez-vous à','céder sur le délai',"me contente d'un acompte",'y avoir recours'],
+ text:{en:'s’attendre à takes a noun, or à ce que + subjunctive: Je m’attends à ce qu’il refuse. céder à is about pressure, céder sur about the point you give away. accorder quelque chose à quelqu’un is what a boss or a bank does: accorder une remise, un délai, un prêt.',hu:'A s’attendre à után főnév vagy à ce que + kötőmód áll: Je m’attends à ce qu’il refuse. A céder à a nyomásra vonatkozik, a céder sur arra, amiből engedsz. accorder quelque chose à quelqu’un: ezt teszi egy főnök vagy egy bank: accorder une remise, un délai, un prêt.'},
+ table:[[{en:'verb',hu:'ige'},{en:'at the table',hu:'a tárgyalóasztalnál'}],['s’attendre *à*','Je m’attends *à* un refus.'],['céder *sur*','Nous cédons *sur* le prix.'],['se contenter *de*','Je me contente *de* 5 %.'],['avoir recours *à*','Ils ont recours *à* un avocat.'],['faire appel *à*','Faites appel *à* un spécialiste.'],['accorder … *à*','J’accorde une remise *au* client.'],['s’abstenir *de*','Abstenez-vous *de* tout commentaire.'],['s’élever *contre*','Il s’élève *contre* cette clause.']],
+ examples:[{fr:'Je ne m’attendais pas à une telle réponse.',en:'I didn’t expect an answer like that.',hu:'Nem számítottam ilyen válaszra.'},{fr:'Nous avons fait appel à une traductrice.',en:'We called on a translator.',hu:'Egy fordítóhoz fordultunk.'},{fr:'Pouvez-vous nous accorder deux semaines de plus ?',en:'Can you grant us two more weeks? (polite)',hu:'Tudna adni nekünk még két hetet? (magázva)'}],
+ drill:[
+  {en:'I expect a long discussion.',hu:'Hosszú megbeszélésre számítok.',fr:"Je m'attends ___ une longue discussion.",a:'à'},
+  {en:'She won’t give way on the quality.',hu:'A minőségből nem enged. (nő)',fr:'Elle ne cédera pas ___ la qualité.',a:'sur'},
+  {en:'I settle for a coffee.',hu:'Beérem egy kávéval.',fr:'Je me contente ___ un café.',a:"d'"},
+  {en:'We have to call on a lawyer.',hu:'Ügyvédhez kell fordulnunk.',fr:'Nous devons faire ___ à un avocat.',a:'appel'},
+  {en:'Please refrain from smoking. (polite)',hu:'Kérem, tartózkodjon a dohányzástól. (magázva)',fr:'Veuillez vous abstenir ___ fumer.',a:'de'}]}],
+
+/* ---------- Games ---------- */
+dialogues:[
+ {title:{en:'A better price',hu:'Egy jobb ár'},lines:[
+  {who:'Agathe',fr:'Votre offre nous intéresse, mais elle est un peu au-dessus de notre budget.',en:'Your offer interests us, but it is a little above our budget. (polite)',hu:'Érdekel minket az ajánlata, de kicsit meghaladja a keretünket. (magázva)'},
+  {who:'Le fournisseur',fr:'À quel prix pensiez-vous ?',en:'What price did you have in mind? (polite)',hu:'Milyen árra gondolt? (magázva)'},
+  {who:'Agathe',fr:'Pour cette quantité, une remise de dix pour cent serait-elle envisageable ?',en:'For this quantity, would a discount of ten per cent be conceivable? (polite)',hu:'Ekkora mennyiségnél elképzelhető volna tíz százalék kedvezmény?'},
+  {who:'Le fournisseur',fr:'Je peux aller jusqu’à sept, à condition que vous payiez sous dix jours.',en:'I can go up to seven, provided you pay within ten days. (polite)',hu:'Hétig el tudok menni, feltéve, hogy tíz napon belül fizet. (magázva)'},
+  {who:'Agathe',fr:'Sept pour cent, et le transport compris ?',en:'Seven per cent, and transport included?',hu:'Hét százalék, szállítással együtt?'},
+  {who:'Le fournisseur',fr:'Vous êtes dure en affaires. C’est d’accord.',en:'You drive a hard bargain. It’s a deal. (polite)',hu:'Kemény tárgyalófél. Megegyeztünk. (magázva)'},
+  {who:'Agathe',fr:'Parfait. Je vous envoie une confirmation aujourd’hui.',en:'Perfect. I’ll send you a confirmation today. (polite)',hu:'Remek. Még ma küldök egy visszaigazolást. (magázva)'}]}],
+sort:[
+ {title:{en:'Offer, condition or refusal?',hu:'Ajánlat, feltétel vagy elutasítás?'},buckets:[{en:'offer',hu:'ajánlat'},{en:'condition',hu:'feltétel'},{en:'refusal',hu:'elutasítás'}],
+  items:[['Je vous propose 5 %.',0],['à condition de payer lundi',1],['Ce n’est pas possible.',2],['Nous pourrions livrer en mai.',0],['sous réserve de votre accord',1],['Nous ne pouvons pas céder là-dessus.',2],['Je peux vous offrir le transport.',0],['seulement si vous signez',1],['Malheureusement, c’est non.',2]]},
+ {title:{en:'Subjunctive or indicative?',hu:'Kötőmód vagy kijelentő mód?'},buckets:[{en:'subjunctive',hu:'kötőmód'},{en:'indicative',hu:'kijelentő mód'}],
+  items:[['Je cherche un hôtel qui …',0],["J'ai un hôtel qui …",1],["C'est le meilleur que …",0],['Je connais une femme qui …',1],["Il n'y a personne qui …",0],['Voici le bus qui …',1],['Il nous faut une salle qui …',0],["J'ai rencontré l'homme qui …",1]]}],
+spot:[
+ {fr:'Nous cherchons une assistante qui sait trois langues.',bad:'sait',fix:'Nous cherchons une assistante qui sache trois langues.',en:'We are looking for an assistant who knows three languages.',hu:'Olyan asszisztenst keresünk, aki három nyelvet tud.',why:{en:'You are looking for someone and don’t know if they exist: subjunctive.',hu:'Keresel valakit, és nem tudod, létezik-e: kötőmód.'}},
+ {fr:"C'est le meilleur repas que j'ai mangé ici.",bad:"j'ai",fix:"C'est le meilleur repas que j'aie mangé ici.",en:'It’s the best meal I’ve eaten here.',hu:'Ez a legjobb étel, amit itt ettem.',why:{en:'After a superlative: que j’aie.',hu:'Felsőfok után: que j’aie.'}},
+ {fr:'Nous nous attendons de vos questions.',bad:'de',fix:'Nous nous attendons à vos questions.',en:'We are expecting your questions. (polite)',hu:'Számítunk a kérdéseikre. (magázva)',why:{en:'s’attendre à.',hu:'s’attendre à.'}},
+ {fr:'Il serait souhaitable que vous êtes présent.',bad:'êtes',fix:'Il serait souhaitable que vous soyez présent.',en:'It would be desirable for you to be present. (polite)',hu:'Kívánatos volna, hogy jelen legyen. (magázva)',why:{en:'souhaitable que + subjunctive.',hu:'souhaitable que + kötőmód.'}},
+ {fr:'Elle se contente à un petit bureau.',bad:'à',fix:"Elle se contente d'un petit bureau.",en:'She is content with a small office.',hu:'Beéri egy kis irodával. (nő)',why:{en:'se contenter de.',hu:'se contenter de.'}},
+ {fr:'Je vous fais une remise en échange pour une grosse commande.',bad:'pour',fix:"Je vous fais une remise en échange d'une grosse commande.",en:'I’ll give you a discount in exchange for a big order. (polite)',hu:'Adok kedvezményt egy nagy megrendelésért cserébe. (magázva)',why:{en:'en échange de.',hu:'en échange de.'}},
+ {fr:'Nous avons fait appel pour un spécialiste.',bad:'pour',fix:'Nous avons fait appel à un spécialiste.',en:'We called on a specialist.',hu:'Szakemberhez fordultunk.',why:{en:'faire appel à.',hu:'faire appel à.'}},
+ {fr:"Vous êtes la seule qui peuvent m'aider.",bad:'peuvent',fix:"Vous êtes la seule qui puisse m'aider.",en:'You are the only one who can help me. (polite)',hu:'Ön az egyetlen, aki segíthet nekem.',why:{en:'la seule qui + singular subjunctive: puisse.',hu:'la seule qui + egyes számú kötőmód: puisse.'}}],
+truefalse:[
+ {fr:'Le bois est destiné à des manèges pour le Canada.',ok:true,en:'The wood is meant for merry-go-rounds for Canada.',hu:'A fa kanadai körhintákhoz kell.'},
+ {fr:'Agathe avait décidé de payer cinquante mille euros au maximum.',ok:false,en:'Agathe had decided to pay fifty thousand euros at most.',hu:'Agathe legfeljebb ötvenezer eurót akart fizetni.',why:{en:'Her limit was forty thousand.',hu:'Negyvenezer volt a határ.'}},
+ {fr:'Le radis lui a donné le hoquet.',ok:true,en:'The radish gave her the hiccups.',hu:'A retektől kezdett csuklani.'},
+ {fr:"Yasmine a essayé de l'aider.",ok:true,en:'Yasmine tried to help her.',hu:'Yasmine megpróbált segíteni neki.'},
+ {fr:'Agathe a longuement expliqué ses arguments.',ok:false,en:'Agathe explained her arguments at length.',hu:'Agathe hosszan kifejtette az érveit.',why:{en:'She said nothing at all.',hu:'Egy szót sem szólt.'}},
+ {fr:'Monsieur Bompard a baissé son prix quatre fois.',ok:true,en:'Monsieur Bompard lowered his price four times.',hu:'Bompard úr négyszer engedett az árból.'},
+ {fr:'Le prix final est plus haut que la limite prévue.',ok:false,en:'The final price is higher than the planned limit.',hu:'A végső ár magasabb a tervezett határnál.',why:{en:'38,500 is under 40,000.',hu:'A 38 500 kevesebb, mint 40 000.'}},
+ {fr:'Agathe lui a dit la vérité sur le hoquet.',ok:false,en:'Agathe told him the truth about the hiccups.',hu:'Agathe elmondta neki az igazat a csuklásról.',why:{en:'She only said: in a vegetable garden.',hu:'Csak annyit mondott: egy veteményesben.'}}],
+
+/* ---------- Gaps ---------- */
+pairs:[
+ {en:'to grant a discount',hu:'kedvezményt adni',fr:'accorder une ___',a:'remise'},
+ {en:'to pay a down payment',hu:'előleget fizetni',fr:'verser un ___',a:'acompte'},
+ {en:'to accept an offer',hu:'elfogadni egy ajánlatot',fr:'accepter une ___',a:'offre'},
+ {en:'to make a concession',hu:'engedményt tenni',fr:'faire une ___',a:'concession'},
+ {en:'to set a limit',hu:'határt szabni',fr:'fixer une ___',a:'limite'},
+ {en:'transport included',hu:'szállítással együtt',fr:'transport ___',a:'compris'},
+ {en:'to have the hiccups',hu:'csuklani',fr:'avoir le ___',a:'hoquet'},
+ {en:'to press one’s lips together',hu:'összeszorítani az ajkát',fr:'serrer les ___',a:'lèvres'},
+ {en:'subject to your agreement',hu:'az Ön beleegyezésének fenntartásával',fr:'sous ___ de votre accord',a:'réserve'},
+ {en:'to start negotiations',hu:'tárgyalásokat kezdeni',fr:'ouvrir des ___',a:'négociations'}],
+gaps:[
+ {en:'We are looking for a new supplier.',hu:'Új beszállítót keresünk.',fr:'Nous cherchons un nouveau ___.',a:'fournisseur'},
+ {en:'This clause is missing from the contract.',hu:'Ez a kikötés hiányzik a szerződésből.',fr:'Cette ___ manque dans le contrat.',a:'clause'},
+ {en:'Be careful, the sauce is hot!',hu:'Vigyázz, a szósz csípős!',fr:'Attention, la sauce est ___ !',a:'piquante'},
+ {en:'A change is conceivable.',hu:'Egy változtatás elképzelhető.',fr:'Un changement est ___.',a:'envisageable'},
+ {en:'He turned pale when he saw the bill.',hu:'Elsápadt, amikor meglátta a számlát. (férfi)',fr:'Il a ___ en voyant la facture.',a:'pâli'},
+ {en:'She grows carrots in her vegetable garden.',hu:'Répát termeszt a veteményesében. (nő)',fr:'Elle cultive des carottes dans son ___.',a:'potager'},
+ {en:'I like this kind of restaurant.',hu:'Szeretem az ilyen éttermeket.',fr:"J'aime ce ___ de restaurant.",a:'genre'},
+ {en:'Is service included?',hu:'A kiszolgálás benne van az árban?',fr:'Le service est ___ ?',a:'compris'},
+ {en:'He was staring at me.',hu:'Mereven nézett rám. (férfi)',fr:'Il me regardait ___.',a:'fixement'},
+ {en:'I intend to change jobs.',hu:'Szándékomban áll munkahelyet váltani.',fr:"J'ai l'___ de changer de travail.",a:'intention'},
+ {en:'The oak is a very hard wood.',hu:'A tölgy nagyon kemény fa.',fr:'Le ___ est un bois très dur.',a:'chêne'},
+ {en:'Hold your breath! (polite)',hu:'Tartsa vissza a lélegzetét! (magázva)',fr:'___ votre respiration !',a:'Retenez'}],
+
+/* ---------- Build the sentence ---------- */
+build:[
+ {en:'We need someone who can answer quickly.',hu:'Olyasvalaki kell, aki gyorsan tud válaszolni.',fr:"Il nous faut quelqu'un qui puisse répondre vite."},
+ {en:'It’s the best price we have found.',hu:'Ez a legjobb ár, amit találtunk.',fr:"C'est le meilleur prix que nous ayons trouvé."},
+ {en:'Would a small discount be conceivable?',hu:'Elképzelhető volna egy kis kedvezmény?',fr:'Une petite remise serait-elle envisageable ?'},
+ {en:'We would like to change this clause.',hu:'Szeretnénk módosítani ezt a kikötést.',fr:'Nous souhaiterions modifier cette clause.'},
+ {en:'I can’t give way on the quality.',hu:'A minőségből nem engedhetek.',fr:'Je ne peux pas céder sur la qualité.'},
+ {en:'He didn’t expect a silence like that.',hu:'Nem számított ilyen csendre. (férfi)',fr:"Il ne s'attendait pas à un tel silence."},
+ {en:'I accept, provided I receive it on Monday.',hu:'Elfogadom, feltéve, hogy hétfőn megkapom.',fr:"J'accepte, à condition de le recevoir lundi."},
+ {en:'We can deliver earlier in exchange for a down payment.',hu:'Előleg fejében hamarabb is szállíthatunk.',fr:"Nous pouvons livrer plus tôt en échange d'un acompte."},
+ {en:'He’s the only colleague who knows Spanish.',hu:'Ő az egyetlen kolléga, aki tud spanyolul. (férfi)',fr:"C'est le seul collègue qui sache l'espagnol."},
+ {en:'Our offer is valid until the end of the month.',hu:'Az ajánlatunk a hónap végéig érvényes.',fr:"Notre offre est valable jusqu'à la fin du mois."}],
+
+/* ---------- Translate ---------- */
+translate:[
+ {en:'It’s too expensive for us.',hu:'Ez nekünk túl drága.',fr:"C'est trop cher pour nous."},
+ {en:'Can you give us a discount? (polite)',hu:'Tudna kedvezményt adni nekünk? (magázva)',fr:'Pouvez-vous nous accorder une remise ?',ok:['Pouvez-vous nous faire une remise ?','Pourriez-vous nous accorder une remise ?','Pourriez-vous nous faire une remise ?','Est-ce que vous pouvez nous faire une remise ?','Vous pouvez nous faire une remise ?']},
+ {en:'It’s a deal.',hu:'Megegyeztünk.',fr:"C'est d'accord.",ok:['Marché conclu.','Affaire conclue.',"C'est entendu.",'Nous sommes d’accord.']},
+ {en:'I need to think about it.',hu:'Gondolkodnom kell rajta.',fr:"J'ai besoin d'y réfléchir.",ok:['Je dois y réfléchir.',"Il faut que j'y réfléchisse.","J'ai besoin de réfléchir.",'Je dois réfléchir.']},
+ {en:'That’s my last offer.',hu:'Ez az utolsó ajánlatom.',fr:"C'est ma dernière offre."},
+ {en:'We are looking for a supplier who delivers quickly.',hu:'Olyan beszállítót keresünk, aki gyorsan szállít.',fr:'Nous cherchons un fournisseur qui livre rapidement.',ok:['Nous cherchons un fournisseur qui livre vite.','On cherche un fournisseur qui livre rapidement.','On cherche un fournisseur qui livre vite.']},
+ {en:'Is transport included in the price?',hu:'A szállítás benne van az árban?',fr:'Le transport est-il compris dans le prix ?',ok:['Est-ce que le transport est compris dans le prix ?','Le transport est compris dans le prix ?']},
+ {en:'It’s the most beautiful city I’ve visited.',hu:'Ez a legszebb város, ahol jártam.',fr:"C'est la plus belle ville que j'aie visitée.",ok:["C'est la ville la plus belle que j'aie visitée."],tip:{en:'Superlative + subjunctive; the participle agrees with ville.',hu:'Felsőfok + kötőmód; az igenév a ville szóval egyezik.'}},
+ {en:'Unfortunately we can’t accept this condition.',hu:'Sajnos nem fogadhatjuk el ezt a feltételt.',fr:'Malheureusement, nous ne pouvons pas accepter cette condition.',ok:['Nous ne pouvons malheureusement pas accepter cette condition.']},
+ {en:'When could you deliver? (polite)',hu:'Mikor tudna szállítani? (magázva)',fr:'Quand pourriez-vous livrer ?',ok:['Quand est-ce que vous pourriez livrer ?','Vous pourriez livrer quand ?']},
+ {en:'We would like to have everything in writing.',hu:'Szeretnénk mindent írásban megkapni.',fr:'Nous souhaiterions avoir tout par écrit.',ok:['Nous souhaiterions tout avoir par écrit.','Nous voudrions tout avoir par écrit.','Nous aimerions tout avoir par écrit.','Nous voudrions avoir tout par écrit.','Nous aimerions avoir tout par écrit.']},
+ {en:'I was expecting a better price.',hu:'Jobb árra számítottam.',fr:"Je m'attendais à un meilleur prix."}],
+fromStory:[
+ {en:'It was enormous and very hot. (the radish)',hu:'Hatalmas volt, és nagyon csípős. (a retek)',fr:'Il était énorme et très piquant.'},
+ {en:'She held her breath.',hu:'Visszatartotta a lélegzetét. (nő)',fr:'Elle a retenu sa respiration.'},
+ {en:'Then twenty.',hu:'Aztán húsz.',fr:'Puis vingt.'},
+ {en:'She only wanted to ask for a break.',hu:'Csak szünetet akart kérni. (nő)',fr:'Elle voulait seulement demander une pause.'},
+ {en:'Agathe waited a little, to be sure.',hu:'Agathe várt egy kicsit, hogy biztos legyen benne.',fr:'Agathe a attendu un peu, pour être sûre.'},
+ {en:'You haven’t said a word! (polite)',hu:'Egy szót sem szólt! (magázva)',fr:"Vous n'avez pas dit un mot !"}],
+
+/* ---------- Write your own ---------- */
+write:[
+ {task:{en:'Write to a supplier: their price is too high. Ask for better conditions and say what you offer in return.',hu:'Írj egy beszállítónak: túl magas az ára. Kérj jobb feltételeket, és mondd meg, mit adsz cserébe.'},words:['le fournisseur',"l'offre",'la remise','envisageable','en échange de',"l'acompte"],model:"Madame Royer, nous avons bien reçu votre offre et nous vous en remercions. Vous êtes un fournisseur sérieux, mais votre prix dépasse un peu notre budget. Une remise de huit pour cent serait-elle envisageable ? En échange d'une réponse rapide, nous vous verserions un acompte de trente pour cent dès lundi. Nous souhaiterions également que le transport soit compris. Dans l'attente de votre réponse, je vous adresse mes salutations les meilleures. Agathe"},
+ {task:{en:'Describe the person, flat or job you are looking for. (Je cherche … qui …)',hu:'Írd le az embert, lakást vagy állást, amelyet keresel. (Je cherche … qui …)'},words:["avoir l'intention de",'souhaitable','la limite','se contenter de','ce genre de','compris'],model:"J'ai l'intention de déménager au printemps. Je cherche un appartement qui soit calme et qui ait un balcon. Il serait souhaitable qu'il se trouve près d'une gare. Ma limite est de sept cents euros, électricité comprise. Je peux me contenter d'une petite cuisine, car je cuisine peu. Par contre, je ne veux plus de voisin qui joue de la trompette à minuit : ce genre de concert me suffit pour toute une vie."},
+ {task:{en:'Tell how silence, a mistake or an accident helped someone win.',hu:'Meséld el, hogyan segített valakit győzelemre a csend, egy hiba vagy egy baleset.'},words:['le hoquet','serrer','la négociation','pâlir','murmurer',"s'attendre à"],model:"Mon oncle vendait sa vieille voiture. Il s'attendait à une longue négociation, mais il avait mal aux dents et ne pouvait pas parler. L'acheteur a proposé deux mille euros. Mon oncle a serré les dents. « Deux mille cinq cents ? » a murmuré l'homme. Mon oncle a pâli de douleur, puis il a eu le hoquet. « Trois mille, mais arrêtez de me regarder comme ça ! » Le lendemain, il a payé le dentiste."}],
+
+/* ---------- Phrases for work ---------- */
+phrases:[
+{name:{en:'Asking for more',hu:'Többet kérni'},items:[
+ {fr:'Une remise serait-elle envisageable ?',en:'Would a discount be possible?',hu:'Elképzelhető volna kedvezmény?'},
+ {fr:'Que pouvez-vous faire pour moi ?',en:'What can you do for me? (polite)',hu:'Mit tud tenni értem? (magázva)'},
+ {fr:"C'est un peu au-dessus de notre budget.",en:'It’s a little above our budget.',hu:'Ez kicsit meghaladja a keretünket.'},
+ {fr:'Nous souhaiterions que …',en:'We would like … to …',hu:'Szeretnénk, ha …'}]},
+{name:{en:'Conditions',hu:'Feltételek'},items:[
+ {fr:"Je peux aller jusqu'à …",en:'I can go up to …',hu:'…-ig el tudok menni'},
+ {fr:'En échange, …',en:'In return, …',hu:'Cserébe …'},
+ {fr:'Je ne peux pas céder sur …',en:'I can’t give way on …',hu:'…-ból nem engedhetek'},
+ {fr:'Sous réserve que tout soit écrit',en:'Provided it’s all in writing',hu:'Feltéve, hogy minden írásban lesz'}]},
+{name:{en:'Closing',hu:'Lezárás'},items:[
+ {fr:"C'est d'accord.",en:'It’s a deal.',hu:'Megegyeztünk.'},
+ {fr:'Laissez-moi y réfléchir.',en:'Let me think about it. (polite)',hu:'Hadd gondolkodjam rajta. (magázva)'},
+ {fr:"C'est mon dernier mot.",en:'That’s my last word.',hu:'Ez az utolsó szavam.'},
+ {fr:'Je vous envoie une confirmation aujourd’hui.',en:'I’ll send you a confirmation today. (polite)',hu:'Még ma küldök egy visszaigazolást. (magázva)'}]}],
+
+/* ---------- Connect ---------- */
+choose:[
+ {fr:'Je signe ___ recevoir une copie.',options:['sauf si','à condition de','pourvu que','dans la mesure où'],a:1,en:'I’ll sign on condition of receiving a copy.',hu:'Aláírom, feltéve, hogy kapok egy másolatot.',why:{en:'Same person, infinitive: à condition de.',hu:'Ugyanaz a személy, főnévi igenév: à condition de.'}},
+ {fr:'Nous viendrons, ___ il neige.',options:['sauf',"sauf s'",'à condition',"pourvu qu'"],a:1,en:'We’ll come unless it snows.',hu:'Megyünk, kivéve, ha havazik.',why:{en:'An exception with the indicative: sauf si (sauf s’il).',hu:'Kivétel kijelentő móddal: sauf si (sauf s’il).'}},
+ {fr:'Je vous aide, ___ je peux.',options:['sous réserve de','en échange de','dans la mesure où','sauf si'],a:2,en:'I’ll help you insofar as I can. (polite)',hu:'Segítek, amennyire tudok. (magázva)',why:{en:'To the extent that: dans la mesure où + indicative.',hu:'Amennyiben: dans la mesure où + kijelentő mód.'}},
+ {fr:"Il m'a prêté son vélo ___ un repas.",options:["en échange d'","sous réserve d'","à condition d'","à cause d'"],a:0,en:'He lent me his bicycle in exchange for a meal.',hu:'Kölcsönadta a biciklijét egy ebédért cserébe. (férfi)',why:{en:'One thing for another: en échange de.',hu:'Egyik a másikért: en échange de.'}},
+ {fr:'Le prix est fixe, ___ modifications.',options:['en échange de','dans la mesure où','sous réserve de','pourvu que'],a:2,en:'The price is fixed, subject to changes.',hu:'Az ár rögzített, a változtatás jogával.',why:{en:'A legal reservation: sous réserve de + noun.',hu:'Jogi fenntartás: sous réserve de + főnév.'}},
+ {fr:"Tout ira bien, ___ tu sois à l'heure.",options:['sauf si','pourvu que','à condition de','dans la mesure où'],a:1,en:'All will be well as long as you’re on time. (to a friend)',hu:'Minden rendben lesz, csak érj oda időben.',why:{en:'sois is a subjunctive: pourvu que.',hu:'A sois kötőmód: pourvu que.'}},
+ {fr:"C'est le seul hôtel qui ___ un parking.",options:['a','ait','avait','aura eu'],a:1,en:'It’s the only hotel that has a car park.',hu:'Ez az egyetlen szálloda, amelynek van parkolója.',why:{en:'After le seul: subjunctive.',hu:'Le seul után: kötőmód.'}},
+ {fr:"J'ai un ami qui ___ réparer les montres.",options:['sache','sait','savoir','saura été'],a:1,en:'I have a friend who can repair watches.',hu:'Van egy barátom, aki tud órát javítani.',why:{en:'This friend exists: indicative.',hu:'Ez a barát létezik: kijelentő mód.'}}],
+connect:[
+ {x:'Nous acceptons.',y:'Nous voulons être payés avant.',use:'à condition de',fr:"Nous acceptons à condition d'être payés avant.",ok:["Nous acceptons, à condition d'être payés avant."],en:'We accept on condition of being paid beforehand.',hu:'Elfogadjuk, feltéve, hogy előre kifizetnek minket.'},
+ {x:'Je viendrai demain.',y:'Mais peut-être que mon fils sera malade.',use:'sauf si',fr:'Je viendrai demain, sauf si mon fils est malade.',ok:['Je viendrai demain sauf si mon fils est malade.'],en:'I’ll come tomorrow, unless my son is ill.',hu:'Holnap jövök, kivéve, ha beteg a fiam.'},
+ {x:'Vous payez tout de suite.',y:'Nous livrons gratuitement.',use:"en échange d'",fr:"Nous livrons gratuitement en échange d'un paiement immédiat.",ok:["En échange d'un paiement immédiat, nous livrons gratuitement."],en:'We deliver free of charge in exchange for immediate payment. (use: un paiement immédiat)',hu:'Azonnali fizetésért cserébe ingyen szállítunk. (használd: un paiement immédiat)'},
+ {x:'La date est le 3 juin.',y:'Le maire doit être d’accord.',use:'sous réserve de',fr:"La date est le 3 juin, sous réserve de l'accord du maire.",ok:["La date est le 3 juin sous réserve de l'accord du maire."],en:'The date is 3 June, subject to the mayor’s agreement. (use: l’accord du maire)',hu:'Az időpont június 3., a polgármester jóváhagyásától függően. (használd: l’accord du maire)'},
+ {x:'Il a deux enfants.',y:'Il a droit à une réduction.',use:'dans la mesure où',fr:'Dans la mesure où il a deux enfants, il a droit à une réduction.',ok:['Il a droit à une réduction dans la mesure où il a deux enfants.','Il a droit à une réduction, dans la mesure où il a deux enfants.'],en:'Given that he has two children, he is entitled to a reduction.',hu:'Mivel két gyereke van, jár neki kedvezmény. (férfi)'},
+ {x:'Je cherche un collègue.',y:'Il doit savoir chanter.',use:'qui',fr:'Je cherche un collègue qui sache chanter.',en:'I’m looking for a colleague who can sing.',hu:'Olyan kollégát keresek, aki tud énekelni.'},
+ {x:'J’ai lu beaucoup de contrats.',y:'Celui-ci est le plus long.',use:'que',fr:"C'est le contrat le plus long que j'aie lu.",ok:["C'est le plus long contrat que j'aie lu."],en:'It’s the longest contract I have read.',hu:'Ez a leghosszabb szerződés, amit olvastam.'},
+ {x:'Tu peux garder la clé.',y:'Ne la perds pas !',use:'pourvu que',fr:'Tu peux garder la clé, pourvu que tu ne la perdes pas.',ok:['Tu peux garder la clé pourvu que tu ne la perdes pas.'],en:'You can keep the key as long as you don’t lose it. (to a friend)',hu:'Megtarthatod a kulcsot, csak el ne veszítsd.'}],
+
+/* ---------- Talk ---------- */
+talk:{fr:"Négociez : le prix ou les conditions qu'on vous propose ne vous conviennent pas.",en:'Negotiate: the price or the conditions you are offered don’t suit you. (speak to the other side)',hu:'Tárgyaljon: a felkínált ár vagy feltétel nem felel meg Önnek. (a másik félhez beszél)',
+steps:[
+ {name:{en:'Start positively',hu:'Pozitív kezdés'},say:['Votre offre nous intéresse, mais …',"C'est la meilleure offre que …"]},
+ {name:{en:'Say what is a problem',hu:'Mondd el, mi a gond'},say:["C'est un peu au-dessus de notre budget.",'Nous cherchons quelqu’un qui puisse …']},
+ {name:{en:'Ask, and give something back',hu:'Kérj, és adj is valamit'},say:['Une remise serait-elle envisageable ?','En échange, …','Je ne peux pas céder sur …']},
+ {name:{en:'Close',hu:'Lezárás'},say:['Sous réserve que tout soit écrit, …',"C'est d'accord."]}],
+words:["l'offre",'la remise','envisageable','en échange de','la limite','à condition que','céder sur',"l'acompte",'sous réserve de'],
+model:"Je vous remercie pour cette proposition. Votre salle est la plus agréable que nous ayons visitée, et votre équipe est très accueillante. Cependant, le prix est un peu au-dessus de notre budget. Nous sommes une petite association, et notre limite est de neuf cents euros. Une remise de quinze pour cent serait-elle envisageable ? En échange, nous pourrions venir un jeudi, quand la salle est vide, et nous nous occuperions nous-mêmes du ménage. Je ne peux pas céder sur l'heure de fin, parce que nos musiciens jouent jusqu'à minuit. En revanche, nous n'avons pas besoin de la cuisine. Si vous êtes d'accord, je vous verse un acompte dès demain. Sous réserve que tout soit écrit, bien sûr, y compris les conditions en cas d'annulation. Qu'en pensez-vous ? Vous pouvez prendre le temps d'y réfléchir jusqu'à vendredi."},
+
+
+/* ---------- Listening ---------- */
+listening:[
+{kind:{en:'Negotiation',hu:'Tárgyalás'},setting:{en:'A baker talks to her flour supplier.',hu:'Egy pékmester a lisztbeszállítójával tárgyal.'},
+ lines:[
+  {who:'Aurore',fr:'Monsieur Nadaud, merci d’être passé. J’irai droit au but : votre farine est la meilleure que j’aie jamais travaillée, mais vous avez augmenté vos prix de quinze pour cent.',en:'Mr Nadaud, thank you for coming by. I’ll come straight to the point: your flour is the best I’ve ever worked with, but you have raised your prices by fifteen per cent. (polite)',hu:'Nadaud úr, köszönöm, hogy benézett. Rögtön a tárgyra térek: az Ön lisztje a legjobb, amivel valaha dolgoztam, de tizenöt százalékkal emelte az árait.'},
+  {who:'Monsieur Nadaud',fr:'Je sais, et j’en suis désolé. Le transport nous coûte le double.',en:'I know, and I’m sorry about it. Transport is costing us twice as much.',hu:'Tudom, és sajnálom. A szállítás kétszer annyiba kerül nekünk.'},
+  {who:'Aurore',fr:'Je le comprends. Mais je ne peux pas vendre ma baguette deux euros. Que pouvez-vous faire pour moi ?',en:'I understand that. But I can’t sell my baguette for two euros. What can you do for me? (polite)',hu:'Megértem. De nem adhatom két euróért a bagettet. Mit tud tenni értem? (magázva)'},
+  {who:'Monsieur Nadaud',fr:'Je ne peux pas céder sur le prix du kilo. En revanche, si vous passez une grosse commande par mois au lieu de quatre petites, je vous offre la livraison.',en:'I can’t give way on the price per kilo. On the other hand, if you place one big order a month instead of four small ones, I’ll deliver free of charge. (polite)',hu:'A kilónkénti árból nem engedhetek. Viszont ha havi négy kicsi helyett egy nagy megrendelést ad le, ingyen kiszállítom. (magázva)'},
+  {who:'Aurore',fr:'Une par mois ? Je n’ai pas de place pour deux tonnes de farine !',en:'One a month? I don’t have room for two tonnes of flour!',hu:'Havonta egyet? Két tonna lisztnek nincs helyem!'},
+  {who:'Monsieur Nadaud',fr:'Deux par mois, alors.',en:'Two a month, then.',hu:'Akkor kettőt.'},
+  {who:'Aurore',fr:'Deux par mois, livraison gratuite, et un prix garanti jusqu’à Noël. Sous réserve que tout soit écrit, bien sûr.',en:'Two a month, free delivery, and a guaranteed price until Christmas. Provided it’s all in writing, of course.',hu:'Havi kettő, ingyenes szállítás, és garantált ár karácsonyig. Feltéve persze, hogy mindez írásban is benne lesz.'},
+  {who:'Monsieur Nadaud',fr:'Vous me ruinez, Aurore. C’est d’accord. Il vous reste un croissant ?',en:'You’re ruining me, Aurore. It’s a deal. Do you have a croissant left? (polite)',hu:'Tönkretesz, Aurore. Megegyeztünk. Maradt még egy croissant-ja? (magázva)'}],
+ questions:[
+  {q:'Pourquoi les prix ont-ils augmenté ?',en:'Why have the prices gone up?',hu:'Miért emelkedtek az árak?',options:['La récolte est mauvaise.','Le transport est plus cher.','La farine est meilleure.'],a:1},
+  {q:'Sur quoi monsieur Nadaud refuse-t-il de céder ?',en:'What does Mr Nadaud refuse to give way on?',hu:'Miben nem enged Nadaud úr?',options:['Le prix du kilo','La livraison','Le nombre de commandes'],a:0},
+  {q:'Combien de commandes y aura-t-il par mois ?',en:'How many orders will there be a month?',hu:'Hány megrendelés lesz havonta?',options:['Une','Quatre','Deux'],a:2}]},
+{kind:{en:'Radio',hu:'Rádió'},setting:{en:'A legal column: what to check before you sign.',hu:'Jogi rovat: mit ellenőrizzünk aláírás előtt?'},
+ lines:[
+  {who:'Maître Azoulay',fr:'On me demande souvent quelle est la phrase la plus dangereuse d’un contrat. Je réponds : celle que vous n’avez pas lue.',en:'People often ask me which is the most dangerous sentence in a contract. I answer: the one you haven’t read. (polite)',hu:'Gyakran megkérdezik tőlem, melyik a legveszélyesebb mondat egy szerződésben. Azt felelem: az, amelyiket nem olvasta el. (magázva)'},
+  {who:'Maître Azoulay',fr:'Avant de signer, vérifiez quatre points. Un : la durée. Un contrat qui se renouvelle tout seul, c’est comme un invité qui ne repart jamais. Deux : les conditions de départ. Combien de temps à l’avance devez-vous prévenir ?',en:'Before you sign, check four points. One: the length. A contract that renews itself is like a guest who never leaves. Two: the conditions for leaving. How long in advance do you have to give notice? (polite)',hu:'Aláírás előtt négy pontot ellenőrizzen. Egy: az időtartam. A magától megújuló szerződés olyan, mint a vendég, aki soha nem megy el. Kettő: a felmondás feltételei. Mennyivel előbb kell szólnia? (magázva)'},
+  {who:'Maître Azoulay',fr:'Trois : le prix, et surtout ce qui n’est pas compris. Quatre : qui paie en cas de retard ou de dommage ? Si vous ne trouvez pas la réponse en cinq minutes, demandez qu’on l’ajoute par écrit.',en:'Three: the price, and above all what isn’t included. Four: who pays in case of delay or damage? If you can’t find the answer in five minutes, ask for it to be added in writing. (polite)',hu:'Három: az ár, és főleg az, ami nincs benne. Négy: ki fizet késés vagy kár esetén? Ha öt percen belül nem találja a választ, kérje, hogy írják bele. (magázva)'},
+  {who:'Maître Azoulay',fr:'Et n’ayez pas honte de prendre votre temps. Un partenaire honnête acceptera toujours que vous dormiez une nuit dessus. Celui qui vous dit « c’est maintenant ou jamais », répondez-lui : « Alors, jamais. »',en:'And don’t be ashamed of taking your time. An honest partner will always accept that you sleep on it. To anyone who tells you “it’s now or never”, answer: “Then never.” (polite)',hu:'És ne szégyellje, ha időt kér. Egy becsületes partner mindig elfogadja, hogy alszik rá egyet. Aki pedig azt mondja: „most vagy soha”, annak felelje azt: „Akkor soha.” (magázva)'}],
+ questions:[
+  {q:'Qu’est-ce qui ressemble à un invité qui ne repart pas ?',en:'What is like a guest who doesn’t leave?',hu:'Mi hasonlít a vendégre, aki nem megy el?',options:['Un contrat qui se renouvelle seul','Un client en retard','Un prix trop élevé'],a:0},
+  {q:'Que faut-il faire si une réponse manque ?',en:'What should you do if an answer is missing?',hu:'Mit kell tenni, ha hiányzik egy válasz?',options:['Signer quand même','Chercher un autre partenaire','La faire ajouter par écrit'],a:2},
+  {q:'Que conseille-t-il si on vous presse ?',en:'What is the advice if someone rushes you?',hu:'Mi a tanács, ha sürgetik?',options:['De téléphoner à un ami','De refuser','De demander une remise'],a:1}]},
+{kind:{en:'Voicemail',hu:'Hangüzenet'},setting:{en:'The wood supplier calls back.',hu:'Visszahív a fabeszállító.'},
+ lines:[
+  {who:'Monsieur Bompard',fr:'Bonjour, madame, c’est Gérard Bompard. Je n’ai pas dormi de la nuit. J’ai raconté notre rendez-vous à ma femme, qui enseigne la négociation à l’université.',en:'Hello, it’s Gérard Bompard. I haven’t slept all night. I told my wife, who teaches negotiation at the university, about our meeting. (polite)',hu:'Jó napot, asszonyom, Gérard Bompard vagyok. Egész éjjel nem aludtam. Elmeséltem a találkozónkat a feleségemnek, aki tárgyalástechnikát tanít az egyetemen.'},
+  {who:'Monsieur Bompard',fr:'Elle dit que c’est la meilleure leçon dont elle ait entendu parler. Ses étudiants parlent trop. Accepteriez-vous de venir leur montrer votre méthode ? Il y a deux heures de cours, le douze octobre.',en:'She says it’s the best lesson she has ever heard of. Her students talk too much. Would you agree to come and show them your method? There are two hours of class, on the twelfth of October. (polite)',hu:'Azt mondja, ez a legjobb lecke, amelyről valaha hallott. A diákjai túl sokat beszélnek. Eljönne, hogy megmutassa nekik a módszerét? Két óra lenne, október tizenkettedikén. (magázva)'},
+  {who:'Monsieur Bompard',fr:'Quant au bois, il partira vendredi. J’ai ajouté une planche de cerisier, gratuitement, pour le vieux monsieur qui ne parle pas non plus. Vous êtes tous comme ça, chez vous ? Rappelez-moi, s’il vous plaît. Et cette fois, dites quelque chose !',en:'As for the wood, it will leave on Friday. I’ve added a cherry plank, free of charge, for the old gentleman who doesn’t talk either. Are you all like that over there? Call me back, please. And this time, say something! (polite)',hu:'Ami a fát illeti, pénteken indul. Hozzátettem egy szál cseresznyefa deszkát, ingyen, annak az idős úrnak, aki szintén nem beszél. Önöknél mindenki ilyen? Kérem, hívjon vissza. És ezúttal mondjon is valamit!'}],
+ questions:[
+  {q:'Que fait la femme de monsieur Bompard ?',en:'What does Mr Bompard’s wife do?',hu:'Mivel foglalkozik Bompard úr felesége?',options:['Elle vend du bois.','Elle est avocate.','Elle enseigne.'],a:2},
+  {q:'Que demande-t-il à Agathe ?',en:'What does he ask Agathe?',hu:'Mit kér Agathe-tól?',options:['De donner un cours','De payer plus vite','De changer le contrat'],a:0},
+  {q:'Quand le bois partira-t-il ?',en:'When will the wood leave?',hu:'Mikor indul a fa?',options:['Le douze octobre','Vendredi','Dans deux heures'],a:1},
+  {q:'Pour qui est la planche de cerisier ?',en:'Who is the cherry plank for?',hu:'Kinek szól a cseresznyefa deszka?',options:['Pour Hortense','Pour Firmin','Pour les étudiants'],a:1}]}],
+dictation:[
+ {fr:'Nous cherchons un fournisseur qui soit fiable.',en:'We are looking for a supplier who is reliable.',hu:'Olyan beszállítót keresünk, aki megbízható.'},
+ {fr:"C'est la plus belle offre que nous ayons reçue.",en:'It’s the finest offer we have received.',hu:'Ez a legszebb ajánlat, amelyet kaptunk.'},
+ {fr:"Je m'attendais à une discussion plus difficile.",en:'I was expecting a more difficult discussion.',hu:'Nehezebb megbeszélésre számítottam.'},
+ {fr:'Il serait souhaitable que vous répondiez avant lundi.',en:'It would be desirable for you to answer before Monday. (polite)',hu:'Kívánatos volna, hogy hétfő előtt válaszoljon. (magázva)'},
+ {fr:"Nous accordons cette remise en échange d'un acompte.",en:'We grant this discount in exchange for a down payment.',hu:'Ezt a kedvezményt előleg fejében adjuk.'}]
+});

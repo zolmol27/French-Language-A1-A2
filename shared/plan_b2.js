@@ -102,7 +102,7 @@ window.ROADMAP.push(
   {en:'Working verbs with à or de: se plaindre de, s’engager à, rendre compte de',hu:'Munkához kellő igék à vagy de vonzattal: se plaindre de, s’engager à, rendre compte de'}],
  idea:{en:'The customer said that he wanted a green merry-go-round. Three colleagues pass the message on, and Firmin orders forty litres of green paint.',hu:'Az ügyfél azt mondta, zöld körhintát szeretne. Három kolléga adja tovább az üzenetet, és Firmin megrendel negyven liter zöld festéket.'},
  sort:'direct / reported time words; ask si / ask de / say que',conn:['alors que','tandis que','c’est-à-dire','autrement dit','contrairement à','en fait'],
- vp:['se plaindre de','s’engager à','rendre compte de','se renseigner sur','répondre à','demander à … de','informer … de','donner suite à'],covers:['b2g6','b2g15','b2v6','b2c6']},
+ vp:['se plaindre de','s’engager à','rendre compte de','se renseigner sur','informer de','s’excuser de','se tromper de','donner suite à'],covers:['b2g6','b2g15','b2v6','b2c6']},
 {id:'ch37',n:37,level:'B2',title:'Deux chefs, un bureau',titles:{en:'Two bosses, one desk',hu:'Két főnök, egy íróasztal'},
  focus:{en:'lequel, auquel, duquel; chacun, n’importe qui',hu:'lequel, auquel, duquel; chacun, n’importe qui'},
  theme:{en:'Priorities, stress, a conflict and how to settle it',hu:'Prioritások, stressz, egy konfliktus és a rendezése'},
