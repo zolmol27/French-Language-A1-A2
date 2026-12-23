@@ -250,7 +250,7 @@ async def _(p):
     await p.speak(0); await p.press(1); await p.wait(.2); await p.pg.click('[data-row="translate-0"] .say'); await p.wait(.2)
     p.check(not await p.busy() and await p.js('LIVE') == 0, 'it listens to the page itself')
 
-@case('another button while listening', plan=['think'])
+@case('another button while listening', plan=['think'], fast=FAST + 'FR.mic.LIMITS.renew=9000;')   # or a slow computer renews the first one, which then takes the words
 async def _(p):
     await p.press(0); await p.wait(.2); await p.speak(1); p.check(await p.js('PEAK') == 1, 'two recognisers at once')
 

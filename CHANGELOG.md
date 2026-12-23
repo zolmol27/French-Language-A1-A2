@@ -4,6 +4,27 @@ The newest version is first. The version you are using is shown at the bottom of
 
 When you make a new version: add a section here, and change `VERSION` in `shared/core.js` and the version at the top of `README.md`.
 
+## Version 5.0 (23 December 2026)
+
+**New: B1 is complete**
+- Ten chapters, 21 to 30, with 400 new words, the whole B1 grammar and DELF B1 style listening. The chapters are separate stories, but one person walks through all of them. Chapter 30 tells you who she is.
+- Long stories with many short lines are printed a little smaller, so each page still fits one sheet.
+
+**New: speaking was rebuilt**
+- The page says that speaking needs the internet, and tells you when you are offline.
+- **Microphone test** on the roadmap page: four checks that find out why speaking doesn't work on this device, and what to do.
+- Messages fit your device: an iPad gets iPad instructions, a Mac gets Mac instructions.
+
+**Fixed**
+- Speaking could stop working after the page had read something aloud, on Apple devices. A fresh recogniser is now used after every sound.
+- Version 4.3 switched on a way of listening that may never give any words on an iPad or iPhone, and repeats words on Android. The page now starts with the other way, switches by itself if no words arrive, and remembers what works on your device.
+- A recogniser that gives no words for a while is replaced without ending your answer.
+
+**For developers**
+- The speech code is split into small modules: `platform.js`, `net.js`, `transcript.js`, `mic.js`, `recorder.js`, `speaking.js`, `speech_text.js`, `speech_check.js`.
+- `tools/speech_test.py` replaces `mic_test.py`: 84 cases on eight simulated devices. `tools/speech_unit_test.js` is new.
+- In the problem log, `mic-answer` replaces `mic-no-answer`, `speech-check` is new, and `mic-start-failed` is gone.
+
 ## Version 4.3 (22 December 2026)
 
 **Changed: time to think when speaking**

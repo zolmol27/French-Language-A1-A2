@@ -6,8 +6,8 @@ Browser test: plays a chapter page for real, the way a learner would.
 
 Needs Python with Playwright (pip install playwright) and Chrome or Chromium.
 Pass --chrome /path/to/chrome if it isn't found on its own. Screenshots go to
-tools/out/. Exit code 0 means every check passed. tools/mic_test.py tests the
-microphone's bad days (refusals, slow answers, no internet).
+tools/out/. Exit code 0 means every check passed. tools/speech_test.py
+tests speaking on many devices (refusals, slow answers, no internet).
 
 What it checks, for each chapter:
   1. The page loads without script errors.
@@ -295,7 +295,7 @@ async def test_chapter(p, chrome, cid):
     pg = await ctx.new_page()
     await pg.goto(URL + 'index.html'); await pg.wait_for_timeout(900)
     r.ok(await pg.locator(f'.st:not(.todo) [data-st="{cid}"]').count() == 1, 'the roadmap does not show the chapter as built')
-    if cid == 'ch01':   # the roadmap's other two views, checked once
+    if cid == 'ch01':   # the roadmap's other views, checked once
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         r.ok(await pg.locator('.lineCard').count() == 5 and await pg.locator('.st').count() == 50, 'roadmap: not five lines with 50 chapters')
@@ -315,6 +315,8 @@ async def test_chapter(p, chrome, cid):
         shown = await pg.locator('.wl li:not([hidden])').count()
         r.ok(1 <= shown <= 3, f'vocabulary search "gateau" shows {shown} words')
         await pg.screenshot(path=os.path.join(OUT, 'roadmap-words.png'))
+        await pg.click('[data-view=speech]'); await pg.wait_for_timeout(200)
+        r.ok(await pg.locator('.chkStep').count() == 4, 'microphone test: not four steps')
         r.ok(not errs, f'roadmap views: script errors {errs[:2]}')
     await ctx.close()
     await browser.close()

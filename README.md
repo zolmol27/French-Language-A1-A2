@@ -1,8 +1,8 @@
 # Mon voyage en français: French A1–C1
 
-**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 4.3 · [What changed in each version](CHANGELOG.md)
+**Open it here: https://zolmol27.github.io/French-Language-A1-A2/** · Version 5.0 · [What changed in each version](CHANGELOG.md)
 
-A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 20 (A1 and A2) are ready to study; chapters 21 to 50 (B1, B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything except speaking your answers works offline. There is no account and no server.
+A roadmap of 50 French chapters, from A1 to C1. Chapters 1 to 30 (A1, A2 and B1) are ready to study; chapters 31 to 50 (B2 and C1) are planned. Each chapter has a two-page story where every word shows its English or Hungarian meaning, plus grammar, games and exercises. Everything works offline except speaking your answers, which needs the internet. There is no account and no server.
 
 ## Start
 
@@ -12,7 +12,7 @@ Open the web address above, or `index.html` in this folder. The roadmap shows fi
 |---|---|---|
 | **A1**, beginner | 1 to 10 | ready |
 | **A2**, elementary | 11 to 20 | ready |
-| **B1**, intermediate | 21 to 30 | planned |
+| **B1**, intermediate | 21 to 30 | ready |
 | **B2**, upper intermediate | 31 to 40 | planned |
 | **C1**, advanced | 41 to 50 | planned |
 
@@ -22,11 +22,12 @@ The last chapter of each level (10, 20, 30, 40, 50) is a **challenge and review*
 
 A station with a solid ring is a ready chapter. Its ring turns green as you work through it. A dashed station is planned but not built yet. Under each line, **What you can do after A1** (or A2, B1 …) ticks off each can-do goal once every chapter that teaches it is 80% done.
 
-Under the title, three buttons switch the view:
+Under the title, four buttons switch the view:
 
 - **Roadmap:** the five métro lines.
 - **Grammar A1–C1:** what each level adds, from beginner to advanced. Each point names the chapter that teaches it; grey ones are planned.
 - **Vocabulary:** every word of every chapter, grouped by chapter, with a counter of words to learn and words you got right in a test, and a search box (accents optional). Tap a French word to hear it.
+- **Microphone test:** finds out why speaking doesn't work on this device.
 
 Use the **English / Magyar** switch at the top. Each language keeps its own progress, so two people can share one device.
 
@@ -41,8 +42,14 @@ shared/
   core.js             small helpers, saved data and the version number
   log.js              the problem log
   voice.js            French text to speech
-  mic.js              French speech to text (the microphone)
-  recorder.js         records your voice to listen back, when speech to text fails
+  platform.js         which device and browser this is
+  net.js              is there an internet connection?
+  mic.js              French speech to text, with the browser's own online service
+  transcript.js       joins the pieces of text the browser sends into one answer
+  recorder.js         records your voice to listen back, without speech to text
+  speaking.js         the Speak and Record buttons of a chapter page
+  speech_text.js      everything the site says about speaking, English and Hungarian
+  speech_check.js     the microphone test on the roadmap page
   levels.js           the five levels: chapters, exam, listening length
   syllabus.js         the A1 and A2 checklist: grammar, word topics, can-do goals
   roadmap.js          the plan of chapters 1 to 20, and which syllabus items each covers
@@ -59,14 +66,15 @@ shared/
 tools/
   check.js            content checks for one chapter or all of them
   browser_test.py     plays every chapter in a real browser
-  mic_test.py         tests the microphone with badly behaving browsers
+  speech_test.py      tests speaking with eight simulated devices on bad days
+  speech_unit_test.js tests the speech modules that need no browser
   coverage.js         checks that the plan is complete and covers the whole syllabus
   plan.js             loads the plan for check.js and coverage.js
   serve.js            a local web server that also writes the problem log to a file
 CHANGELOG.md          what changed in each version
 ```
 
-The files in `shared/` are small modules with one job each. `core.js` makes one global, `FR`, and the others add to it: `FR.log`, `FR.voice`, `FR.mic`, `FR.recorder`. The roadmap page and the chapter pages use the same ones.
+The files in `shared/` are small modules with one job each. `core.js` makes one global, `FR`, and the others add to it: `FR.log`, `FR.voice`, `FR.mic`, `FR.recorder`, `FR.speaking`. The roadmap page and the chapter pages use the same ones.
 
 ## Listening on an iPad or computer
 
@@ -78,30 +86,34 @@ An iPad can't run web pages straight from the Files app. Open https://zolmol27.g
 
 To speak your answers on an iPad, turn on **Dictation** in Settings, General, Keyboard. To hear the story read aloud, install a French voice in Settings, Accessibility, Spoken Content, Voices.
 
-## The microphone
+## Speaking
+
+**Speaking needs the internet.** Your browser's own speech service (Google for Chrome, Apple for Safari and for every browser on an iPad or iPhone) turns your voice into words, and the page checks them. The page says so above the sentences and tells you when you are offline. All other exercises work without internet.
 
 Press **Speak**, answer the browser's question with **Allow**, and say the sentence in French. **Take your time:** it keeps listening while you think, and pauses in the middle of a sentence are fine. It ends when you have said the right sentence, or when you press the button again. After two minutes without a word the microphone turns off.
 
-### When it doesn't work
+| Device | Browser |
+|---|---|
+| iPad, iPhone | Safari or Chrome. Turn on **Dictation** in Settings, General, Keyboard |
+| Mac | Safari (turn on **Dictation** in System Settings, Keyboard) or Chrome |
+| Windows, Chromebook | Chrome or Edge |
+| Android | Chrome |
+| A browser without speech recognition, such as Firefox | The button becomes **Record** |
 
-Speech recognition is a service of the browser's maker (Google for Chrome, Apple for Safari), and it can drop out at any time. The page tries once more by itself. If that fails too, there are two ways that don't need it:
+### If it doesn't work: the microphone test
+
+Press **Test my microphone** next to the sentences, or open the **Microphone test** button at the top of the roadmap. It checks the browser, the internet, the microphone and the speech recognition one after the other, and says in one sentence what is wrong and what to do. It takes about a minute.
+
+### Without speech recognition
 
 1. **Record yourself.** Press **Record myself instead** under the sentence. Press the button again when you have finished, play **My recording** and **Listen** one after the other, and press **I said it right** if they match. To always work this way, tick **Record myself and compare** at the top of the Translate tab. It works offline, and the recording is never saved or sent.
 2. **Dictate with the keyboard (iPad and iPhone).** Add a French keyboard in Settings, General, Keyboard, Keyboards. Tap the answer box, switch to the French keyboard, tap its microphone key and speak. The page checks the text like a typed answer.
-
-### When the microphone hears nothing
-
-If both **Speak** and **Record** get nothing, no sound is reaching the browser, and reloading the page doesn't help. On a Mac:
-
-1. Open System Settings, Sound, Input. Choose your microphone and speak: the level should move.
-2. Disconnect Bluetooth headphones, and close other apps or tabs that use the microphone.
-3. Quit the browser completely (Cmd+Q) and open it again.
 
 ### Permission
 
 - **It asks every time.** On a computer, use the web address or `node tools/serve.js` rather than opening `index.html` as a file: browsers often can't remember the permission for a file. On an iPad or iPhone, Safari may ask again when you open another chapter; that is Safari's own rule. In Safari, tap the page menu next to the address, then Website Settings, and set Microphone to Allow.
 - **"The microphone was not allowed this time."** The question was closed or refused. Press Speak again.
-- **"The microphone is blocked for this page."** The browser has stored a "no". Change it in the browser's settings for this site.
+- **"The microphone is blocked for this website."** The browser has stored a "no". The message says where to change it on your device.
 
 ## The problem log
 
@@ -117,11 +129,11 @@ Then open http://localhost:8000. Each problem is printed in that window and adde
 
 | Event | Meaning |
 |---|---|
-| `mic-error` | The browser reported a problem: `error` is its code, `ms` how long after the press, `permission` what it has stored, `again` whether the page tried once more by itself |
-| `mic-no-answer` | A press on Speak ended without an answer: `sound` is how far the sound got (`audio`, `sound`, `speech`, or missing), `stopped` whether the page ended it (the button, or two minutes without a word), `resumed` how often the browser stopped by itself and was started again |
-| `mic-replaced` | The recogniser got stuck and was replaced by a new one |
-| `mic-start-failed` | The recogniser refused to start |
-| `recorder-error` | Recording yourself or playing it back failed: `silent` means no sound arrived, `peak` is the loudest sound (0 to 128) |
+| `mic-error` | The browser reported a problem: `error` is its code, `ms` how long after the press, `on` whether it was already listening, `permission` what the browser has stored about the microphone |
+| `mic-answer` | How a press on Speak ended: `result` (`words`, `no words`, `left` or an error), `words` how many words were recognised (never which ones), and how the browser behaved on the way |
+| `mic-replaced` | The recogniser was replaced by a new one; `why` gives the reason |
+| `speech-check` | The result of the microphone test: device, browser, and which of the four steps worked |
+| `recorder-error` | Recording yourself or playing it back failed: `error` says how, `level` is the loudest sound (0 to 1), `parts` how many pieces of sound arrived |
 | `voice-error` | Reading aloud failed |
 | `script-error` | An error in the page's code, with its file and line |
 | `outside-error` | An error from outside the site, usually a browser extension; the page ignores it |
@@ -150,7 +162,8 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 |---|---|
 | `node tools/check.js all` | Each chapter matches its plan; two story pages of 240 to 400 words; every word has a translation; 40 new words, all used in the story and not taught before; at least 10 earlier words come back (60 in a review chapter); every grammar point appears in the story; exercise counts and formats; no sentence used twice; gender and polite marks in Hungarian; games and writing tasks are complete |
 | `python3 tools/browser_test.py all` | No script errors; both languages; each printed story page fills one A4 sheet without spilling over; the answer checker and word matching rules; every tab played to full marks; iPad speech (a recogniser that never fires its end event); a phone screen with no overflow; the roadmap shows the chapter. Screenshots and PDFs go to `tools/out/` |
-| `python3 tools/mic_test.py` | Speaking still works after a closed or refused permission question, a slow answer, a stuck recogniser, silence, a short drop-out or no internet; recording yourself works; one recogniser serves every answer; the log never contains what was said |
+| `python3 tools/speech_test.py` | Speaking on eight simulated devices (iPad, iPhone, Mac, Windows, Android), on good and bad days: a recogniser that goes deaf after sound, gives no words, repeats words, never ends or gets stuck; a refused question, silence, long thinking, no internet; the recorder and the microphone test; the log never contains what was said |
+| `node tools/speech_unit_test.js` | The parts of the speech code that need no browser: joining words, recognising the device, every message in both languages |
 | `node tools/coverage.js` | The plan has 50 complete chapters in both languages; every grammar point, word topic and can-do goal of A1 to C1 is covered by at least one chapter |
 
 ## The tabs in each chapter
@@ -164,7 +177,7 @@ Run these from the folder. They need Node, and the browser test needs Python wit
 | Gaps | Word partners with a word bank, then new everyday sentences |
 | Build | Tap the words of a sentence into the right order |
 | Translate | Translate sentences by typing, speaking, or recording yourself |
-| Listening (from A2) | Exam practice like the DELF A2: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
+| Listening (from A2) | Exam practice like the DELF: 3 or 4 recordings (announcements, voicemails, radio, conversations), each heard twice, with multiple-choice questions in French; the transcript opens after you answer. Then a dictation |
 | Crossword | French words, English or Hungarian clues |
 | Write | Short writing tasks with six words to use, which turn green as you use them, and an example answer |
 

@@ -63,6 +63,7 @@ h1{font:400 clamp(30px,5vw,50px)/1.6 "Playwrite FR Moderne","Segoe Script",cursi
 .rope button svg{width:clamp(62px,7.4vw,92px);height:auto;display:block;transform-origin:50% 0}
 .rope button span{padding:2px 12px;border-radius:20px;font-size:16px;white-space:nowrap}
 .rope button[aria-selected=true] span{background:var(--ink);color:var(--ground)}
+@media(max-width:1000px){.rope button span{padding:2px 5px;font-size:15px}}
 .rope button:hover svg{animation:sway .9s ease-in-out}
 @keyframes sway{30%{transform:rotate(4deg)}65%{transform:rotate(-3deg)}}
 
@@ -109,7 +110,7 @@ li.ok .acts{display:none}.acts{display:flex;flex-wrap:wrap}.acts button{font-siz
 .end{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .mic{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:var(--onred)}.mic svg{width:20px;height:20px}
 .mic.live{background:var(--ink);color:var(--sheet)}.mic.live svg{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.3}}
-.micNote{color:var(--ink);font-size:15px;margin:14px 0}.micNote.warn{border-left:4px solid var(--red)}a.txt{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:3px}
+.micNote{color:var(--ink);font-size:15px;margin:14px 0}.micNote.warn{border-left:4px solid var(--red)}a.txt{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:3px}.micNote a.txt{display:inline;padding-block:12px}
 
 /* grammar cards */
 .rule{border-top:3px solid var(--ink);margin-top:34px;padding-top:4px}
