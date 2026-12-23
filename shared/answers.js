@@ -112,7 +112,9 @@ function matchWord(w, word, text) {
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), list = T.trim().split(' ');
   if (!isVerb) {
     const last = toks[toks.length - 1];
-    return new RegExp(' ' + toks.slice(0, -1).map(x => esc(x) + ' ').join('') + esc(last) + "[a-z]{0,2}(?= )").test(T);
+    // plural and feminine: tâches, professionnelles, défectueuse, imprévue, vive
+    const end = /eux$/.test(last) ? esc(last.slice(0, -1)) + '(?:x|se|ses)' : /if$/.test(last) ? esc(last.slice(0, -1)) + '(?:f|fs|ve|ves)' : esc(last) + '[a-z]{0,2}';
+    return new RegExp(' ' + toks.slice(0, -1).map(x => esc(x) + ' ').join('') + end + '(?= )').test(T);
   }
   const stem = toks[0].replace(/(er|ir|re)$/, ''), known = formsOf(toks[0]);
   const rest = new RegExp('^ ' + BETWEEN + toks.slice(1).map(x => esc(x) + (x.length > 3 ? '(?:e|s|es)? ' : ' ')).join(''));

@@ -23,6 +23,7 @@ verb('être chargé de', 'Le camion est lourd.', false);
 verb('faire preuve de', "J'ai la preuve de sa bonne foi.", false);
 verb('avoir accès à', 'Un accès à la mer.', false);
 ok(matchWord({ en: 'the task' }, 'la tâche', 'Trois tâches par jour.'), 'plural of a noun');
+ok(matchWord({ en: 'faulty' }, 'défectueux', 'Une pièce défectueuse.'), 'feminine in -euse');
 ok(!matchWord({ en: 'the task' }, 'la tâche', 'Il se fâche.'), 'another word');
 ok(typeof check === 'function', 'check is missing');
 
