@@ -59,5 +59,23 @@ ok(expand('a [b/c] (d)').length === 4, 'choices and optional words give every va
 ok(sound('fatiguée') === sound('fatigués'), 'endings that sound the same');
 ok(sound('il y a 4 étages') === sound('il y a quatre étages'), 'a number in digits, as speech recognition writes it');
 
+// Connectors counted after a round of talking: every one that the plan teaches, however it is run together
+FR.speechText = FR.voice = FR.mic = {};
+require('../shared/talk.js');
+const { linksIn } = global.FR.talk;
+const said = (text, ...links) => ok(links.every(x => linksIn(text).includes(x)), `connectors in "${text}": ${linksIn(text).join(', ') || 'none'}, not ${links.join(', ')}`);
+said("Avec le recul, c'était évitable.", 'avec le recul');
+said("À peine était-il assis qu'on l'a appelé.", 'à peine … que');
+said("En l'absence d'argent, on marche.", "en l'absence de");
+said('Quelle que soit la raison, je reste.', 'quel que soit');
+said('Compte tenu du prix, non.', 'compte tenu de');
+said('grâce aux voisins et à cause des travaux', 'grâce à', 'à cause de');
+said('au cas où il pleuvrait', 'au cas où');
+ok(!linksIn('Il aime le café aussi.').length, 'a connector found where there is none');
+const taught = [], walk = o => { if (o && typeof o === 'object') { if (Array.isArray(o.conn)) taught.push(...o.conn); Object.values(o).forEach(walk); } };
+const { SYLLABUS, ROADMAP } = require('./plan.js'); walk(SYLLABUS); walk(ROADMAP);
+ok(taught.length > 100, 'the plan names its connectors');
+[...new Set(taught)].filter(x => !['aussi', 'lequel', 'd’ici'].includes(x)).forEach(x => ok(linksIn(`oui ${x.replace(' … ', ' bien ')} voilà`).length, `Talk does not count the connector "${x}"`));
+
 console.log(bad ? `answers: ${bad} of ${n} failed` : `answers: OK (${n} checks)`);
 process.exit(bad ? 1 : 0);
