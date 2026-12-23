@@ -105,3 +105,14 @@ nav.jump{margin-top:18px}
 .logbox[open]{padding-bottom:16px}
 .logbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .logbox pre{max-height:260px;overflow:auto;margin:10px 0;padding:10px;background:var(--soft);font-size:13px;line-height:1.5}
+
+/* The microphone test (speech_check.js) */
+.sc{background:var(--sheet);border-radius:3px;padding:24px;max-width:760px}
+.checks{list-style:none;margin:18px 0;padding:0;display:grid;gap:14px}
+.chkStep{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:14px;background:var(--soft);border-radius:8px}
+.chkStep>b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink)}
+.chkStep.good>b{background:var(--ok);border-color:var(--ok);color:var(--sheet)}.chkStep.bad>b{background:var(--red);border-color:var(--red);color:var(--onred)}
+.chkStep h3{margin:4px 0 6px;font-size:18px}.chkStep p{margin:6px 0}.chkStep .res:empty,.sc .end:empty{display:none}
+.level{height:14px;margin:12px 0;border-radius:7px;background:var(--sheet);overflow:hidden}.level i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
+.sc .end{font-weight:600}
+.sc button.txt{display:inline-block}

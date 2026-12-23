@@ -9,7 +9,8 @@
    4. For every chapter, makes the prompt that builds it (shared/prompts.js).
    5. Two more views: grammar by level, A1 to C1 (shared/grammar_levels.js),
       and every word of the built chapters, by chapter, with a word counter.
-   6. At the bottom: the version and the problem log (shared/log.js).
+   6. The microphone test (shared/speech_check.js).
+   7. At the bottom: the version and the problem log (shared/log.js).
    ========================================================================== */
 (function(){
 'use strict';
@@ -31,7 +32,7 @@ const HU={'Mon voyage en français':'Mon voyage en français','A French roadmap 
 'Start a new Claude chat, paste the prompt and attach this whole folder as a zip.':'Indíts új Claude-csevegést, illeszd be a promptot, és csatold az egész mappát zipként.',
 'Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.':'A kapott két fájlt (chNN.js és chNN.html) tedd a chapters mappába. Ez az oldal magától megtalálja őket.',
 'Story':'Történet','Words':'Szavak','Games':'Játékok','Gaps':'Pótlás','Build':'Építés','Translate':'Fordítás','Crossword':'Rejtvény','Write':'Írás',
-'Roadmap':'Útiterv','Grammar A1–C1':'Nyelvtan A1–C1','Vocabulary':'Szókincs','Views':'Nézetek',
+'Roadmap':'Útiterv','Grammar A1–C1':'Nyelvtan A1–C1','Vocabulary':'Szókincs','Microphone test':'Mikrofonteszt','Views':'Nézetek',
 'Grammar by level':'Nyelvtan szintenként','What each level adds, from beginner to advanced. The chapter numbers open the chapter that teaches each point; grey ones are planned.':'Mit adnak hozzá az egyes szintek, a kezdőtől a felsőfokig. A fejezetszámok megnyitják azt a fejezetet, amely az adott pontot tanítja; a szürkék még csak tervben vannak.',
 'Ready to study':'Tanulható','Planned':'Tervben','You can':'Amit tudsz','chapter {n}':'{n}. fejezet','not built yet':'még nincs kész',
 'All the words':'Az összes szó','The 40 words of every built chapter, by chapter. Tap a French word to hear it.':'Minden kész fejezet 40 szava, fejezetenként. Koppints egy francia szóra, és meghallod.',
@@ -46,7 +47,7 @@ const X=v=>v==null?'':typeof v==='string'?v:(L==='hu'&&v.hu||v.en||'');
 const TABS=['Story','Grammar','Words','Games','Gaps','Build','Translate','Crossword','Write'];
 const REPO='https://github.com/zolmol27/French-Language-A1-A2';
 const R=window.ROADMAP,built={},open=new Set(),asked=new Set(),wish={};
-const VIEWS=[['map','Roadmap'],['grammar','Grammar A1–C1'],['words','Vocabulary']];
+const VIEWS=[['map','Roadmap'],['grammar','Grammar A1–C1'],['words','Vocabulary'],['speech','Microphone test']];
 let view=VIEWS.some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):'map',query='';
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,"'");
 
@@ -90,6 +91,7 @@ function cando(lv){const items=(window.SYLLABUS[lv]||[]).filter(x=>x.k==='C');
     return`<li class="${done?'yes':''}"><span aria-hidden="true">${done?'✓':''}</span>${esc(X(x))} <small>${ch.map(c=>c.n).join(', ')}</small></li>`}).join('')}</ul></details>`}
 
 function draw(){
+  FR.speechCheck.close();
   document.documentElement.lang=L;
   setTimeout(()=>{if(view==='words'&&query)filter()});
   const ready=R.filter(c=>built[c.id]),done=ready.length?Math.round(ready.reduce((n,c)=>n+pct(c),0)/ready.length):0;
@@ -101,9 +103,10 @@ function draw(){
   <div class="stats"><p><b>${ready.length}/${R.length}</b> ${t('chapters ready')}</p><p><b>${done}%</b> ${t('done in the ready chapters')}</p>
   ${last?`<a class="btn big" href="chapters/${last.id}.html">${t(pct(last)?'Continue with chapter {n}':'Start with chapter 1',{n:last.n})}</a>`:''}</div></div></header>
 <nav class="wrap views" role="tablist" aria-label="${t('Views')}">${VIEWS.map(([k,n])=>`<button type="button" role="tab" data-view="${k}" aria-selected="${view===k}">${t(n)}</button>`).join('')}</nav>
-${view==='grammar'?grammarView():view==='words'?wordsView():`<nav class="wrap jump" aria-label="${t('Levels')}">${LEVELS.map(({id})=>`<a href="#line-${id}" class="pill lv-${id.toLowerCase()}">${id}</a>`).join('')}</nav>
+${view==='grammar'?grammarView():view==='words'?wordsView():view==='speech'?`<main class="wrap"><div class="sheet sc" id="speechCheck"></div></main><footer class="wrap how">${about()}</footer>`:`<nav class="wrap jump" aria-label="${t('Levels')}">${LEVELS.map(({id})=>`<a href="#line-${id}" class="pill lv-${id.toLowerCase()}">${id}</a>`).join('')}</nav>
 <main class="wrap map">${LEVELS.map(line).join('')}</main>
-<footer class="wrap how"><h2>${t('How to add a chapter')}</h2><ol>${['Open the chapter on its line and make the prompt.','Start a new Claude chat, paste the prompt and attach this whole folder as a zip.','Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.'].map(s=>`<li>${t(s)}</li>`).join('')}</ol>${about()}</footer>`}`}
+<footer class="wrap how"><h2>${t('How to add a chapter')}</h2><ol>${['Open the chapter on its line and make the prompt.','Start a new Claude chat, paste the prompt and attach this whole folder as a zip.','Put the two files you get back (chNN.js and chNN.html) into the chapters folder. This page finds them by itself.'].map(s=>`<li>${t(s)}</li>`).join('')}</ol>${about()}</footer>`}`;
+  if(view==='speech')FR.speechCheck.open($('#speechCheck'),L)}
 
 /** One métro line: a level with its ten stations. */
 function line({id,name,chapters:[a,b]}){

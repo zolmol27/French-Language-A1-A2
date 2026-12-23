@@ -4,13 +4,15 @@
    A chapter page (chapters/chNN.html) loads, in this order:
      ../shared/core.js      FR: small helpers and saved data
      ../shared/log.js       FR.log: the problem log
+     ../shared/platform.js, net.js, transcript.js, speech_text.js   help for speaking
      ../shared/voice.js     FR.voice: text to speech
      ../shared/mic.js       FR.mic: speech to text
-     ../shared/recorder.js  FR.recorder: record and listen back, the fallback
+     ../shared/recorder.js  FR.recorder: record and listen back
+     ../shared/speaking.js  FR.speaking: the Speak buttons
      ../shared/workbook.js  this file: draws the page and runs every exercise
      chNN.js                the chapter's content: Workbook.chapter({...})
 
-   No server and no internet connection are needed. Progress is kept in this
+   No server is needed, and the internet only for speech recognition. Progress is kept in this
    browser (localStorage), separately for English and Hungarian, and a short
    summary is written for the roadmap page (index.html) to show.
 
@@ -156,20 +158,6 @@ const HU = {
   'Translate each sentence. Type it, or press Speak and say it in French. Capital letters and full stops do not matter.': 'Fordítsd le a mondatokat. Írd be, vagy nyomd meg a Kimondom gombot, és mondd franciául. A nagybetű és a pont nem számít.',
   'Translate each sentence. Capital letters and full stops do not matter.': 'Fordítsd le a mondatokat. A nagybetű és a pont nem számít.',
   'Everyday sentences': 'Hétköznapi mondatok', 'From the story': 'A történetből', 'You have read these sentences. Can you write them without looking?': 'Ezeket a mondatokat már olvastad. Le tudod írni őket visszalapozás nélkül?',
-  'Listening… take your time. Press when you are done': 'Hallgatlak… ráérsz. Nyomd meg, ha kész vagy', 'Starting…': 'Indul…',
-  'The microphone is blocked for this page. Allow it in the browser settings, then press Speak again. You can also type.': 'A mikrofon le van tiltva ezen az oldalon. Engedélyezd a böngésző beállításaiban, aztán nyomd meg újra a Kimondom gombot. Gépelni is lehet.',
-  'The microphone was not allowed this time. Press Speak again and choose Allow. You can also type.': 'A mikrofon most nem kapott engedélyt. Nyomd meg újra a Kimondom gombot, és válaszd az Engedélyezést. Gépelni is lehet.',
-  'Record': 'Felvétel', 'Recording… press again to stop': 'Felvétel… nyomd meg újra, ha kész', 'Record myself instead': 'Inkább felveszem a hangom', 'My recording': 'Az én felvételem', 'I said it right': 'Jól mondtam',
-  'Compare your recording with the French sentence.': 'Hasonlítsd össze a felvételedet a francia mondattal.',
-  'Record myself and compare (use this when speech recognition does not work)': 'Felveszem a hangom, és összehasonlítom (ha a beszédfelismerés nem működik)',
-  'The microphone is on, but no sound reaches the page.': 'A mikrofon be van kapcsolva, de nem érkezik hang az oldalra.',
-  'Check the microphone: 1. On a Mac, open System Settings, Sound, Input, choose your microphone and see if the level moves when you speak. 2. Disconnect Bluetooth headphones and close other apps or tabs that use the microphone. 3. Quit the browser completely and open it again.': 'Ellenőrizd a mikrofont: 1. Macen nyisd meg: Rendszerbeállítások, Hang, Bemenet, válaszd ki a mikrofonodat, és nézd meg, mozog-e a jelszint, amikor beszélsz. 2. Válaszd le a Bluetooth-fejhallgatót, és zárd be a mikrofont használó többi alkalmazást vagy lapot. 3. Lépj ki teljesen a böngészőből, és nyisd meg újra.',
-  'The microphone was interrupted. Press Speak and try again.': 'A mikrofon megszakadt. Nyomd meg a Kimondom gombot, és próbáld újra.',
-  'This page was opened as a file, so the browser may ask for the microphone every time. Open the web address instead and it can remember your answer.': 'Ezt az oldalt fájlként nyitottad meg, ezért a böngésző minden alkalommal kérheti a mikrofont. Nyisd meg inkább a webcímet, ott meg tudja jegyezni a válaszod.',
-  'Speaking needs Dictation. On an iPad, turn it on in Settings, General, Keyboard. You can still type.': 'A kimondáshoz diktálás kell. iPaden kapcsold be: Beállítások, Általános, Billentyűzet. Gépelni továbbra is lehet.',
-  'The speech recognition service did not answer. Check your internet connection, or try again later. You can still type.': 'A beszédfelismerő szolgáltatás nem válaszolt. Ellenőrizd az internetet, vagy próbáld újra később. Gépelni továbbra is lehet.',
-  'The microphone did not start. Try again, or type your answer.': 'A mikrofon nem indult el. Próbáld újra, vagy gépeld be a választ.', 'I did not hear anything. Press Speak and try again.': 'Nem hallottam semmit. Nyomd meg a Kimondom gombot, és próbáld újra.',
-  'Right, I understood every word.': 'Helyes, minden szót értettem.', 'I heard:': 'Ezt hallottam:', 'Say it again, or correct it by typing.': 'Mondd el újra, vagy javítsd ki gépeléssel.',
   'This chapter has too few single words for a crossword.': 'Ebben a fejezetben túl kevés az egyszavas kifejezés egy rejtvényhez.', 'Row {r}, column {c}': '{r}. sor, {c}. oszlop',
   'Write the French words without le or la. You can leave out the accents. Verbs are in the basic form, like “marcher”.': 'A francia szavakat le és la nélkül írd. Az ékezetek elhagyhatók. Az igék szótári alakban vannak, például „marcher”.',
   'Check letters': 'Betűk ellenőrzése', 'Show this word': 'Mutasd ezt a szót', 'New crossword': 'Új rejtvény', 'Across': 'Vízszintes', 'Down': 'Függőleges', 'Write your own': 'Írj te is',
@@ -410,7 +398,7 @@ function voice() { const ok = canSay(); $$('.say').forEach(b => b.hidden = !ok);
 function mark(id) { $$('.now').forEach(x => x.classList.remove('now')); if (id) { const e = document.getElementById(id); if (e) e.classList.add('now'); } }
 /** Reads lines {text, id, voice, pitch, rate}, marking each on the page as it is read. */
 async function say(lines) {
-  stopSay();
+  hush();   // never listen to the page's own voice
   const me = speaking = {};
   await Promise.all(lines.map(l => FR.voice.speak(l.text, { voice: l.voice, pitch: l.pitch, rate: l.rate, onstart: () => { if (speaking === me) mark(l.id); } })));
   if (speaking === me) { speaking = null; mark(); btns(); }
@@ -480,7 +468,7 @@ function hint(k, i) {
 }
 function show(k, i) {
   const q = bankOf(k)[i], s = st(k, i); s.m = 1;
-  setRow(k, i, `<span lang="fr">${fr(q.a || q.fr)}</span>${hear(q)}<span class="tip">${t(speakable(k) && canSpeak ? 'Now say it or type it yourself.' : 'Now type it yourself.')}</span>`, 'no');
+  setRow(k, i, `<span lang="fr">${fr(q.a || q.fr)}</span>${hear(q)}<span class="tip">${t(speakable(k) && FR.speaking.available ? 'Now say it or type it yourself.' : 'Now type it yourself.')}</span>`, 'no');
   save(); $(`#${k}-${i}`).focus();
 }
 const foot = k => `<div class="end"><button type="button" data-act="redo" data-k="${k}" data-redo="${k}" hidden></button><button type="button" class="alt" data-act="reset" data-k="${k}">${t('Start again')}</button></div>`;
@@ -600,8 +588,8 @@ function brow(i) {
 
 /** Translate: whole sentences from English or Hungarian into French, typed or spoken. */
 function translate() {
-  $('#p-translate').innerHTML = `<div class="sheet">${head(t('Say it in French'), t(canSpeak ? 'Translate each sentence. Type it, or press Speak and say it in French. Capital letters and full stops do not matter.' : 'Translate each sentence. Capital letters and full stops do not matter.'))}<p class="lead" id="micNote" role="status" hidden></p>${FR.mic.supported && FR.recorder.supported ? `<label class="chk"><input type="checkbox" id="record" ${recording() ? 'checked' : ''}>${t('Record myself and compare (use this when speech recognition does not work)')}</label>` : ''}<h3>${t('Everyday sentences')}</h3><ol class="q">${S.translate.map((q, i) => row('translate', i, q)).join('')}</ol><h3>${t('From the story')}</h3><p class="lead">${t('You have read these sentences. Can you write them without looking?')}</p><ol class="q">${S.fromStory.map((q, i) => row('fromStory', i, q)).join('')}</ol>${foot('translate,fromStory')}</div>`;
-  mics();
+  $('#p-translate').innerHTML = `<div class="sheet">${head(t('Say it in French'), t(FR.speaking.available ? 'Translate each sentence. Type it, or press Speak and say it in French. Capital letters and full stops do not matter.' : 'Translate each sentence. Capital letters and full stops do not matter.'))}${FR.speaking.header()}<h3>${t('Everyday sentences')}</h3><ol class="q">${S.translate.map((q, i) => row('translate', i, q)).join('')}</ol><h3>${t('From the story')}</h3><p class="lead">${t('You have read these sentences. Can you write them without looking?')}</p><ol class="q">${S.fromStory.map((q, i) => row('fromStory', i, q)).join('')}</ol>${foot('translate,fromStory')}</div>`;
+  FR.speaking.draw();
 }
 
 /** Crossword built from the chapter's single words, with English or Hungarian clues. */
@@ -775,82 +763,34 @@ function pickOption(key, k) {
 }
 
 /* ---------- 9. Speaking answers ---------- */
-// Two ways to speak, on the same button:
-//   FR.mic       the browser writes down the words and judge() checks them
-//   FR.recorder  the fallback: the learner records the sentence, compares it with
-//                the French voice and decides. For browsers without speech
-//                recognition, when it fails, or when the learner prefers it.
-// A problem never hides the buttons: the next press always tries again.
+// speaking.js runs the buttons and the microphone; here is what an answer is worth.
 
-let talking = null;      // {k, i, by, state}: the sentence being spoken; by is FR.mic or FR.recorder
-const canSpeak = FR.mic.supported || FR.recorder.supported;
-/** The learner's choice, kept for every chapter on this device. */
-const recording = () => !FR.mic.supported || FR.recorder.supported && !!LS.get('record');
-const MIC_ERRORS = {
-  blocked: 'The microphone is blocked for this page. Allow it in the browser settings, then press Speak again. You can also type.',
-  refused: 'The microphone was not allowed this time. Press Speak again and choose Allow. You can also type.',
-  dictation: 'Speaking needs Dictation. On an iPad, turn it on in Settings, General, Keyboard. You can still type.',
-  network: 'The speech recognition service did not answer. Check your internet connection, or try again later. You can still type.',
-  interrupted: 'The microphone was interrupted. Press Speak and try again.',
-  failed: 'The microphone did not start. Try again, or type your answer.',
-  silent: 'The microphone is on, but no sound reaches the page.'
-};
-/** After a silent recording: what to check on the device. */
-const checkMic = error => error === 'silent' ? `<span class="tip">${t('Check the microphone: 1. On a Mac, open System Settings, Sound, Input, choose your microphone and see if the level moves when you speak. 2. Disconnect Bluetooth headphones and close other apps or tabs that use the microphone. 3. Quit the browser completely and open it again.')}</span>` : '';
-
-function mics() {
-  $$('[data-mic]').forEach(b => {
-    const me = talking && talking.state !== 'closing' && b.dataset.mic === talking.k + '-' + talking.i;
-    b.hidden = !canSpeak;
-    b.classList.toggle('live', !!me);
-    $('span', b).textContent = t(!me ? (recording() ? 'Record' : 'Speak') : talking.state !== 'listening' ? 'Starting…' : talking.by === FR.recorder ? 'Recording… press again to stop' : 'Listening… take your time. Press when you are done');
-  });
-  // Opened straight from a folder, a browser can't remember that the microphone is allowed
-  const n = $('#micNote');
-  if (n) {
-    n.hidden = !FR.mic.supported || location.protocol !== 'file:';
-    n.textContent = t('This page was opened as a file, so the browser may ask for the microphone every time. Open the web address instead and it can remember your answer.');
-  }
-}
+/** Shows a message under a sentence; one that is already right stays right. */
 function talkMsg(k, i, html) {
   const li = $(`[data-row="${k}-${i}"]`); if (!li) return;
   if (li.classList.contains('ok')) $('.msg', li).innerHTML = html; else setRow(k, i, html, 'no');
 }
 /** Turns off whatever is listening or playing. */
-function hush() { FR.mic.cancel(); FR.recorder.cancel(); FR.recorder.quiet(); stopSay(); }
-function talk(k, i, by = recording() ? FR.recorder : FR.mic) {
-  if (talking && talking.state !== 'closing' && talking.k === k && talking.i === i) return talking.by.stop();   // a second press on the same button means "I'm done"
-  hush();
-  const me = { k, i, by };
-  by.start({
-    onState(state) { me.state = state; talking = me; mics(); },
-    onText(text) {
-      const el = $(`#${k}-${i}`); if (el && !el.readOnly) el.value = text;
-      // The right sentence is complete: no need to press the button again
-      if (!me.right && rightSound(k, i, text)) { me.right = text; by.stop(); }
-    },
-    onDone({ text, url, error, cancelled }) {
-      if (talking === me) talking = null;
-      mics();
-      if (cancelled) return;
-      if (error) talkMsg(k, i, t(MIC_ERRORS[error]) + (/blocked|refused/.test(error) ? '' : instead(k, i)) + checkMic(error));
-      else if (by === FR.recorder) compare(k, i, url);
-      else judge(k, i, me.right || text);
-    }
+function hush() { FR.speaking.cancel(); stopSay(); }
+/** A key like "translate-3" as [exercise, number]. */
+const place = key => { const [k, i] = key.split('-'); return [k, +i]; };
+function speakButtons() {
+  const item = key => { const [k, i] = place(key); return bankOf(k)[i]; };
+  FR.speaking.init({
+    root: $('#p-translate'), language: () => L, hush: stopSay,
+    show: (key, html) => talkMsg(...place(key), html),
+    field: key => $('#' + key),
+    matches: (key, text) => !!rightSound(...place(key), text),
+    judge: (key, text) => judge(...place(key), text),
+    accept: key => selfRight(...place(key)),
+    done: key => !!st(...place(key)).ok,
+    sentence: key => fr(item(key).fr), hear: key => hear(item(key))
   });
-}
-/** Offers the recorder when speech recognition didn't work. */
-const instead = (k, i) => FR.recorder.supported && !recording() ? ` <button type="button" class="txt" data-rec="${k}-${i}">${t('Record myself instead')}</button>` : '';
-/** After a recording: listen to yourself and to the French, then decide. */
-function compare(k, i, url) {
-  const q = bankOf(k)[i];
-  talkMsg(k, i, `<span lang="fr">${fr(q.fr)}</span><span class="tip">${t('Compare your recording with the French sentence.')}</span>
-    <button type="button" class="txt" data-mine="${esc(url)}">${t('My recording')}</button>${hear(q)}${st(k, i).ok ? '' : `<button type="button" class="alt" data-right="${k}-${i}">${t('I said it right')}</button>`}`);
 }
 /** The learner's own verdict on a recording. */
 function selfRight(k, i) {
   const q = bankOf(k)[i], s = st(k, i);
-  FR.recorder.quiet(); $(`#${k}-${i}`).value = s.v = typo(q.fr); win(k, i, { near: '', self: 1 });
+  $(`#${k}-${i}`).value = s.v = typo(q.fr); win(k, i, { near: '', self: 1 });
 }
 // Words that sound the same count as the same: fatigué, fatiguée, fatigués
 const NUM = { 1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix', 11: 'onze', 12: 'douze', 15: 'quinze', 20: 'vingt', 26: 'vingt six', 30: 'trente', 50: 'cinquante', 80: 'quatre vingts', 100: 'cent' };
@@ -860,15 +800,14 @@ const sound = s => toks(String(s).replace(/(\d+)\s*h\b/gi, '$1 heures').replace(
 /** The accepted answer that sounds like the text, if there is one. */
 const rightSound = (k, i, text) => answers(bankOf(k)[i]).find(a => sound(a) === sound(text));
 function judge(k, i, text) {
-  const q = bankOf(k)[i], v = text.trim(), el = $(`#${k}-${i}`);
+  const q = bankOf(k)[i], v = text.trim(), el = $(`#${k}-${i}`), say = key => FR.speechText(key, L);
   if (!el) return;
-  if (!v) return talkMsg(k, i, t('I did not hear anything. Press Speak and try again.') + instead(k, i));
   const hit = rightSound(k, i, v), s = st(k, i);
-  if (s.ok) return talkMsg(k, i, hit ? `${t('Right, I understood every word.')}${hear(q)}` : `${t('I heard:')} <span lang="fr">${fr(v)}</span>${hear(q)}`);
+  if (s.ok) return talkMsg(k, i, hit ? `${say('understood')}${hear(q)}` : `${say('heard')} <span lang="fr">${fr(v)}</span>${hear(q)}`);
   if (hit) { const x = typo(hit); el.value = s.v = x[0].toUpperCase() + x.slice(1); return win(k, i, { near: '' }); }
   el.value = s.v = v;
   const r = check(v, q);
-  setRow(k, i, `${t('I heard:')} <span lang="fr">${marked(r)}</span><span class="tip">${t('Say it again, or correct it by typing.')}</span>`, 'no');
+  setRow(k, i, `${say('heard')} <span lang="fr">${marked(r)}</span><span class="tip">${say('retry')}</span>`, 'no');
   save();
 }
 
@@ -890,7 +829,6 @@ function events() {
   FR.voice.onchange(voice);
   document.addEventListener('click', e => {
     const b = e.target.closest('.say'); if (!b) return;
-    FR.recorder.quiet();
     if (b.dataset.page != null) {
       if (speaking && b.textContent === t('Stop')) return stopSay();
       const i = +b.dataset.page;
@@ -906,7 +844,7 @@ function events() {
     if (l) { const [i, j] = l.dataset.lineSay.split('-').map(Number); return say(docLines(S.listening[i], i, j)); }
     const o = e.target.closest('[data-lq]'); if (o) pickOption(o.dataset.lq, +o.dataset.o);
   });
-  $('#main').addEventListener('change', e => { if (e.target.id === 'slow') { P.slow = e.target.checked; save(); } if (e.target.id === 'record') { hush(); LS.set('record', e.target.checked); mics(); } });
+  $('#main').addEventListener('change', e => { if (e.target.id === 'slow') { P.slow = e.target.checked; save(); } });
 
   // Typed answers in every tab
   const main = $('#main');
@@ -931,7 +869,7 @@ function events() {
     st(k, i).v = e.target.value;
     clearTimeout(typing); typing = setTimeout(() => LS.set(pkey(), P), 400);
     const li = e.target.closest('li');
-    if (li.className === 'no' && !/_/.test($('.msg', li).textContent) && !talking) { li.className = ''; $('.msg', li).textContent = ''; }
+    if (li.className === 'no' && !/_/.test($('.msg', li).textContent) && !FR.speaking.active()) { li.className = ''; $('.msg', li).textContent = ''; }
   });
   main.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.matches('input.t')) return;
@@ -1037,10 +975,7 @@ function events() {
     save();
   });
 
-  $('#p-translate').addEventListener('click', e => { const b = e.target.closest('[data-mic]'); if (b) { const [k, i] = b.dataset.mic.split('-'); return talk(k, +i); }
-    const r = e.target.closest('[data-rec]'); if (r) { const [k, i] = r.dataset.rec.split('-'); return talk(k, +i, FR.recorder); }
-    const m = e.target.closest('[data-mine]'); if (m) { stopSay(); return FR.recorder.play(m.dataset.mine); }
-    const y = e.target.closest('[data-right]'); if (y) { const [k, i] = y.dataset.right.split('-'); selfRight(k, +i); } });
+  speakButtons();
 
   const pc = $('#p-crossword');
   pc.addEventListener('pointerdown', e => {
@@ -1132,7 +1067,7 @@ window.Workbook = {
   },
   version: 2,
   // For tools/browser_test.py: the pure functions, and the current state
-  _test: { check, expand, norm, bare, sound, used: (w, x) => used(w, x), match: matchWord, state: () => ({ S, P, L, tab, rec: !!talking }), cards: () => memoryCards(), voices: () => voiceFor }
+  _test: { check, expand, norm, bare, sound, used: (w, x) => used(w, x), match: matchWord, state: () => ({ S, P, L, tab, rec: FR.speaking.active() }), cards: () => memoryCards(), voices: () => voiceFor }
 };
 // Any script error of the site (not of a browser extension) shows a short message instead of a page that silently stops working
 addEventListener('error', e => { if (S && FR.ownError(e)) banner(t('Something went wrong on this page. Reload it; your answers are saved.'), e.message ? [`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno}, ${FR.VERSION})`] : null); });

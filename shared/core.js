@@ -2,17 +2,23 @@
    Core helpers, shared by the roadmap page and every chapter page.
 
    Everything shared lives on one global, FR. The other modules add to it:
-     core.js    FR.VERSION, FR.$, FR.$$, FR.esc, FR.store     (this file, first)
-     log.js     FR.log      a small error log, kept in this browser
-     voice.js   FR.voice    French text to speech
-     mic.js     FR.mic      French speech to text
-     recorder.js  FR.recorder  records a voice, when speech to text fails
+     core.js          FR.VERSION, FR.$, FR.$$, FR.esc, FR.store   (this file, first)
+     log.js           FR.log         a small error log, kept in this browser
+     platform.js      FR.platform    which browser and device, and how it behaves
+     net.js           FR.net         is there an internet connection?
+     transcript.js    FR.transcript  speech results to text (pure functions)
+     speech_text.js   FR.speechText  every message about speaking, in two languages
+     voice.js         FR.voice       French text to speech
+     mic.js           FR.mic         French speech to text
+     recorder.js      FR.recorder    records a voice to listen back
+     speaking.js      FR.speaking    the Speak buttons of a chapter
+     speech_check.js  FR.speechCheck the microphone test on the roadmap
    They are plain scripts, not ES modules, because browsers refuse to load
    modules when index.html is opened straight from a folder (file://).
    ========================================================================== */
 window.FR = {
   /** Shown on the roadmap and written into every log. Bump it with CHANGELOG.md. */
-  VERSION: '4.3',
+  VERSION: '5.0',
 
   $: (sel, root = document) => root.querySelector(sel),
   $$: (sel, root = document) => [...root.querySelectorAll(sel)],

@@ -24,7 +24,7 @@ function log(event, details) {
 log.all = () => { const a = FR.store.get(KEY); return Array.isArray(a) ? a : []; };
 log.clear = () => FR.store.set(KEY, []);
 /** The whole log as text, one JSON line per event, with the device on the first line. */
-log.text = () => [{ version: FR.VERSION, browser: navigator.userAgent, from: location.protocol }, ...log.all()].map(x => JSON.stringify(x)).join('\n');
+log.text = () => [{ version: FR.VERSION, device: FR.platform.device, on: FR.platform.browser, browser: navigator.userAgent, from: location.protocol }, ...log.all()].map(x => JSON.stringify(x)).join('\n');
 log.download = () => {
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([log.text()], { type: 'text/plain' }));
   a.href = url; a.download = `francais-${new Date().toISOString().slice(0, 10)}.log`; a.click();
